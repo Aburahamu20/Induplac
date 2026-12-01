@@ -1272,5 +1272,5 @@ Abraham (con Claude). Rama `docs/tarea-52-quitar-nota-3`, [PR #93](https://githu
 - **Títulos y textos** sin "Nota 3" en README, AGENTS/CLAUDE/GEMINI, CONTEXTO, guía, tablero, Ansible y los documentos de `mvp/`. Donde decía "preparando la Nota 3" ahora dice que se entregó el 25/11 y que lo siguiente es el examen (16/12).
 - **Tablero:** la tarea 17 (PPT) pasa a ✅ (presentada el 25/11).
 - **Bitácora:** no se reescribe (es historial); solo se arreglaron sus links a las rutas nuevas.
-- **No se tocó:** el Canva (título "Induplac IoT Nota 3" y la portada) ni la rama `fix/wokwi-reloj-ntp` (arreglo del reloj de Wokwi, todavía sin PR).
+- **No se tocó:** `ansible/inventario.ini` (cada uno lo tiene con sus IPs y marcado con `skip-worktree`; cambiarlo haría fallar el `git pull`), el Canva (título "Induplac IoT Nota 3" y la portada) ni la rama `fix/wokwi-reloj-ntp` (arreglo del reloj de Wokwi, todavía sin PR).
 
