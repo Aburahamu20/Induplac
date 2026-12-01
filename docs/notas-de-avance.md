@@ -855,7 +855,7 @@ Abraham (con Claude). PR #59 mergeado y tarea 32 ✅.
 
 Abraham (con Claude). Rama `docs/nota-3`.
 
-- **Hecho:** `docs/nota-3.md` con la pauta del profe (correo del 11/11), los 8 criterios con su peso, qué existe y qué falta en cada uno, el reparto sugerido y las fechas. Tareas **33 a 43** nuevas en EN-CURSO (🟢, con responsable sugerido). Cada criterio se entrega en `docs/nota-3/`.
+- **Hecho:** `docs/pauta-mvp.md` con la pauta del profe (correo del 11/11), los 8 criterios con su peso, qué existe y qué falta en cada uno, el reparto sugerido y las fechas. Tareas **33 a 43** nuevas en EN-CURSO (🟢, con responsable sugerido). Cada criterio se entrega en `docs/mvp/`.
 - **Cambió la forma de reservar:** `main` está protegida, así que la reserva se hace como primer commit de la rama + PR abierto de inmediato (AGENTS.md, CLAUDE.md, GEMINI.md, CONTRIBUTING.md y EN-CURSO actualizados).
 - **Pendiente:** confirmar el reparto en el grupo. Los criterios 5 a 8 valen 60 % de la nota y están por hacer.
 
@@ -879,8 +879,8 @@ Abraham (con Claude). Rama `docs/readme-al-dia`.
 
 ## 2026-11-14 — Ágil/Lean y gestión del equipo para la Nota 3 (tareas 37 y 39, Bárbara con Claude)
 
-- **Tarea 37 (criterio 5, 15 %):** `docs/nota-3/backlog.md` con el Product Backlog: 21 historias de usuario en 6 épicas, priorizadas con MoSCoW, cada una con criterio de aceptación y evidencia (tarea y PR). Estado al 14/11: 13 listas, 6 en curso o pendientes y 2 fuera de esta etapa. Incluye los 7 sprints de una semana (05/10 a 22/11) y `EN-CURSO.md` presentado como Kanban, con sus columnas, una foto del tablero y los principios Lean aplicados.
-- **Tarea 39 (criterio 7, 15 %):** `docs/nota-3/gestion-equipo.md` con la lluvia de ideas de la clase del 07/10 (documento *Decisiones Cloud*) y un diagrama de afinidad de 22 ideas en 6 temas, con la decisión que cambió cada tema y su evidencia (las 9 diferencias con el repo, alertas en dos niveles, VPN como diseño, roles por sede, dashboard por rol).
+- **Tarea 37 (criterio 5, 15 %):** `docs/mvp/backlog.md` con el Product Backlog: 21 historias de usuario en 6 épicas, priorizadas con MoSCoW, cada una con criterio de aceptación y evidencia (tarea y PR). Estado al 14/11: 13 listas, 6 en curso o pendientes y 2 fuera de esta etapa. Incluye los 7 sprints de una semana (05/10 a 22/11) y `EN-CURSO.md` presentado como Kanban, con sus columnas, una foto del tablero y los principios Lean aplicados.
+- **Tarea 39 (criterio 7, 15 %):** `docs/mvp/gestion-equipo.md` con la lluvia de ideas de la clase del 07/10 (documento *Decisiones Cloud*) y un diagrama de afinidad de 22 ideas en 6 temas, con la decisión que cambió cada tema y su evidencia (las 9 diferencias con el repo, alertas en dos niveles, VPN como diseño, roles por sede, dashboard por rol).
 - **Decidido con Bárbara:** después del Sprint 3 las semanas se presentan como sprints de una semana (4 a 7); no se agregan reuniones fijas como ceremonias. El diagrama de afinidad ordena ideas reales del equipo; si el profe pregunta: la lluvia de ideas fue en clase el 07/10 y las ideas se ordenaron por afinidad para decidir.
 - **Pendiente:** revisión del equipo del PR #62 y llevar ambos criterios al PowerPoint de la Nota 3 (tarea 17).
 
@@ -917,7 +917,7 @@ Abraham y Felipe (con Claude). Rama `feature/ansible-edge`.
   - Probado contra un Ubuntu 24.04 limpio: 1ª pasada `changed=5`, 2ª pasada `changed=0` (idempotente); la limpieza funciona.
   - Las tareas de systemd se prueban en las EC2.
 - **Hecho:** tarea 31 ✅ (MFA probado) y `/config/*` revisado en API Gateway: GET y PUT con `cognito-jwt`, OPTIONS sin authorizer, y sin token responde `401`.
-- **Hecho en las EC2 (01:45):** inventario OK, `ansible edge -m ping` con `pong` en las dos, 1ª pasada `changed=9 failed=0` y 2ª pasada **`changed=0`** (idempotente). Capturas en `docs/nota-3/img/ansible-*.png` (la del ping recortada para no mostrar las IP públicas).
+- **Hecho en las EC2 (01:45):** inventario OK, `ansible edge -m ping` con `pong` en las dos, 1ª pasada `changed=9 failed=0` y 2ª pasada **`changed=0`** (idempotente). Capturas en `docs/mvp/img/ansible-*.png` (la del ping recortada para no mostrar las IP públicas).
 - **Pendiente:**
   - El 25/11: abrir el lab antes, iniciar las EC2 y actualizar las IP en `inventario.ini` (sin hacer commit).
 
@@ -977,7 +977,7 @@ Abraham (con Claude). Rama `docs/versiones-pipeline`. Lo que pide el PPT de prep
   - `v1.0` se crea el 25/11.
   - Los *tags* los creó Abraham desde su WSL el 17/11 (la sesión de la IA no puede publicarlos). Ya están en GitHub.
 - **`ansible/README.md`:** cómo volver a una versión (`-e repo_version=v0.6`) y la **reflexión técnica** que pide la actividad 3.3.1.
-- **`docs/nota-3.md`:**
+- **`docs/pauta-mvp.md`:**
   - Estado de los criterios (2, 5 y 7 ✅).
   - Detalles del correo: evolución del MVP en el criterio 1, envío **y** consulta funcionando en el criterio 3, y el diagrama de flujo como herramienta de calidad.
   - Notas para el PPT (que se arma al final), con la diapositiva de cierre de la "idea central".
@@ -988,7 +988,7 @@ Abraham (con Claude). Rama `docs/versiones-pipeline`. Lo que pide el PPT de prep
 
 ## 2026-11-17 — Guion y ensayo de la demo (tarea 18)
 
-- **Nuevo:** [`nota-3/guion-demo.md`](nota-3/guion-demo.md), el guion de la demo en vivo de la Nota 3 (~6 min). Lo armó Bárbara con Claude.
+- **Nuevo:** [`mvp/guion-demo.md`](mvp/guion-demo.md), el guion de la demo en vivo de la Nota 3 (~6 min). Lo armó Bárbara con Claude.
   - Quién maneja qué, igual que en la demo del 21/10: Wokwi (Sebastián), Edge (Abraham), AWS (Felipe). **Falta confirmarlo en el grupo**, y también quién narra.
   - Lista de "30 minutos antes" y 7 pasos con tiempo, qué se hace, qué se dice y qué se tiene que ver. Recorre todo el flujo de la pauta: Wokwi → MQTT → Edge → API REST (envío y consulta) → Lambda → DynamoDB → alerta → corte de internet → reconexión sin duplicados.
   - Plan B para cada falla, con la regla de no arreglar en vivo más de 30 s. El plan C es la grabación del ensayo.
@@ -1027,7 +1027,7 @@ Abraham (con Claude). Revisión del PR #68 de Bárbara (mergeado): los datos té
 
 Abraham (con Claude). Rama `docs/plan-de-pruebas`. Criterio 8 de la Nota 3 (herramientas de calidad).
 
-- **Hecho:** `docs/nota-3/plan-de-pruebas.md` con:
+- **Hecho:** `docs/mvp/plan-de-pruebas.md` con:
   - Los niveles de prueba.
   - El criterio de aceptación (el quality gate).
   - Una **matriz de 17 requisitos → 112 pruebas** con su resultado.
@@ -1035,7 +1035,7 @@ Abraham (con Claude). Rama `docs/plan-de-pruebas`. Criterio 8 de la Nota 3 (herr
   - **Cómo se usó en el proyecto:** los falsos positivos de Bandit, la regla de `main`, Ansible con `changed=0`, el bloqueo de `picomatch` y la revisión del guion.
   - Lo que no se automatiza y cómo se cubre.
 - **Corrida del 17/11:** 112/112 OK (61 del Edge, 46 de `induplac-api` y 5 de `induplac-config`).
-- **README §20, guía del equipo (§16 y §18) y `nota-3.md`** (criterio 8) actualizados.
+- **README §20, guía del equipo (§16 y §18) y `pauta-mvp.md`** (criterio 8) actualizados.
 - **Pendiente del criterio 8:** Ishikawa (tarea 40, Lisandra) y gráfico de control (tarea 42, Seba).
 
 ---
@@ -1044,13 +1044,13 @@ Abraham (con Claude). Rama `docs/plan-de-pruebas`. Criterio 8 de la Nota 3 (herr
 
 Abraham (con Claude). Rama `docs/api-rest-demo`. Criterio 3 de la Nota 3.
 
-- **Hecho:** `docs/nota-3/api-rest.md` con:
+- **Hecho:** `docs/mvp/api-rest.md` con:
   - El diagrama cliente-servidor (Mermaid): 2 servidores REST (AWS y la API local del Edge) y 3 clientes (Edge, dashboard de gerencia y dashboard de planta).
   - Las operaciones principales con su autenticación y respuesta, y un ejemplo real de `POST /intervalos`.
   - Los **comandos de la demo** (WSL) para `/health`, envío, reenvío sin duplicar, `401` sin token y consulta con token, con las 5 capturas a sacar.
 - Revisado contra el código: la clave va en la cabecera `x-induplac-key`; el token es el `IdToken` de Cognito en `Authorization: Bearer`; los campos del registro salen de `edge/reglas.py`.
 - **Seguridad:** la clave y el token se piden con `read -s`, nunca quedan en pantalla ni en el repo.
-- **Pendiente:** correr la §4 con el lab de Felipe encendido y subir las capturas (`docs/nota-3/img/api-*.png`). Ahí se cierra la tarea 34.
+- **Pendiente:** correr la §4 con el lab de Felipe encendido y subir las capturas (`docs/mvp/img/api-*.png`). Ahí se cierra la tarea 34.
 
 ---
 
@@ -1058,7 +1058,7 @@ Abraham (con Claude). Rama `docs/api-rest-demo`. Criterio 3 de la Nota 3.
 
 Abraham (con Claude), con el lab de Felipe encendido. Rama `tarea-34-capturas-api`.
 
-- **Hecho:** se corrieron los comandos de [`nota-3/api-rest.md`](nota-3/api-rest.md) §4 desde WSL. Las 4 respuestas salieron como se esperaba: `/health` OK, `POST` con `recibidos: 1`, `401` sin token y `200` con token (las 8 variables de `local1`). Las capturas están en `docs/nota-3/img/api-*.png` y no muestran ni la clave ni el token.
+- **Hecho:** se corrieron los comandos de [`mvp/api-rest.md`](mvp/api-rest.md) §4 desde WSL. Las 4 respuestas salieron como se esperaba: `/health` OK, `POST` con `recibidos: 1`, `401` sin token y `200` con token (las 8 variables de `local1`). Las capturas están en `docs/mvp/img/api-*.png` y no muestran ni la clave ni el token.
 - **Hallazgo:** el intervalo de prueba tiene fecha futura (24/11), así que `GET /actual` lo toma como el último dato y el dashboard muestra 12.4 kW. Se agregó a la guía el paso de borrarlo de DynamoDB al terminar (§4.5).
 - **Hecho (Felipe):** capturas de DynamoDB. `Items returned: 1` aunque se envió dos veces, y `recibido_en` con la hora del segundo envío, o sea que el reenvío reemplazó al primero. La segunda captura se recortó para no mostrar el Account ID.
 - **Tarea 34 ✅. Criterio 3 ✅.**
@@ -1069,9 +1069,9 @@ Abraham (con Claude), con el lab de Felipe encendido. Rama `tarea-34-capturas-ap
 
 ## 2026-11-18 — 5 Porqués, Ishikawa y transferencia tecnológica (tareas 36, 38 y 40, Lisandra con Claude)
 
-- **Hecho:** [`nota-3/5-porques.md`](nota-3/5-porques.md) (criterio 1): 5 Porqués sobre "el consumo anormal se descubre con la boleta". **Causa raíz:** no hay medición continua con reglas automáticas que avisen en el momento a quien debe actuar (la medición existe para pagar, no para operar). Tabla de cómo la solución ataca cada porqué y **línea de tiempo del MVP** (`v0.1` a `v1.0`).
-- **Hecho:** [`nota-3/ishikawa.md`](nota-3/ishikawa.md) + `img/ishikawa.png` (criterio 8): efecto "las alertas no llegan a tiempo a quien debe actuar"; **18 causas** en las 6M, sacadas de problemas reales de la bitácora. **14 con control**, 1 en curso (tarea 44) y 3 abiertas (notificaciones al celular, RTC, credenciales del Learner Lab) que pasan al roadmap.
-- **Hecho:** [`nota-3/transferencia-tecnologica.md`](nota-3/transferencia-tecnologica.md) (criterio 6): 8 etapas (validación → mejora continua) con qué, quién y duración; **~13 semanas hasta la puesta en marcha**, piloto en el Local 1 con 4 semanas de línea base, Gantt con fechas de ejemplo, metas del piloto y riesgos.
+- **Hecho:** [`mvp/5-porques.md`](mvp/5-porques.md) (criterio 1): 5 Porqués sobre "el consumo anormal se descubre con la boleta". **Causa raíz:** no hay medición continua con reglas automáticas que avisen en el momento a quien debe actuar (la medición existe para pagar, no para operar). Tabla de cómo la solución ataca cada porqué y **línea de tiempo del MVP** (`v0.1` a `v1.0`).
+- **Hecho:** [`mvp/ishikawa.md`](mvp/ishikawa.md) + `img/ishikawa.png` (criterio 8): efecto "las alertas no llegan a tiempo a quien debe actuar"; **18 causas** en las 6M, sacadas de problemas reales de la bitácora. **14 con control**, 1 en curso (tarea 44) y 3 abiertas (notificaciones al celular, RTC, credenciales del Learner Lab) que pasan al roadmap.
+- **Hecho:** [`mvp/transferencia-tecnologica.md`](mvp/transferencia-tecnologica.md) (criterio 6): 8 etapas (validación → mejora continua) con qué, quién y duración; **~13 semanas hasta la puesta en marcha**, piloto en el Local 1 con 4 semanas de línea base, Gantt con fechas de ejemplo, metas del piloto y riesgos.
 - **Propuesta (no decidido):** duraciones, cargos de Induplac y metas del piloto son estimaciones del equipo; revisar en el grupo.
 - **Corregido tras la revisión del equipo (18/11):** cadena de los 5 Porqués (el #4 pregunta por qué nunca se instaló un sistema); el #5 se ataca con alertas con responsable + dashboard de operación; "7 versiones (v0.1 a v0.7) y la v1.0"; transferencia en ~13 semanas (solo lo secuencial); "Local 2 (Oficinas)"; Ley 19.628 modificada por la Ley 21.719 (hoy rige desde el 01/12/2026; el Congreso ya aprobó postergarla al 15/10/2027 y falta su publicación; actualizado por Abraham con Claude al subir el PR).
 
@@ -1083,7 +1083,7 @@ Abraham (con Claude), con el lab de Felipe encendido. Rama `tarea-34-capturas-ap
 
 Abraham (con Claude), para que Felipe lo revise y lo presente. Rama `tarea-35-backend`. Criterio 4 de la Nota 3.
 
-- **Hecho:** [`nota-3/backend.md`](nota-3/backend.md) explica el recorrido de un dato en 5 pasos (recibe → valida → procesa → almacena → entrega), cada uno con su captura de la demo de la API. Incluye:
+- **Hecho:** [`mvp/backend.md`](mvp/backend.md) explica el recorrido de un dato en 5 pasos (recibe → valida → procesa → almacena → entrega), cada uno con su captura de la demo de la API. Incluye:
   - Una tabla de por qué Lambda y no Flask/FastAPI en una EC2, con sus costos y cómo se resolvieron.
   - El backend local del Edge.
   - Las pruebas y las posibles preguntas del profe.
@@ -1096,8 +1096,8 @@ Abraham (con Claude), para que Felipe lo revise y lo presente. Rama `tarea-35-ba
 
 Abraham (con Claude). Rama `tarea-43-evidencias`. Entregables de la Nota 3.
 
-- **Hecho:** [`nota-3/evidencias.md`](nota-3/evidencias.md) es el índice de evidencias por criterio. Muestra lo que ya hay (Ansible, API, 5 Porqués, Ishikawa, backlog, transferencia, plan de pruebas) y marca lo que falta con el nombre de quién lo saca.
-- **Hecho:** se guardó en el repo el reporte de ZAP del CI de `main` del 18/11 (`nota-3/evidencias/reporte-zap.html` y `.json`), porque el artefacto de GitHub vence a los 90 días.
+- **Hecho:** [`mvp/evidencias.md`](mvp/evidencias.md) es el índice de evidencias por criterio. Muestra lo que ya hay (Ansible, API, 5 Porqués, Ishikawa, backlog, transferencia, plan de pruebas) y marca lo que falta con el nombre de quién lo saca.
+- **Hecho:** se guardó en el repo el reporte de ZAP del CI de `main` del 18/11 (`mvp/evidencias/reporte-zap.html` y `.json`), porque el artefacto de GitHub vence a los 90 días.
   - Resultado: 0 altos, 2 medios, 5 bajos y 2 informativos. Todos son cabeceras de seguridad que el servidor de prueba no envía, algo ya anotado en `devops.md` (en producción se resuelve con CloudFront). Las reglas que bloquean salieron limpias.
 - **Decidido:** la grabación del ensayo del 24/11 sirve como entregable y como respaldo si la demo falla en vivo. El video no se sube al repo, solo su link.
 - **Pendiente:**
@@ -1174,7 +1174,7 @@ Abraham (con Claude). Rama `edge-demo-en-ec2`. **Decisión de Abraham: el Edge n
 
 Abraham (con Claude). Rama `docs/tarea-49-prince2`, [PR #85](https://github.com/Aburahamu20/Induplac/pull/85). En la clase 3.4.1 (*Asegurando la calidad*, 18/11) el profe pidió **enfocarse en PRINCE2** para la Nota 3.
 
-- **Hecho:** [`nota-3/prince2.md`](nota-3/prince2.md), con:
+- **Hecho:** [`mvp/prince2.md`](mvp/prince2.md), con:
   - Una explicación simple para el equipo.
   - Los 7 principios, cada uno con evidencia del repo.
   - Las excepciones reales: broker, RDS, Edge en EC2 y VPN.
@@ -1182,7 +1182,7 @@ Abraham (con Claude). Rama `docs/tarea-49-prince2`, [PR #85](https://github.com/
   - Los roles PRINCE2 ↔ el equipo.
   - El **tema Calidad**, que une el plan de pruebas, el Ishikawa, el CI y el gráfico de control en un solo sistema.
   - Lo que no aplicamos completo y 2 diapositivas con preguntas probables.
-- **Decidido:** PRINCE2 va en el **criterio 8** (calidad), al inicio de esa sección del PPT, y se menciona en el criterio 5 como **PRINCE2 Agile** (Scrum para construir, PRINCE2 para controlar). Se agregó a [`nota-3.md`](nota-3.md), la [guía del equipo](GUIA-EQUIPO.md) §14 y §17 y el README.
+- **Decidido:** PRINCE2 va en el **criterio 8** (calidad), al inicio de esa sección del PPT, y se menciona en el criterio 5 como **PRINCE2 Agile** (Scrum para construir, PRINCE2 para controlar). Se agregó a [`pauta-mvp.md`](pauta-mvp.md), la [guía del equipo](GUIA-EQUIPO.md) §14 y §17 y el README.
 - **Ojo:** el PPT de la clase usa los nombres de la 6.ª edición ("temas"). La 7.ª edición (2023) los llama "prácticas" y agrega *Personas*; queda anotado por si el profe pregunta.
 - **Pendiente:** que el equipo revise el reparto de roles PRINCE2 (§5), y que Bárbara agregue las 2 diapositivas al PowerPoint (tarea 17).
 
@@ -1192,7 +1192,7 @@ Abraham (con Claude). Rama `docs/tarea-49-prince2`, [PR #85](https://github.com/
 
 Sebastián Fuentes (con Claude). Rama `docs/tarea-42-grafico-control`.
 
-- **Hecho:** [`nota-3/grafico-control.md`](nota-3/grafico-control.md) + [`nota-3/img/grafico-control.png`](nota-3/img/grafico-control.png).
+- **Hecho:** [`mvp/grafico-control.md`](mvp/grafico-control.md) + [`mvp/img/grafico-control.png`](mvp/img/grafico-control.png).
   - **25 lecturas ficticias** de energía de la Planta (`local1`), generadas con la misma lógica que `edge/simular_esp32.py` para turno de día (base 38 kW ± 8 %).
   - **Dos picos a propósito** (lectura 8 = 48.72 kW, lectura 19 = 47.95 kW) que representan arranque simultáneo de equipos de alto consumo.
   - **Análisis Fase I de SPC:** límites calculados con las 23 lecturas normales. x̄ = 37.56 kW · σ = 1.81 kW · UCL = 42.99 kW · LCL = 32.13 kW. Los dos picos quedan fuera del UCL (+29.7 % y +27.7 % sobre la media).
@@ -1214,7 +1214,7 @@ Abraham (con Claude).
   - Cambiar "habría alertado".
   - Dejar la tarea en ✅.
   Los cálculos se verificaron con la tabla: x̄ 37,56 · σ 1,81 · UCL 42,99 · LCL 32,13, con las lecturas 8 y 19 fuera de control.
-- **Hecho:** PR #74 (backend). Se resolvió el conflicto con `nota-3.md` y se actualizó §5: el Edge ahora corre en una EC2 por sede, no en un PC. Se volvieron a correr las pruebas: 46 de la Lambda de la API y 5 de la de configuración, todas OK.
+- **Hecho:** PR #74 (backend). Se resolvió el conflicto con `pauta-mvp.md` y se actualizó §5: el Edge ahora corre en una EC2 por sede, no en un PC. Se volvieron a correr las pruebas: 46 de la Lambda de la API y 5 de la de configuración, todas OK.
 - **Estado:** los 8 criterios de la pauta tienen su evidencia en `main`.
 - **Ojo (PRINCE2):** ninguno de los dos PRs quedó con una aprobación registrada en GitHub. La revisión del #88 se hizo por WhatsApp.
 - **Pendiente:**
@@ -1226,7 +1226,7 @@ Abraham (con Claude).
 
 Abraham (con Claude). Rama `docs/tarea-51-prince2-junta`, [PR #90](https://github.com/Aburahamu20/Induplac/pull/90).
 
-- **Decidido (equipo, WhatsApp 24/11):** todos están de acuerdo con su rol PRINCE2 (§5 de [`nota-3/prince2.md`](nota-3/prince2.md)), y el **ejecutivo de la junta es la gerencia de Induplac**, que aprueba las etapas del proyecto. En el ramo, cada etapa se le presenta en la Nota correspondiente.
+- **Decidido (equipo, WhatsApp 24/11):** todos están de acuerdo con su rol PRINCE2 (§5 de [`mvp/prince2.md`](mvp/prince2.md)), y el **ejecutivo de la junta es la gerencia de Induplac**, que aprueba las etapas del proyecto. En el ramo, cada etapa se le presenta en la Nota correspondiente.
 - **Hecho:** `prince2.md` (§1, §2, §3, §5, §6, §7, §8 y una pregunta nueva) y la [guía del equipo](GUIA-EQUIPO.md) §14 al día. En el PPT de Canva, la lámina 12 quedó igual al documento (jefes de equipo y junta).
 - **Pendiente:** la revisión de PRs. El documento dice que cada PR lo revisa otro integrante, pero los PRs recientes (#74, #85, #86, #88, #89) no tienen una aprobación registrada en GitHub, y la regla `proteger-main` solo exige los 6 checks del CI. Propuesta: que otro integrante apruebe en GitHub antes de cada merge, empezando por este PR.
 
@@ -1236,7 +1236,7 @@ Abraham (con Claude). Rama `docs/tarea-51-cierre`, [PR #91](https://github.com/A
 
 - **PPT (Canva, ahora 19 láminas):** la 13 decía "Calidad con CI", que no es un principio de PRINCE2. Ahora muestra 4 de los 7 principios con su nombre real (justificación continua, por etapas, roles definidos, foco en productos) y la columna derecha se llama "Gestión por excepción". Las notas del orador nombran los otros dos (aprender de la experiencia, adaptar al entorno).
 - **Lámina nueva 14 "PRINCE2: nuestro sistema de calidad":** planificar (plan de pruebas) → controlar (CI, Ishikawa, gráfico de control) → asegurar (revisión de PR, main protegida) → registrar (Actions, EN-CURSO, notas de avance). Presenta Abraham, 45 s, y da paso al Ishikawa.
-- **`nota-3.md`:** el criterio 8 ya no dice que falta el gráfico de control (está listo desde el PR #88).
+- **`pauta-mvp.md`:** el criterio 8 ya no dice que falta el gráfico de control (está listo desde el PR #88).
 - **Ensayo (tarea 18):** no hubo tiempo de juntarse el 24/11. Cada uno ensaya su parte solo y avisa cuánto dura; Abraham graba la demo como respaldo; pasada corta 30 min antes de la clase.
 
 ---
@@ -1248,7 +1248,7 @@ Bárbara (con Claude). Rama `docs/tarea-17-ppt-canva`, [PR #92](https://github.c
 - **Revisado:** el PPT del equipo en Canva ("Induplac IoT Nota 3", 19 láminas). Cubre los 8 criterios, la demo y el cierre. Cada lámina trae notas con quién presenta y cuánto tiempo. Reemplaza al borrador de Claude Slides, que solo tenía la portada.
 - **Hecho:**
   - **Lámina 10** (Ágil): el backlog pasó de 13 listas y 6 en curso o pendientes a **16 listas y 3 en curso**, con las notas al día. HU-08 (token en la API, tarea 20), HU-17 (Ansible, tarea 33) y HU-18 (MFA por rol, tarea 31) quedaron listas.
-  - [`nota-3/backlog.md`](nota-3/backlog.md) con el mismo estado al 24/11.
+  - [`mvp/backlog.md`](mvp/backlog.md) con el mismo estado al 24/11.
   - La tarea 17 del tablero apunta al PPT de Canva.
   - La [guía del equipo](GUIA-EQUIPO.md) §16 tiene al día lo que falta.
 - **Para el ensayo de hoy:**
@@ -1263,4 +1263,14 @@ Abraham (con Claude). Mismo PR #92.
 - **Pedido:** Bárbara dijo que 19 láminas era mucho y el profe pidió no arrastrar contenido de la Nota 2.
 - **Hecho en Canva:** quedan 14 láminas (~19 min con la demo de 5 min). Pasan al anexo, después del "¡Gracias!": arquitectura, versiones del MVP, anuncio de la demo, Scrum + PRINCE2 y plan de pruebas (sus cifras quedan en la lámina de sistema de calidad).
 - **Reparto:** Lisandra 1, 2, 11 y 13 · Abraham 3, 9 y 14 · Felipe 4 y 5 · Seba abre la demo y la 12 · Bárbara 7, 8 y 10 (si no puede, Lisandra y Abraham). Notas del orador al día con quién habla y a quién le pasa la palabra.
+
+## 2026-12-01 — Se quita el nombre "Nota 3" (tarea 52)
+
+Abraham (con Claude). Rama `docs/tarea-52-quitar-nota-3`, [PR #93](https://github.com/Aburahamu20/Induplac/pull/93). La entrega se presentó el 25/11; se hace lo mismo que con la Nota 2 (PR #29).
+
+- **Renombrados:** `docs/nota-3.md` → [`docs/pauta-mvp.md`](pauta-mvp.md) y `docs/nota-3/` → [`docs/mvp/`](mvp/) (contenido igual).
+- **Títulos y textos** sin "Nota 3" en README, AGENTS/CLAUDE/GEMINI, CONTEXTO, guía, tablero, Ansible y los documentos de `mvp/`. Donde decía "preparando la Nota 3" ahora dice que se entregó el 25/11 y que lo siguiente es el examen (16/12).
+- **Tablero:** la tarea 17 (PPT) pasa a ✅ (presentada el 25/11).
+- **Bitácora:** no se reescribe (es historial); solo se arreglaron sus links a las rutas nuevas.
+- **No se tocó:** el Canva (título "Induplac IoT Nota 3" y la portada) ni la rama `fix/wokwi-reloj-ntp` (arreglo del reloj de Wokwi, todavía sin PR).
 

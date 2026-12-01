@@ -1,6 +1,6 @@
 # 🔌 Arquitectura cliente-servidor y API REST — Induplac IoT
 
-> **Tarea 34 · Criterio 3 de la Nota 3 (10 %).** Responsables: Abraham Castro y Felipe Murúa.
+> **Tarea 34 · Criterio 3 de la pauta (10 %).** Responsables: Abraham Castro y Felipe Murúa.
 > La pauta pide explicar cómo los datos IoT simulados **se envían y se consultan** con una arquitectura cliente-servidor, y mostrar **funcionando** las operaciones de envío y consulta por API REST.
 > Contrato completo de la API: [`api-dashboard.md`](../api-dashboard.md). Explicación simple: [guía del equipo §12](../GUIA-EQUIPO.md).
 
@@ -88,7 +88,7 @@ La Lambda responde `{"recibidos": 1, "alertas": 0}`. Si se manda **dos veces**, 
 
 ## 4. Demo de la API (envío y consulta funcionando)
 
-> Se corre desde **WSL (Ubuntu)** en el PC de Abraham, con el **lab de Felipe encendido**. Toma unos 10 minutos y deja 5 capturas en `docs/nota-3/img/`.
+> Se corre desde **WSL (Ubuntu)** en el PC de Abraham, con el **lab de Felipe encendido**. Toma unos 10 minutos y deja 5 capturas en `docs/mvp/img/`.
 > ⚠️ **Nunca** se escribe la clave ni el token en pantalla ni en un archivo del repo: se piden con `read -s`, que no los muestra.
 
 ### 4.0 Preparar (una vez por sesión)

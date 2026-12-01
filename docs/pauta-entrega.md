@@ -1,6 +1,6 @@
 # 🎯 Pauta y borradores
 
-> 🆕 **Entrega vigente: Nota 3 (25/11/2026) → [`nota-3.md`](nota-3.md).** Este documento es la pauta de la entrega anterior.
+> La entrega siguiente (25/11/2026) está en [`pauta-mvp.md`](pauta-mvp.md). Este documento es la pauta de la entrega del 21/10.
 
 > Resumen de lo que pide el profesor Marco Antonio Perelli para esta entrega, y borradores de roles, RACI y Gantt para que el equipo los ajuste.
 > **Las tareas para repartir están en [`docs/EN-CURSO.md`](EN-CURSO.md)** (tareas 9 a 18).

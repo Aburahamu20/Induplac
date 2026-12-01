@@ -1,6 +1,6 @@
-# 🚀 Transferencia tecnológica: del MVP a Induplac — Nota 3
+# 🚀 Transferencia tecnológica: del MVP a Induplac
 
-> **Autora:** Lisandra González (`lisagonzalez-jpg`). Tarea 38 de [`EN-CURSO.md`](../EN-CURSO.md) · criterio 6 de la pauta ([`nota-3.md`](../nota-3.md), IL 4.4, 15 %).
+> **Autora:** Lisandra González (`lisagonzalez-jpg`). Tarea 38 de [`EN-CURSO.md`](../EN-CURSO.md) · criterio 6 de la pauta ([`pauta-mvp.md`](../pauta-mvp.md), IL 4.4, 15 %).
 > Basado en [`conclusiones.md`](../conclusiones.md) (limitaciones y siguientes pasos), [`devops.md`](../devops.md), [`ansible/README.md`](../../ansible/README.md), [`plan-de-pruebas.md`](plan-de-pruebas.md) e [`ishikawa.md`](ishikawa.md). Estado al **18/11/2026**.
 
 **En resumen:** el MVP funciona con sensores simulados y en el Learner Lab. Para que Induplac lo use de verdad proponemos **8 etapas en unas 13 semanas hasta la puesta en marcha**, más soporte y mejora continua. Se parte con un **piloto en el Local 1 (Planta)**, porque ahí están los tres problemas (energía, agua y UV), y recién cuando el piloto cumple sus metas se replica en el Local 2 (Oficinas) con Ansible.

@@ -1,6 +1,6 @@
 # 📊 Gráfico de control — Consumo energético Planta
 
-> **Autor:** Sebastián Fuentes. Tarea 42 de [`EN-CURSO.md`](../EN-CURSO.md) · criterio 8 de la pauta ([`nota-3.md`](../nota-3.md), herramientas de calidad, IL 4.6, 15 %).
+> **Autor:** Sebastián Fuentes. Tarea 42 de [`EN-CURSO.md`](../EN-CURSO.md) · criterio 8 de la pauta ([`pauta-mvp.md`](../pauta-mvp.md), herramientas de calidad, IL 4.6, 15 %).
 > Basado en la lógica de simulación de `edge/simular_esp32.py` y en las reglas de alerta de `edge/reglas.py`. Estado al **22/11/2026**.
 
 **En resumen:** un gráfico de control es una herramienta SPC (Control Estadístico de Procesos) que distingue la variación normal de un proceso de los eventos que tienen una causa especial y merecen atención. Lo usamos para visualizar el consumo eléctrico de la Planta durante un turno de día, comprobar que el comportamiento habitual es estable y confirmar que los dos picos simulados a propósito —que superan tanto el UCL estadístico como el umbral de alerta del Edge con historia (+20 %)— quedarían detectados como anomalías.

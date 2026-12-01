@@ -1,7 +1,7 @@
-# 🎬 Guion y ensayo de la demo en vivo — Nota 3
+# 🎬 Guion y ensayo de la demo en vivo
 
 > **Tarea 18** · Responsable: Bárbara Saavedra (Scrum Master) · Se ensaya el **martes 24/11** y se presenta el **miércoles 25/11**.
-> Sale de lo que pide la pauta ([`nota-3.md`](../nota-3.md) §1), del guion base de la [Guía del equipo](../GUIA-EQUIPO.md) §15 y de las pruebas del [README](../../README.md) §20.
+> Sale de lo que pide la pauta ([`pauta-mvp.md`](../pauta-mvp.md) §1), del guion base de la [Guía del equipo](../GUIA-EQUIPO.md) §15 y de las pruebas del [README](../../README.md) §20.
 
 ## 1. Qué tiene que demostrar
 

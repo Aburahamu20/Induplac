@@ -1,6 +1,6 @@
-# 🔎 5 Porqués y evolución del MVP — Nota 3
+# 🔎 5 Porqués y evolución del MVP
 
-> **Autora:** Lisandra González (`lisagonzalez-jpg`). Tarea 36 de [`EN-CURSO.md`](../EN-CURSO.md) · criterio 1 de la pauta ([`nota-3.md`](../nota-3.md), IL 1.6, 10 %).
+> **Autora:** Lisandra González (`lisagonzalez-jpg`). Tarea 36 de [`EN-CURSO.md`](../EN-CURSO.md) · criterio 1 de la pauta ([`pauta-mvp.md`](../pauta-mvp.md), IL 1.6, 10 %).
 > Basado en [`CONTEXTO.md`](../CONTEXTO.md), [`conclusiones.md`](../conclusiones.md), [`devops.md`](../devops.md) y [`backlog.md`](backlog.md). Estado al **18/11/2026**.
 
 **En resumen:** preguntamos "¿por qué?" cinco veces sobre el problema principal de Induplac y llegamos a una causa raíz: **la medición del consumo existe para pagar, no para operar**. No hay medición continua ni reglas que digan qué es "normal", así que nadie puede reaccionar a tiempo. Nuestra solución ataca esa causa con sensores, un Edge en cada sede, reglas de alerta automáticas y un dashboard por rol. Al final está la **línea de tiempo del MVP**, de `v0.1` a `v0.7`.
@@ -87,7 +87,7 @@ timeline
           : Escaneos de seguridad en el CI y main protegida
     17/11 : v0.7 Ansible
           : Edge instalado igual en cada sede y token en toda la API
-    25/11 : v1.0 Nota 3
+    25/11 : v1.0 entrega
           : Versión de la presentación
 ```
 
@@ -100,7 +100,7 @@ timeline
 | `v0.5` | 04/11 | Dashboard de 7 pantallas | Los bocetos aprobados el 01/11 ordenaron qué ve cada rol | 5 |
 | `v0.6` | 13/11 | DevSecOps en el CI y `main` protegida | Con más gente cambiando código, había que asegurar que nada entrara sin pruebas ni revisión de seguridad | 6 |
 | `v0.7` | 17/11 | Ansible para el Edge y token en toda la API | Para llevarlo a varias sedes, cada Edge debe quedar igual; y se cerró el hueco de HU-08 | 7 |
-| `v1.0` | 25/11 | Versión de la Nota 3 | Se crea el día de la presentación | 7 |
+| `v1.0` | 25/11 | Versión de la entrega del 25/11 | Se crea el día de la presentación | 7 |
 
 **Cómo leerla:** el MVP partió resolviendo el **qué** (medir y alertar, `v0.1`–`v0.2`), luego el **quién** (autonomía, roles y responsables, `v0.3`–`v0.5`) y al final el **cómo mantenerlo** (calidad, seguridad e instalación repetible, `v0.6`–`v0.7`). Ese último paso es la base de la [transferencia tecnológica](transferencia-tecnologica.md).
 
