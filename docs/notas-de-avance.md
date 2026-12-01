@@ -1284,3 +1284,14 @@ Abraham (con Claude). Rama `docs/tarea-52-quitar-nota-3`, [PR #93](https://githu
 - **Bitácora:** no se reescribe (es historial); solo se arreglaron sus links a las rutas nuevas.
 - **No se tocó:** `ansible/inventario.ini` (cada uno lo tiene con sus IPs y marcado con `skip-worktree`; cambiarlo haría fallar el `git pull`), el Canva (título "Induplac IoT Nota 3" y la portada) ni la rama `fix/wokwi-reloj-ntp` (arreglo del reloj de Wokwi, todavía sin PR).
 
+## 2026-12-01 — Docs al día: CONTEXTO, ciberseguridad y RACI/Gantt (tarea 54)
+
+Abraham (con Claude). Rama `docs/tarea-54-docs-al-dia`, [PR #95](https://github.com/Aburahamu20/Induplac/pull/95).
+
+- **Por qué:** al cargar el repo en el cuaderno "Induplac IoT" de Gemini, Gemini detectó que 3 documentos contradecían a los demás. Se revisó contra el repo y tenía razón.
+- **[`CONTEXTO.md`](CONTEXTO.md):** "Última actualización" al 01/12. §3 y §4.1: el Edge corre en 2 EC2 del lab en la demo (decisión del 18/11) y la Raspberry Pi sigue siendo el diseño. §4.3 y §4.7: VPN y API privada como *solo diseño*; en la demo, HTTPS con clave de ingesta. §4.8: los 3 grupos del 21/10 quedan marcados como reemplazados por los 4 del 02/11. §6 y §7: estado al 01/12 (MVP presentado el 25/11, tareas 20 y 31 listas, 23/29/44 en curso, examen del 16/12).
+- **[`ciberseguridad.md`](ciberseguridad.md):** estaba al 08/10. VPN y API privada como diseño (y lo que se usa en la demo), tabla RBAC con los 4 grupos (la misma del README §10), MFA obligatorio para jefes y admins vía dashboard, auditoría que no se borra y pruebas de verificación con los roles nuevos.
+- **[`roles-raci-gantt.md`](roles-raci-gantt.md)** (de Bárbara): no se rehicieron las tablas. Se agregó una nota arriba con lo que cambió después del 21/10 y el hito 5.3 pasó a *Cumplido*. El Excel no se tocó: **que Bárbara revise** si quiere actualizar tablas y Excel.
+- **Tablero:** la tarea 53 (reloj de Wokwi) pasa a ✅ (PR #94 mergeado).
+- **Pendiente:** después del merge, reemplazar estos 3 archivos en el cuaderno de Gemini (📋 Reimporta).
+
