@@ -5,7 +5,7 @@
 >
 > **Cómo leerla:** las secciones 1 a 8 explican **qué hace** el sistema; la 9 a la 14, **cómo está construido y cómo trabajamos**; la 15 y la 17 te preparan para la **presentación**.
 >
-> Última actualización: **2026-11-17** (preparación de la Nota 3). Si algo de esta guía no coincide con otro documento, manda lo que diga [`docs/CONTEXTO.md`](CONTEXTO.md) y avisa al equipo.
+> Última actualización: **2026-11-17** (preparación de la entrega del 25/11). Si algo de esta guía no coincide con otro documento, manda lo que diga [`docs/CONTEXTO.md`](CONTEXTO.md) y avisa al equipo.
 
 ---
 
@@ -302,7 +302,7 @@ Es **el mismo dashboard en dos lugares**: **en la nube** (para todos, con login 
 
 ## 12. API REST y backend, explicados simple
 
-> Criterios 3 (cliente-servidor y API REST) y 4 (backend) de la Nota 3.
+> Criterios 3 (cliente-servidor y API REST) y 4 (backend) de la pauta.
 
 ### Cliente-servidor: quién pide y quién responde
 
@@ -330,7 +330,7 @@ Una API **REST** usa direcciones (URL) y verbos para decir qué se quiere hacer.
 | `POST` | | `POST /api/alertas/{id}/reconocer`: un jefe reconoce una alerta |
 | `PUT` | **Cambiar** algo que existe | `PUT /config/umbrales/local1/uv`: un admin cambia el umbral de UV |
 
-Cada respuesta trae un **código** que dice cómo le fue: `200` (todo bien), `400` (el pedido viene mal), `401` (no iniciaste sesión o la clave no sirve), `403` (no tienes permiso para esa sede o acción), `404` (no existe), `503` (la fuente de datos no responde, por ejemplo RDS apagado). El contrato completo está en [`api-dashboard.md`](api-dashboard.md), y el diagrama cliente-servidor con los comandos para probar el envío y la consulta, en [`nota-3/api-rest.md`](nota-3/api-rest.md). Qué hace el backend con cada dato (recibe → valida → procesa → almacena → entrega) y por qué usamos Lambda está en [`nota-3/backend.md`](nota-3/backend.md).
+Cada respuesta trae un **código** que dice cómo le fue: `200` (todo bien), `400` (el pedido viene mal), `401` (no iniciaste sesión o la clave no sirve), `403` (no tienes permiso para esa sede o acción), `404` (no existe), `503` (la fuente de datos no responde, por ejemplo RDS apagado). El contrato completo está en [`api-dashboard.md`](api-dashboard.md), y el diagrama cliente-servidor con los comandos para probar el envío y la consulta, en [`mvp/api-rest.md`](mvp/api-rest.md). Qué hace el backend con cada dato (recibe → valida → procesa → almacena → entrega) y por qué usamos Lambda está en [`mvp/backend.md`](mvp/backend.md).
 
 ### El backend: qué pasa con un dato cuando llega
 
@@ -354,7 +354,7 @@ El backend son **dos funciones Lambda** (código que corre solo cuando llega un 
 
 ## 13. ¿Cómo cambiamos el sistema sin romperlo? (DevOps)
 
-> Criterio 2 de la Nota 3 (Pipeline DevOps). Detalle en [`devops.md`](devops.md) y [`ansible/README.md`](../ansible/README.md).
+> Criterio 2 de la pauta (Pipeline DevOps). Detalle en [`devops.md`](devops.md) y [`ansible/README.md`](../ansible/README.md).
 
 **La idea:** cuando un sistema ya funciona, el riesgo más grande es **cambiarlo**. DevOps es la forma de trabajar para que cada cambio, por chico que sea, pase siempre por el mismo camino: **se guarda, se prueba, se revisa, se instala y se vigila**.
 
@@ -424,7 +424,7 @@ Wokwi Oficinas ─► EMQX ─► EC2 edge-oficinas (local2) ─┘
 
 ## 14. Cómo nos organizamos (Ágil, Lean y gestión del equipo)
 
-> Criterios 5 y 7 de la Nota 3. Detalle en [`nota-3/backlog.md`](nota-3/backlog.md) y [`nota-3/gestion-equipo.md`](nota-3/gestion-equipo.md).
+> Criterios 5 y 7 de la pauta. Detalle en [`mvp/backlog.md`](mvp/backlog.md) y [`mvp/gestion-equipo.md`](mvp/gestion-equipo.md).
 
 - **Scrum con sprints de una semana** desde el 05/10. Abraham es *Product Owner* (prioriza qué se hace) y Bárbara, *Scrum Master* (mantiene el orden y el tablero).
 - **Product Backlog:** 21 **historias de usuario** escritas desde quien usa el sistema (*"Como jefe de planta, quiero… para…"*), priorizadas con **MoSCoW** (Debe, Debería, Podría, No ahora).
@@ -434,14 +434,14 @@ Wokwi Oficinas ─► EMQX ─► EC2 edge-oficinas (local2) ─┘
 
 ### PRINCE2: cómo controlamos el proyecto completo
 
-> El profe pidió **enfocarse en PRINCE2** (clase 3.4.1, 18/11). Va en el criterio 8 (calidad). Detalle en [`nota-3/prince2.md`](nota-3/prince2.md).
+> El profe pidió **enfocarse en PRINCE2** (clase 3.4.1, 18/11). Va en el criterio 8 (calidad). Detalle en [`mvp/prince2.md`](mvp/prince2.md).
 
 **Para qué sirve:** Scrum dice cómo **construimos** semana a semana. **PRINCE2** dice cómo se **controla** el proyecto entero: por etapas, con roles claros y revisando la calidad de cada entrega. Usarlos juntos se llama **PRINCE2 Agile**.
 
 Piénsalo como construir una casa para un cliente: se avanza **por etapas** y el cliente revisa al final de cada una; cada uno sabe **qué le toca**; el cliente no mira cada ladrillo, solo pone límites y lo llaman **si algo se sale** (gestión por excepción); y cada parte se **revisa contra lo pedido** antes de darla por terminada.
 
 En Induplac:
-- **Etapas:** inicio → MVP (demo 21/10, Nota 2) → mejoras (Nota 3, 25/11) → cierre (examen 16/12). Cada una la cierra la **gerencia de Induplac**, que aprueba la etapa (en el ramo, se le presenta en cada Nota).
+- **Etapas:** inicio → MVP (demo 21/10, Nota 2) → mejoras (entrega 25/11) → cierre (examen 16/12). Cada una la cierra la **gerencia de Induplac**, que aprueba la etapa (en el ramo, se le presenta en cada Nota).
 - **Roles (confirmados por el equipo el 24/11):** la **gerencia de Induplac** es el ejecutivo de la junta (aprueba cada etapa), Induplac es el usuario principal y el equipo el proveedor. Abraham es el director del proyecto (PO); los jefes de equipo son Abraham y Felipe (AWS y Edge), Seba (Wokwi) y Bárbara y Lisandra (documentación); Bárbara es además el apoyo (SM, tablero y Gantt). El aseguramiento es el CI con 6 controles + la revisión de cada PR.
 - **Paquetes de trabajo:** cada tarea de [`EN-CURSO.md`](EN-CURSO.md). Se reserva, se hace en una rama, entra por PR y se acepta con el merge.
 - **Excepciones:** lo que cambiaba el plan se decidió en equipo: EMQX en vez de HiveMQ, RDS de vuelta al MVP y el Edge en las EC2.
@@ -457,7 +457,7 @@ La evaluación no se gana con gráficos bonitos, sino mostrando que **el sistema
 Wokwi (ESP32) ─► broker MQTT ─► Edge ─► API REST ─► backend (Lambda) ─► DynamoDB ─► reglas/alertas ─► consulta ─► dashboard
 ```
 
-Resumen del guion. El guion completo, con tiempos, quién hace qué, plan B y el ensayo del 24/11, está en [`nota-3/guion-demo.md`](nota-3/guion-demo.md) (tarea 18):
+Resumen del guion. El guion completo, con tiempos, quién hace qué, plan B y el ensayo del 24/11, está en [`mvp/guion-demo.md`](mvp/guion-demo.md) (tarea 18):
 
 1. Wokwi envía datos y el dashboard muestra todo 🟢 **ONLINE**.
 2. Se corta **solo la conexión del Edge con AWS** (no todo internet). El indicador pasa a 🔴 **OFFLINE**, pero el dashboard de planta **sigue mostrando datos**.
@@ -476,7 +476,7 @@ Otras cosas que se pueden mostrar:
 
 ## 16. Qué está hecho y qué falta
 
-> Estado al **17/11/2026**. El detalle de cada tarea está en [`EN-CURSO.md`](EN-CURSO.md) y el de la Nota 3 en [`nota-3.md`](nota-3.md).
+> Estado al **17/11/2026**. El detalle de cada tarea está en [`EN-CURSO.md`](EN-CURSO.md) y el de la entrega del 25/11 en [`pauta-mvp.md`](pauta-mvp.md).
 
 **✅ Funcionando:**
 - Cadena completa: Wokwi → EMQX → Edge (SQLite, resúmenes de 15 min, alertas sin internet) → API Gateway → Lambda → DynamoDB → dashboard.
@@ -487,9 +487,9 @@ Otras cosas que se pueden mostrar:
 - Pipeline DevOps: ramas + PR, CI con 6 controles (incluida seguridad), `main` protegida, versiones `v0.1` a `v0.7`, despliegue con `/health` y **Ansible** para el Edge.
 - Backlog con historias de usuario, Kanban y gestión del equipo (criterios 5 y 7).
 
-**⏳ Falta para la Nota 3 (25/11, al 24/11):** Wokwi de Oficinas (tarea 23), el ensayo de la demo y la grabación (tareas 18 y 43). El **PowerPoint** ya está en Canva ("Induplac IoT Nota 3", 19 láminas con notas de quién presenta, tarea 17). Ya están el guion de la demo (tarea 18), la API REST (tarea 34), el [backend](nota-3/backend.md) (tarea 35), el [gráfico de control](nota-3/grafico-control.md) (tarea 42, Sebastián), el [plan de pruebas](nota-3/plan-de-pruebas.md) (tarea 41) y, de Lisandra (18/11): los [5 Porqués](nota-3/5-porques.md) (36), la [transferencia tecnológica](nota-3/transferencia-tecnologica.md) (38) y el [Ishikawa](nota-3/ishikawa.md) (40), y **PRINCE2** ([`prince2.md`](nota-3/prince2.md), tarea 49, 19/11), que une las herramientas de calidad en un solo sistema. Sirven para explicar **por qué** existe el problema, **qué podría fallar** en nuestra solución y **cómo se llevaría** a Induplac de verdad.
+**⏳ Lo que faltaba al 24/11 (antes de presentar el 25/11):** Wokwi de Oficinas (tarea 23), el ensayo de la demo y la grabación (tareas 18 y 43). El **PowerPoint** ya está en Canva ("Induplac IoT", 14 láminas al presentar con notas de quién presenta, tarea 17). Ya están el guion de la demo (tarea 18), la API REST (tarea 34), el [backend](mvp/backend.md) (tarea 35), el [gráfico de control](mvp/grafico-control.md) (tarea 42, Sebastián), el [plan de pruebas](mvp/plan-de-pruebas.md) (tarea 41) y, de Lisandra (18/11): los [5 Porqués](mvp/5-porques.md) (36), la [transferencia tecnológica](mvp/transferencia-tecnologica.md) (38) y el [Ishikawa](mvp/ishikawa.md) (40), y **PRINCE2** ([`prince2.md`](mvp/prince2.md), tarea 49, 19/11), que une las herramientas de calidad en un solo sistema. Sirven para explicar **por qué** existe el problema, **qué podría fallar** en nuestra solución y **cómo se llevaría** a Induplac de verdad.
 
-**📁 Evidencias:** todas las pruebas de que el prototipo funciona están ordenadas por criterio en [`nota-3/evidencias.md`](nota-3/evidencias.md): capturas, reporte de ZAP y links al CI. Ahí se ve qué falta y quién lo saca. La grabación del ensayo del 24/11 se deja como link en ese mismo archivo.
+**📁 Evidencias:** todas las pruebas de que el prototipo funciona están ordenadas por criterio en [`mvp/evidencias.md`](mvp/evidencias.md): capturas, reporte de ZAP y links al CI. Ahí se ve qué falta y quién lo saca. La grabación del ensayo del 24/11 se deja como link en ese mismo archivo.
 
 **📐 Queda como diseño (no se demuestra):** VPN entre las sedes y AWS, sensores reales y Raspberry Pi física.
 
@@ -590,7 +590,7 @@ Otras cosas que se pueden mostrar:
 **¿Qué tienen listo y qué falta?**
 > El sistema funciona de punta a punta: Wokwi, Edge con modo offline, backend en AWS, dashboard con roles y MFA, y el pipeline con pruebas, seguridad y Ansible. Lo que queda como diseño es la VPN y el hardware real.
 
-### Sobre la Nota 3 (cómo administramos los cambios y cómo nos organizamos)
+### Sobre la entrega del 25/11 (cómo administramos los cambios y cómo nos organizamos)
 
 **¿Cómo administran un cambio, por ejemplo un umbral nuevo?**
 > Si es un valor, lo cambia un admin en la pantalla *Umbrales*: primero simula cuántas alertas habría dado, lo guarda en RDS, se copia a DynamoDB y queda en la auditoría con el valor de antes y el nuevo. Si es un cambio de código, entra por rama y Pull Request, pasa los 6 controles del CI, lo revisa otro integrante y recién ahí llega a `main` y se despliega.
@@ -678,17 +678,17 @@ Otras cosas que se pueden mostrar:
 
 | Si quieres saber más de... | Lee |
 |---|---|
-| **La Nota 3: pauta, criterios, qué falta y quién hace qué** | [`docs/nota-3.md`](nota-3.md) |
+| **Pauta de la entrega del MVP: criterios y quién hizo qué** | [`docs/pauta-mvp.md`](pauta-mvp.md) |
 | Todo el proyecto, decisiones y roadmap | [`docs/CONTEXTO.md`](CONTEXTO.md) |
 | Pipeline DevOps y DevSecOps | [`docs/devops.md`](devops.md) |
 | Ansible (configuración del Edge) | [`ansible/README.md`](../ansible/README.md) |
 | La API: todos los endpoints | [`docs/api-dashboard.md`](api-dashboard.md) |
 | El backend en AWS | [`backend/README.md`](../backend/README.md) |
-| Backlog, sprints y Kanban | [`docs/nota-3/backlog.md`](nota-3/backlog.md) |
-| Lluvia de ideas y diagrama de afinidad | [`docs/nota-3/gestion-equipo.md`](nota-3/gestion-equipo.md) |
-| Por qué existe el problema (5 Porqués) y cómo creció el MVP | [`docs/nota-3/5-porques.md`](nota-3/5-porques.md) |
-| Qué puede hacer que una alerta no llegue (Ishikawa) | [`docs/nota-3/ishikawa.md`](nota-3/ishikawa.md) |
-| Cómo pasaría el MVP a Induplac de verdad (transferencia) | [`docs/nota-3/transferencia-tecnologica.md`](nota-3/transferencia-tecnologica.md) |
+| Backlog, sprints y Kanban | [`docs/mvp/backlog.md`](mvp/backlog.md) |
+| Lluvia de ideas y diagrama de afinidad | [`docs/mvp/gestion-equipo.md`](mvp/gestion-equipo.md) |
+| Por qué existe el problema (5 Porqués) y cómo creció el MVP | [`docs/mvp/5-porques.md`](mvp/5-porques.md) |
+| Qué puede hacer que una alerta no llegue (Ishikawa) | [`docs/mvp/ishikawa.md`](mvp/ishikawa.md) |
+| Cómo pasaría el MVP a Induplac de verdad (transferencia) | [`docs/mvp/transferencia-tecnologica.md`](mvp/transferencia-tecnologica.md) |
 | Qué está haciendo cada uno ahora | [`docs/EN-CURSO.md`](EN-CURSO.md) |
 | Por qué elegimos cada tecnología (ADR-01 a ADR-08) | [`docs/decisiones-tecnicas.md`](decisiones-tecnicas.md) |
 | Modo offline, cálculos y sincronización | [`docs/modo-offline.md`](modo-offline.md) |

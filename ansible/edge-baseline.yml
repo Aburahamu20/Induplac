@@ -1,4 +1,4 @@
-# Playbook baseline del Edge de Induplac (tarea 33, Nota 3).
+# Playbook baseline del Edge de Induplac (tarea 33).
 # Deja cada equipo de sede igual: hora, paquetes, usuario, código versionado, entorno de Python,
 # configuración y servicio. Se puede correr las veces que sea: si ya está todo, no cambia nada.
 #

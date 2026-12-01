@@ -1,6 +1,6 @@
-# 👑 PRINCE2 aplicado a Induplac — Nota 3
+# 👑 PRINCE2 aplicado a Induplac
 
-> **Autor:** Abraham Castro (con Claude). Tarea 49 de [`EN-CURSO.md`](../EN-CURSO.md) · criterio 8 de la pauta ([`nota-3.md`](../nota-3.md), herramientas de calidad, IL 4.6, 15 %) y apoyo al criterio 5 (Ágil y Lean).
+> **Autor:** Abraham Castro (con Claude). Tarea 49 de [`EN-CURSO.md`](../EN-CURSO.md) · criterio 8 de la pauta ([`pauta-mvp.md`](../pauta-mvp.md), herramientas de calidad, IL 4.6, 15 %) y apoyo al criterio 5 (Ágil y Lean).
 > Origen: clase **3.4.1 "Asegurando la calidad de los productos y servicios desarrollados"** (18/11/2026). El profe pidió **enfocarse en PRINCE2**. Estado al **24/11/2026** (roles confirmados por el equipo y ejecutivo = gerencia de Induplac).
 
 **En resumen:** PRINCE2 es un método para **controlar** un proyecto por etapas, con roles claros y la calidad revisada en cada entrega. No lo agregamos como algo nuevo: le pone **nombre y orden** a lo que ya veníamos haciendo. **Scrum** es cómo **construimos** dentro de cada etapa, y **PRINCE2** es cómo **controlamos** el proyecto completo. Juntos son lo que se conoce como **PRINCE2 Agile**.
@@ -39,7 +39,7 @@ En Induplac pasa lo mismo: la **gerencia de Induplac** aprueba cada etapa (cada 
 |---|---|---|---|---|
 | 1 | **Justificación comercial continua** | El proyecto debe tener sentido para la empresa durante todo el camino, no solo al inicio. | El problema (la medición del consumo existe para pagar la boleta, no para operar, así que nadie reacciona a tiempo) se analizó con 5 Porqués y se revisó en cada Nota. Las tecnologías se eligieron también por costo: Lambda solo cobra cuando se usa y RDS se mantiene apagado. | [`5-porques.md`](5-porques.md), [`cloud-tecnologias.md`](../cloud-tecnologias.md) |
 | 2 | **Aprender de la experiencia** | Registrar lo aprendido y usarlo en lo que viene. | Bitácora con cada decisión, problema y corrección. Las causas del Ishikawa salieron de **problemas reales** que tuvimos. | [`notas-de-avance.md`](../notas-de-avance.md), [`ishikawa.md`](ishikawa.md) |
-| 3 | **Roles y responsabilidades definidos** | Cada uno sabe qué le toca y de qué responde. | Roles del equipo, matriz RACI (un solo responsable final por actividad) y reparto por criterio de la Nota 3. | [`roles-raci-gantt.md`](../roles-raci-gantt.md), [`nota-3.md`](../nota-3.md) §3 |
+| 3 | **Roles y responsabilidades definidos** | Cada uno sabe qué le toca y de qué responde. | Roles del equipo, matriz RACI (un solo responsable final por actividad) y reparto por criterio de la pauta. | [`roles-raci-gantt.md`](../roles-raci-gantt.md), [`pauta-mvp.md`](../pauta-mvp.md) §3 |
 | 4 | **Gestión por etapas** | Avanzar por etapas con una revisión al final de cada una. | Sprints semanales agrupados en etapas que cierran con una revisión ante la gerencia de Induplac: la presentación de cada Nota (ver §4). | [`backlog.md`](backlog.md), [`scrum-pmi.md`](../scrum-pmi.md) |
 | 5 | **Gestión por excepción** | Se fijan límites (tiempo, costo, alcance, calidad). Dentro de ellos el equipo decide solo; si algo se sale, se escala. | Las tareas del día a día las resuelve quien las tiene. Lo que cambiaba el plan se llevó al equipo como **excepción** (ver la tabla de abajo). | [`decisiones-tecnicas.md`](../decisiones-tecnicas.md), [`notas-de-avance.md`](../notas-de-avance.md) |
 | 6 | **Enfoque en productos** | Definir **qué se entrega** y **cuándo está bien hecho** antes de construirlo. | Historias de usuario con criterios de aceptación, contrato de datos de la API antes de programar y criterio de aceptación de cada cambio (CI + revisión). | [`backlog.md`](backlog.md), [`api-dashboard.md`](../api-dashboard.md), [`plan-de-pruebas.md`](plan-de-pruebas.md) §3 |
@@ -67,7 +67,7 @@ Cada una se salía de lo planificado, así que **no la decidió una persona sola
 | 3 | **Iniciar el proyecto** (*Initiating*) | Planificar: enfoques de riesgo, cambios, calidad y comunicación, más el **PID** (documentación de inicio). | Nuestro **PID** es el conjunto [`CONTEXTO.md`](../CONTEXTO.md) + [`arquitectura.md`](../arquitectura.md) + [`decisiones-tecnicas.md`](../decisiones-tecnicas.md) + [`roles-raci-gantt.md`](../roles-raci-gantt.md). El enfoque de cambios es rama + PR, y el de comunicación, el grupo del equipo y el README. |
 | 4 | **Controlar una etapa** (*Controlling a Stage*) | Repartir **paquetes de trabajo**, revisar el avance, registrar problemas y riesgos, y escalar lo que se sale de los límites. | Cada **tarea de [`EN-CURSO.md`](../EN-CURSO.md)** es un paquete de trabajo, con dueño, fecha y estado. La bitácora es el informe de avance. Una tarea sin avance por más de 7 días se conversa en el grupo. |
 | 5 | **Gestionar la entrega de productos** (*Managing Product Delivery*) | Aceptar, hacer y entregar un paquete de trabajo. | **Reservar** la tarea (🟡) → trabajar en una **rama** → abrir un **PR** (🔵) → pasar el **CI** y la **revisión** → **merge** (✅). |
-| 6 | **Gestionar el límite de una etapa** (*Managing a Stage Boundary*) | Revisar cómo terminó la etapa, actualizar el plan y planificar la siguiente. Si algo se salió, hacer un **plan de excepción**. | Antes de cada evaluación revisamos la pauta contra lo hecho y armamos el plan de la etapa siguiente. Por ejemplo, [`nota-3.md`](../nota-3.md) tiene criterios, peso, qué falta, reparto y fechas. El paso del Edge a las EC2 fue un plan de excepción. |
+| 6 | **Gestionar el límite de una etapa** (*Managing a Stage Boundary*) | Revisar cómo terminó la etapa, actualizar el plan y planificar la siguiente. Si algo se salió, hacer un **plan de excepción**. | Antes de cada evaluación revisamos la pauta contra lo hecho y armamos el plan de la etapa siguiente. Por ejemplo, [`pauta-mvp.md`](../pauta-mvp.md) tiene criterios, peso, qué falta, reparto y fechas. El paso del Edge a las EC2 fue un plan de excepción. |
 | 7 | **Cerrar el proyecto** (*Closing*) | Entregar, evaluar y dejar las lecciones aprendidas. | Pasa con el **examen (16/12)**. Se entrega el [roadmap de transferencia](transferencia-tecnologica.md) (cómo seguiría en Induplac), las [conclusiones](../conclusiones.md) y las lecciones de la bitácora. |
 
 ---
@@ -78,8 +78,8 @@ Cada una se salía de lo planificado, así que **no la decidió una persona sola
 |---|---|---|---|
 | **1. Inicio** | Sprint 1 (05–09/10) | Contexto, arquitectura y decisiones técnicas. | Plan del MVP y reparto de tareas. |
 | **2. MVP** | Sprints 2–3 (12–23/10) | Broker, Edge con modo offline, backend en AWS, Cognito y dashboard. | **Demo del 21/10** y entrega de la **Nota 2**. |
-| **3. Mejoras y Nota 3** | Sprints 4–7 (26/10–22/11) | Roles por sede, auditoría, dashboard de 7 pantallas, DevSecOps, Ansible y herramientas de calidad. | **Presentación del 25/11** (Nota 3). |
-| **4. Cierre** | Hasta el 16/12 | Ajustes según la retroalimentación de la Nota 3. | **Examen** y cierre del proyecto. |
+| **3. Mejoras** | Sprints 4–7 (26/10–22/11) | Roles por sede, auditoría, dashboard de 7 pantallas, DevSecOps, Ansible y herramientas de calidad. | **Presentación del 25/11** (). |
+| **4. Cierre** | Hasta el 16/12 | Ajustes según la retroalimentación del 25/11. | **Examen** y cierre del proyecto. |
 
 > Las versiones con nombre de Git (`v0.1` a `v0.7`, en [`devops.md`](../devops.md)) marcan lo que quedó al terminar cada parte.
 
@@ -147,7 +147,7 @@ PRINCE2 pide adaptarse al proyecto (principio 7), así que lo decimos con honest
 
 - **PRINCE2** = proyectos en entornos controlados: **por etapas**, con **roles claros** y la **calidad revisada** en cada entrega.
 - Lo usamos junto con Scrum (**PRINCE2 Agile**): Scrum para **construir**, PRINCE2 para **controlar**.
-- **Etapas** que cierran con la aprobación de la gerencia de Induplac (demo 21/10 → Nota 3 25/11 → examen 16/12).
+- **Etapas** que cierran con la aprobación de la gerencia de Induplac (demo 21/10 → entrega 25/11 → examen 16/12).
 - **Gestión por excepción:** el broker, RDS y el Edge en EC2 se decidieron como excepciones del plan.
 
 **Diapositiva 2: el sistema de calidad**

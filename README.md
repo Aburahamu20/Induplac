@@ -24,7 +24,7 @@
 >
 > 📌 La versión vigente de las decisiones está en **[docs/CONTEXTO.md](docs/CONTEXTO.md)**. Si algo de este README no coincide, manda CONTEXTO.
 >
-> 🎓 **Entrega vigente: Nota 3 (miércoles 25/11/2026).** Pauta, criterios, qué falta y quién hace qué en **[docs/nota-3.md](docs/nota-3.md)**.
+> 🎓 **Entrega del MVP presentada el 25/11/2026.** Pauta, criterios y quién hizo qué en **[docs/pauta-mvp.md](docs/pauta-mvp.md)**. Siguiente: **examen el 16/12/2026**.
 >
 > 🚧 **¿Vas a trabajar en algo?** Revisa y reserva la tarea en **[docs/EN-CURSO.md](docs/EN-CURSO.md)** antes de empezar, para no rehacer trabajo de otro. `main` está protegida: todo entra por rama + Pull Request con el CI en verde. Las IA deben seguir **[AGENTS.md](AGENTS.md)**.
 
@@ -39,7 +39,7 @@
 | **Sección** | 002V |
 | **Docente** | Marco Antonio Perelli |
 | **Institución** | Duoc UC |
-| **Fase** | MVP funcionando · preparando la Nota 3 (25/11/2026) |
+| **Fase** | MVP funcionando · entregado el 25/11/2026 · examen el 16/12 |
 | **Contexto** | Empresa real |
 | **Datos utilizados** | Ficticios |
 | **Arquitectura** | IoT + Edge + Cloud |
@@ -80,19 +80,19 @@ Wokwi (ESP32) ──MQTTS──► EMQX ──► Edge (Python + SQLite) ──H
 
 | Tema | Documento |
 |---|---|
-| **Nota 3: pauta, criterios, reparto y fechas** | [`docs/nota-3.md`](docs/nota-3.md) |
-| **Nota 3: guion de la demo en vivo** | [`docs/nota-3/guion-demo.md`](docs/nota-3/guion-demo.md) |
+| **Pauta de la entrega del MVP: criterios, reparto y fechas** | [`docs/pauta-mvp.md`](docs/pauta-mvp.md) |
+| **Guion de la demo en vivo** | [`docs/mvp/guion-demo.md`](docs/mvp/guion-demo.md) |
 | Decisiones vigentes (fuente de verdad) | [`docs/CONTEXTO.md`](docs/CONTEXTO.md) |
 | El proyecto explicado en simple | [`docs/GUIA-EQUIPO.md`](docs/GUIA-EQUIPO.md) |
 | Decisiones técnicas (ADR-01 a ADR-10) | [`docs/decisiones-tecnicas.md`](docs/decisiones-tecnicas.md) |
 | Contrato dashboard ↔ API | [`docs/api-dashboard.md`](docs/api-dashboard.md) |
-| Arquitectura cliente-servidor y demo de la API REST (Nota 3) | [`docs/nota-3/api-rest.md`](docs/nota-3/api-rest.md) |
-| 5 Porqués y evolución del MVP (Nota 3, criterio 1) | [`docs/nota-3/5-porques.md`](docs/nota-3/5-porques.md) |
-| Diagrama de Ishikawa (Nota 3, criterio 8) | [`docs/nota-3/ishikawa.md`](docs/nota-3/ishikawa.md) |
-| PRINCE2 aplicado a Induplac: etapas, roles y sistema de calidad (Nota 3, criterio 8) | [`docs/nota-3/prince2.md`](docs/nota-3/prince2.md) |
-| Transferencia tecnológica: del MVP a Induplac (Nota 3, criterio 6) | [`docs/nota-3/transferencia-tecnologica.md`](docs/nota-3/transferencia-tecnologica.md) |
-| Carpeta de evidencias de la Nota 3 (índice por criterio) | [`docs/nota-3/evidencias.md`](docs/nota-3/evidencias.md) |
-| Backend: los 5 pasos de un dato y por qué Lambda (Nota 3) | [`docs/nota-3/backend.md`](docs/nota-3/backend.md) |
+| Arquitectura cliente-servidor y demo de la API REST | [`docs/mvp/api-rest.md`](docs/mvp/api-rest.md) |
+| 5 Porqués y evolución del MVP (criterio 1) | [`docs/mvp/5-porques.md`](docs/mvp/5-porques.md) |
+| Diagrama de Ishikawa (criterio 8) | [`docs/mvp/ishikawa.md`](docs/mvp/ishikawa.md) |
+| PRINCE2 aplicado a Induplac: etapas, roles y sistema de calidad (criterio 8) | [`docs/mvp/prince2.md`](docs/mvp/prince2.md) |
+| Transferencia tecnológica: del MVP a Induplac (criterio 6) | [`docs/mvp/transferencia-tecnologica.md`](docs/mvp/transferencia-tecnologica.md) |
+| Carpeta de evidencias (índice por criterio) | [`docs/mvp/evidencias.md`](docs/mvp/evidencias.md) |
+| Backend: los 5 pasos de un dato y por qué Lambda | [`docs/mvp/backend.md`](docs/mvp/backend.md) |
 | Broker MQTT | [`docs/broker-mqtt.md`](docs/broker-mqtt.md) |
 | Modo offline y sincronización | [`docs/modo-offline.md`](docs/modo-offline.md) |
 | Ciberseguridad (5 capas) | [`docs/ciberseguridad.md`](docs/ciberseguridad.md) |
@@ -711,8 +711,9 @@ Induplac/
 │   ├── EN-CURSO.md            ← tablero: quién hace qué
 │   ├── notas-de-avance.md     ← bitácora de sesiones
 │   ├── GUIA-EQUIPO.md         ← el proyecto explicado en simple
-│   ├── nota-3.md              ← entrega vigente: pauta, criterios, reparto
-│   ├── pauta-entrega.md       ← pauta de la entrega anterior
+│   ├── pauta-entrega.md       ← pauta de la entrega del 21/10
+│   ├── pauta-mvp.md           ← pauta de la entrega del 25/11 (la reutiliza el examen)
+│   ├── mvp/                   ← API REST, backend, calidad, PRINCE2, backlog, evidencias
 │   ├── roles-raci-gantt.md    ← roles, RACI y Carta Gantt (+ Excel en planificacion/)
 │   ├── scrum-pmi.md · cloud-tecnologias.md · conclusiones.md
 │   ├── api-dashboard.md       ← contrato entre el dashboard y la API
@@ -769,7 +770,7 @@ Scrum con tres sprints de una semana (detalle en [`docs/scrum-pmi.md`](docs/scru
 | **Sprint 2** (12–16/10) | Captura y visualización | Broker EMQX, backend en AWS y dashboard con datos simulados ✅ |
 | **Sprint 3** (19–23/10) | Integración híbrida y demo | Wokwi, Edge con modo offline, RDS, Cognito y **demo del 21/10** ✅ |
 
-**Después del Sprint 3:** roles por sede en Cognito (tarea 26), endpoints de gestión (reconocer alertas, usuarios y simulación de umbrales, tarea 28), auditoría local del Edge (tarea 29), dashboard rediseñado con 7 pantallas (tarea 30) y DevSecOps en el CI (tarea 32). Ahora: **Nota 3** ([`docs/nota-3.md`](docs/nota-3.md)).
+**Después del Sprint 3:** roles por sede en Cognito (tarea 26), endpoints de gestión (reconocer alertas, usuarios y simulación de umbrales, tarea 28), auditoría local del Edge (tarea 29), dashboard rediseñado con 7 pantallas (tarea 30) y DevSecOps en el CI (tarea 32). Después: la **entrega del 25/11** ([`docs/pauta-mvp.md`](docs/pauta-mvp.md)).
 
 **Cómo se trabaja:** cada tarea se reserva en [`docs/EN-CURSO.md`](docs/EN-CURSO.md), se hace en su rama y entra a `main` por Pull Request con la plantilla, revisión y CI en verde ([`docs/devops.md`](docs/devops.md)).
 
@@ -792,7 +793,7 @@ Se hacen en vivo con las perillas y botones del ESP32 en Wokwi (`simulation/wokw
 
 Las reglas de las pruebas 2, 3 y 4 también se prueban solas en cada Pull Request (`edge/tests/`).
 
-**Pruebas automáticas:** **112** pruebas unitarias y de integración (61 del Edge, 46 de la API y 5 de la configuración) corren en cada PR, atadas a 17 requisitos. Al 17/11: **112/112 OK**. El detalle, con las listas de inspección manual, está en el [**plan de pruebas e inspección**](docs/nota-3/plan-de-pruebas.md).
+**Pruebas automáticas:** **112** pruebas unitarias y de integración (61 del Edge, 46 de la API y 5 de la configuración) corren en cada PR, atadas a 17 requisitos. Al 17/11: **112/112 OK**. El detalle, con las listas de inspección manual, está en el [**plan de pruebas e inspección**](docs/mvp/plan-de-pruebas.md).
 
 ---
 
@@ -854,7 +855,7 @@ Las reglas de las pruebas 2, 3 y 4 también se prueban solas en cada Pull Reques
 [✓] Ansible para configurar el Edge      (tarea 33, 17/11)
 [✓] Versiones con nombre v0.1 a v0.7     (tarea 47)
 [ ] Edge descarga los umbrales de la nube (tarea 44)
-[ ] Nota 3                               (25/11)
+[✓] Entrega del MVP                     (25/11)
 [ ] App para celular (PWA sobre AWS)
 ```
 
@@ -900,7 +901,7 @@ Detalle en [`CONTRIBUTING.md`](CONTRIBUTING.md). Las IA siguen [`AGENTS.md`](AGE
 
 # ⚠️ 25. Estado actual
 
-> ✅ **MVP funcionando · preparando la Nota 3 (25/11)** · Última actualización: 2026-11-17
+> ✅ **MVP funcionando · entregado el 25/11** · Última actualización: 2026-11-17
 
 **Funcionando:**
 - Cadena completa: `Wokwi (ESP32) → EMQX → Edge (SQLite, 15 min, alertas offline) → API Gateway → Lambda → DynamoDB → dashboard en S3`.
@@ -913,7 +914,7 @@ Detalle en [`CONTRIBUTING.md`](CONTRIBUTING.md). Las IA siguen [`AGENTS.md`](AGE
 
 **Dashboard en la nube:** [induplac-dashboard-aslfb.s3.us-east-1.amazonaws.com/index.html](https://induplac-dashboard-aslfb.s3.us-east-1.amazonaws.com/index.html) (login con Cognito y MFA).
 
-**En curso:** Wokwi para la demo (tarea 23), umbrales en el Edge (tarea 44) y la **Nota 3**: backend, gráfico de control, ensayo y evidencias (tareas 35, 42 y 43, [`docs/nota-3.md`](docs/nota-3.md)). **18/11:** listos los [5 Porqués](docs/nota-3/5-porques.md), el [Ishikawa](docs/nota-3/ishikawa.md) y la [transferencia tecnológica](docs/nota-3/transferencia-tecnologica.md) (tareas 36, 38 y 40, Lisandra). **19/11:** [PRINCE2 aplicado a Induplac](docs/nota-3/prince2.md) (tarea 49): el profe pidió enfocarse en PRINCE2, y el documento une las herramientas de calidad en un solo sistema.
+**En curso:** Wokwi para la demo (tarea 23), umbrales en el Edge (tarea 44) y la **entrega del 25/11** (ya presentada): backend, gráfico de control, ensayo y evidencias (tareas 35, 42 y 43, [`docs/pauta-mvp.md`](docs/pauta-mvp.md)). **18/11:** listos los [5 Porqués](docs/mvp/5-porques.md), el [Ishikawa](docs/mvp/ishikawa.md) y la [transferencia tecnológica](docs/mvp/transferencia-tecnologica.md) (tareas 36, 38 y 40, Lisandra). **19/11:** [PRINCE2 aplicado a Induplac](docs/mvp/prince2.md) (tarea 49): el profe pidió enfocarse en PRINCE2, y el documento une las herramientas de calidad en un solo sistema.
 
 El estado de cada tarea está en [`docs/EN-CURSO.md`](docs/EN-CURSO.md) y el detalle de cada sesión en [`docs/notas-de-avance.md`](docs/notas-de-avance.md). Los datos son ficticios.
 

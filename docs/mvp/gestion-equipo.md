@@ -1,6 +1,6 @@
-# 🧠 Gestión del equipo: lluvia de ideas y diagrama de afinidad — Nota 3
+# 🧠 Gestión del equipo: lluvia de ideas y diagrama de afinidad
 
-> **Autora:** Bárbara Saavedra (`barbaraantoniaa`), Scrum Master. Tarea 39 de [`EN-CURSO.md`](../EN-CURSO.md) · criterio 7 de la pauta ([`nota-3.md`](../nota-3.md), IL 4.5, 15 %).
+> **Autora:** Bárbara Saavedra (`barbaraantoniaa`), Scrum Master. Tarea 39 de [`EN-CURSO.md`](../EN-CURSO.md) · criterio 7 de la pauta ([`pauta-mvp.md`](../pauta-mvp.md), IL 4.5, 15 %).
 > **Fuentes:** documento del equipo *Induplac_Decisiones_Cloud* (Castro, Fuentes, González, Murúa y Saavedra, clase del 07/10) y las decisiones registradas en [`notas-de-avance.md`](../notas-de-avance.md).
 
 **En resumen:** usamos una **lluvia de ideas** en clase (07/10) y ordenamos sus ideas, y las que aparecieron después, en un **diagrama de afinidad** de 6 temas. Al compararlas con el diseño que había en el repositorio aparecieron **9 diferencias**, y resolverlas cambió el diseño: alertas también sin internet, solo promedios cada 15 minutos a la nube, la VPN como diseño por costo y un dashboard distinto para cada rol.

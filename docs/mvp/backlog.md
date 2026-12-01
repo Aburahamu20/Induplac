@@ -1,6 +1,6 @@
-# 🧩 Ágil y Lean: Product Backlog y tablero Kanban — Nota 3
+# 🧩 Ágil y Lean: Product Backlog y tablero Kanban
 
-> **Autora:** Bárbara Saavedra (`barbaraantoniaa`), Scrum Master. Tarea 37 de [`EN-CURSO.md`](../EN-CURSO.md) · criterio 5 de la pauta ([`nota-3.md`](../nota-3.md), IL 4.1, 15 %).
+> **Autora:** Bárbara Saavedra (`barbaraantoniaa`), Scrum Master. Tarea 37 de [`EN-CURSO.md`](../EN-CURSO.md) · criterio 5 de la pauta ([`pauta-mvp.md`](../pauta-mvp.md), IL 4.1, 15 %).
 > **Product Owner:** Abraham Castro. Estado al **24/11/2026** (la foto del tablero de más abajo es del 14/11). La evidencia de cada historia es una tarea del tablero y sus Pull Requests en GitHub.
 
 **En resumen:** el MVP se construyó con **Scrum** (sprints de una semana desde el 05/10) y se gestionó con un tablero **Kanban** en el repositorio. De las 21 historias de usuario del backlog, **16 están listas**, 3 en curso y 2 quedan fuera de esta etapa (al 24/11; el 14/11 eran 13 listas y 6 en curso o pendientes).
@@ -47,7 +47,7 @@ Las historias están escritas desde quien usa el sistema en Induplac y ordenadas
 | HU-14 | Como **administrador general**, quiero un registro que nadie pueda borrar de quién cambió qué, para auditar los cambios. | E5 | Should | Cada cambio queda en la auditoría y no existe opción para borrarlo. | 🟡 En curso | Tarea 27 lista (nube) · tarea 29 en curso (Edge) |
 | HU-15 | Como **jefe de planta**, quiero que las alertas sin internet usen los mismos umbrales que la nube, para que no haya dos reglas distintas. | E2 | Should | El Edge descarga los umbrales al sincronizar y los usa offline. | 🟡 En curso | Tarea 44 |
 | HU-16 | Como **jefe de mantenimiento**, quiero que la oficina también envíe sus datos, para comparar las dos sedes reales. | E1 | Should | El Local 2 aparece con datos propios en el dashboard. | 🟡 En curso | Tarea 23 |
-| HU-17 | Como **equipo de TI de Induplac**, quiero configurar el Edge con Ansible, para instalarlo igual en cada sede sin errores manuales. | E6 | Should | El playbook deja el Edge listo y, al correrlo dos veces, no cambia nada. | ✅ Listo | Tarea 33 · PR #64 · capturas en `nota-3/img/ansible-*` |
+| HU-17 | Como **equipo de TI de Induplac**, quiero configurar el Edge con Ansible, para instalarlo igual en cada sede sin errores manuales. | E6 | Should | El playbook deja el Edge listo y, al correrlo dos veces, no cambia nada. | ✅ Listo | Tarea 33 · PR #64 · capturas en `mvp/img/ansible-*` |
 | HU-18 | Como **jefe**, quiero que el MFA sea obligatorio para jefes y administradores y opcional para operarios, para equilibrar seguridad y facilidad. | E5 | Could | Un jefe sin MFA no puede entrar; un operario sí. | ✅ Listo | Tarea 31 · PR #35 |
 | HU-19 | Como **jefe de planta**, quiero ver de un vistazo si una sede está al día, con datos antiguos o sin datos, para saber si confiar en lo que veo. | E4 | Could | Cada tarjeta muestra su estado y el aviso distingue servidor caído, sede sin datos y Edge sin nube. | ✅ Listo | Tarea 30 (parte 6) · PR #27 |
 | HU-20 | Como **jefe de planta**, quiero recibir las alertas en el celular, para enterarme aunque no esté frente al computador. | E4 | Won't | — | Fuera de esta etapa | Decisión del 04/11: PWA después del rediseño |
@@ -68,8 +68,8 @@ Se trabajó en **sprints de una semana**. Cada sprint tuvo un objetivo, y lo ter
 | 3 | 19–23/10 | Integración híbrida y demo | MVP de punta a punta (20/10), Cognito con MFA y pipeline DevOps | PR #11–#28 |
 | 4 | 26/10–01/11 | Planta autónoma y nueva interfaz | API local del Edge, umbrales desde RDS y bocetos del dashboard aprobados (01/11) | PR #30, tareas 21, 22 y 25 |
 | 5 | 02–08/11 | Roles, auditoría y DevSecOps | 4 roles por sede, auditoría, dashboard de 7 pantallas y escaneos de seguridad en el CI | PR #33–#59 |
-| 6 | 09–15/11 | Preparar la Nota 3 | Pauta y reparto de la Nota 3, README y contexto al día | PR #61 |
-| 7 | 16–22/11 | Entregables de la Nota 3 | Ansible, API REST, calidad, backlog y PowerPoint | Tareas 33 a 43 |
+| 6 | 09–15/11 | Preparar la entrega del 25/11 | Pauta y reparto, README y contexto al día | PR #61 |
+| 7 | 16–22/11 | Entregables del 25/11 | Ansible, API REST, calidad, backlog y PowerPoint | Tareas 33 a 43 |
 
 **Ceremonias y roles.** El Product Owner (Abraham) prioriza el backlog según la pauta del profesor y las necesidades de Induplac; la Scrum Master (Bárbara) mantiene la planificación y el tablero al día. La planificación de cada sprint se hizo al repartir las tareas en el grupo (por ejemplo, el reparto del 27/10 y el del 13/11), y la revisión, con la demo del 21/10 y la aprobación de los bocetos el 01/11.
 
@@ -87,7 +87,7 @@ El archivo [`EN-CURSO.md`](../EN-CURSO.md) es nuestro tablero Kanban. Cada tarea
 | Listo | ✅ Listo | El PR se unió a `main` con el CI en verde y se anotó en la bitácora. |
 | Bloqueado | ⛔ Bloqueado | No puede avanzar; se explica por qué. |
 
-**Foto del tablero al 14/11/2026** (tareas técnicas y de la Nota 3):
+**Foto del tablero al 14/11/2026** (tareas técnicas y de la entrega):
 
 | Por hacer 🟢 | En curso 🟡 | En revisión 🔵 | Listo ✅ (últimas) |
 |---|---|---|---|

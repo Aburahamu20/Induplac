@@ -1,6 +1,6 @@
-# 🐟 Diagrama de Ishikawa (causa-efecto) — Nota 3
+# 🐟 Diagrama de Ishikawa (causa-efecto)
 
-> **Autora:** Lisandra González (`lisagonzalez-jpg`). Tarea 40 de [`EN-CURSO.md`](../EN-CURSO.md) · criterio 8 de la pauta ([`nota-3.md`](../nota-3.md), herramientas de calidad, IL 4.6, 15 %).
+> **Autora:** Lisandra González (`lisagonzalez-jpg`). Tarea 40 de [`EN-CURSO.md`](../EN-CURSO.md) · criterio 8 de la pauta ([`pauta-mvp.md`](../pauta-mvp.md), herramientas de calidad, IL 4.6, 15 %).
 > Basado en la bitácora [`notas-de-avance.md`](../notas-de-avance.md), [`decisiones-tecnicas.md`](../decisiones-tecnicas.md), [`plan-de-pruebas.md`](plan-de-pruebas.md) y [`backlog.md`](backlog.md). Estado al **18/11/2026**.
 
 **En resumen:** el corazón de Induplac IoT es que **una alerta llegue a tiempo** a quien debe actuar. Con el diagrama de Ishikawa ordenamos en 6 categorías las 18 causas que pueden impedirlo, casi todas sacadas de **problemas reales que tuvimos** durante el proyecto. Después revisamos cada causa: **14 tienen un control funcionando**, 1 está en curso y 3 quedan abiertas y pasan al [roadmap de transferencia](transferencia-tecnologica.md).
