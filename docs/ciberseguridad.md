@@ -1,12 +1,14 @@
 # 🔐 Estrategia de Ciberseguridad y Defensa en Profundidad — Induplac IoT
 
-> Actualizado 2026-10-08: idempotencia por intervalo, VPN IPsec real con API Gateway privada y autenticación con MFA para roles con permisos de escritura.
+> **Actualizado 2026-12-01:** la VPN IPsec y la API Gateway privada quedan **solo como diseño** (decisión del 14/10; en la demo el Edge usa HTTPS contra la API pública con clave de ingesta); el RBAC pasa a los **4 grupos de Cognito por rol y sede** (02/11); en la demo el Edge corre en **una EC2 por sede** del Learner Lab (18/11).
+>
+> *Antes (2026-10-08): idempotencia por intervalo, VPN IPsec con API Gateway privada y MFA para roles con permisos de escritura.*
 
 ## 1. Propósito y Alcance
 
 La plataforma **Induplac IoT** procesa telemetría de consumo energético (kW), recursos hídricos (m³), radiación UV y métricas de producción y personal de dos locales operativos.
 
-Dado que el sistema opera bajo una **arquitectura híbrida (Edge + Cloud)**, la superficie de ataque abarca desde la captura en microcontroladores (ESP32) y la red de planta (MQTT), hasta la pasarela local (Raspberry Pi / SQLite), el túnel VPN y la nube (AWS).
+Dado que el sistema opera bajo una **arquitectura híbrida (Edge + Cloud)**, la superficie de ataque abarca desde la captura en microcontroladores (ESP32) y la red de planta (MQTT), hasta la pasarela local (Raspberry Pi / SQLite en el diseño; una EC2 por sede en la demo), el enlace hacia la nube (túnel VPN en el diseño; HTTPS en la demo) y la nube (AWS).
 
 Este documento especifica el modelo de amenazas, las medidas técnicas y el marco de privacidad aplicado conforme a la normativa vigente en Chile.
 
@@ -40,12 +42,12 @@ flowchart TD
     end
 
     subgraph C3["Capa 3: Enlace Híbrido & Sincronización"]
-        C1_["VPN IPsec IKEv2 AES-256"] --> C2_["API Gateway Privada (VPC Endpoint)"]
+        C1_["VPN IPsec IKEv2 AES-256 (diseño) · HTTPS + clave de ingesta (demo)"] --> C2_["API Gateway Privada (diseño) · Pública (demo)"]
         C2_ --> C3_["Upsert Idempotente por Intervalo"]
     end
 
     subgraph C4["Capa 4: Presentación & Control de Acceso"]
-        D1["Cognito + MFA TOTP"] --> D2["Matriz RBAC (Operario / Jefe / Admin)"]
+        D1["Cognito + MFA TOTP"] --> D2["RBAC: 4 grupos de Cognito + sede"]
         D2 --> D3["Protección XSS & CORS Estricto"]
     end
 
@@ -90,7 +92,8 @@ flowchart TD
 ---
 
 ### Capa 3: Sincronización Segura e Idempotencia
-1. **Transporte:** el Edge llega a AWS por el **túnel VPN IPsec** y consume una **API Gateway privada** cuya *resource policy* solo acepta tráfico del VPC Endpoint `execute-api`. La ingesta no existe en Internet público.
+1. **Transporte (diseño):** el Edge llega a AWS por el **túnel VPN IPsec** y consume una **API Gateway privada** cuya *resource policy* solo acepta tráfico del VPC Endpoint `execute-api`. La ingesta no existe en Internet público.
+   *En la demo (decidido el 14/10): la VPN no se demuestra porque no hay certeza de que el Learner Lab la permita. El Edge sincroniza por **HTTPS (TLS)** contra la **API Gateway pública** con la clave de ingesta `x-induplac-key` (Capa 2, punto 2).*
 2. **Idempotencia por llave natural:**
    - Intervalo: `local_id + inicio_intervalo`.
    - Alerta: `local_id + variable + inicio_intervalo`.
@@ -109,17 +112,19 @@ flowchart TD
 
 ### Capa 4: Control de Acceso Basado en Roles (RBAC) con MFA
 
-| Operación / Vista | Operario | Jefe de Mantenimiento/Operaciones | Administrador |
-| :--- | :---: | :---: | :---: |
-| **Ver dashboard de su propio local** | ✅ | ✅ | ✅ |
-| **Ver dashboard de otro local / consolidado** | ❌ | ✅ | ✅ |
-| **Reconocer / silenciar alertas** | ❌ | ✅ | ✅ |
-| **Modificar umbrales de alerta** | ❌ | ❌ | ✅ |
-| **Administrar usuarios y configuración** | ❌ | ❌ | ✅ |
-| **Activar panel de simulación de fallas (demo)** | ❌ | ❌ | ✅ |
-| **MFA obligatorio** | No | **Sí** | **Sí** |
+Los permisos salen del **grupo de Cognito** (qué puede hacer) y del atributo **`custom:sede`** (dónde: `planta`, `oficinas` o `todas`). El usuario no puede cambiarse de sede (`custom:sede` es de solo lectura para el app client). Vigente desde el 02/11 (tareas 26 y 31); es la misma tabla del `README.md` §10.
 
-- **Autenticación:** Amazon Cognito User Pool. **MFA TOTP** (compatible con Microsoft Authenticator) obligatorio para los grupos `jefe_mantenimiento_operaciones` y `administrador`. El Operario, de solo lectura, entra sin MFA.
+| Rol (grupo) | Sedes | Ver actual | Histórico | Reconocer alertas | Umbrales, usuarios y auditoría | MFA |
+|---|---|:---:|:---:|:---:|:---:|:---:|
+| **Admin general** (`admin-general`) | Todas | ✅ | ✅ | ✅ | ✅ todas las sedes | Obligatorio |
+| **Admin de sede** (`admin-sede`) | La suya | ✅ | ✅ | ✅ | ✅ solo su sede | Obligatorio |
+| **Jefe** (`jefe`) | La suya | ✅ | ✅ | ✅ | ❌ | Obligatorio |
+| **Operario** (`operario`) | La suya | ✅ | ❌ | ❌ | ❌ | Opcional |
+
+- **Autenticación:** Amazon Cognito User Pool con **MFA TOTP** (compatible con Microsoft Authenticator). Como Cognito no permite exigirlo según el grupo, el user pool queda en *Opcional* y el **dashboard obliga el registro** a jefes y admins. El operario puede activarlo si quiere.
+- **Reconocer alertas:** solo `admin-general`, `admin-sede` y `jefe`, y solo de su sede; si no, la API responde `403`. Cada reconocimiento queda en la auditoría.
+- **Auditoría:** los registros de auditoría y de alertas **no se pueden borrar**. `admin-general` ve la de todas las sedes; `admin-sede`, solo la de la suya.
+- *Antes (08/10 al 02/11): 3 grupos (`operario`, `jefe_mantenimiento_operaciones`, `administrador`). El grupo `administrador` se borró el 02/11.*
 - **Tokens:** JWT de 1 hora con refresco automático; el grupo del usuario viaja en el token y la API lo valida en cada solicitud.
 - **Sin internet (aprobado por el equipo 2026-10-14):**
   - El Edge ofrece un **login local** con usuarios y roles replicados desde RDS para ver el dashboard de planta.
@@ -140,6 +145,6 @@ flowchart TD
 
 1. **Inyección de rango inválido:** se inyectan $9999\text{ kW}$ desde el simulador. El Edge registra el rechazo y el valor no entra a los intervalos ni a AWS.
 2. **Resistencia a replay:** se reenvía un lote ya sincronizado. AWS confirma sin duplicar consumos ni alertas.
-3. **Violación de rol:** con sesión de Operario, el dashboard bloquea la vista consolidada y la configuración de umbrales.
-4. **MFA:** un Administrador sin código TOTP válido no puede iniciar sesión ni cambiar umbrales.
+3. **Violación de rol:** con sesión de Operario, el dashboard bloquea el histórico y la configuración de umbrales; con sesión de `admin-sede` de Planta, la API responde `403` al reconocer una alerta de Oficinas.
+4. **MFA:** un admin (general o de sede) o un jefe sin código TOTP válido no puede iniciar sesión ni cambiar umbrales.
 5. **Alerta offline:** con la red cortada se inyecta UV ≥ 8; la alerta aparece en planta y, al reconectar, aparece una sola vez en la vista de gerencia.

@@ -3,7 +3,9 @@
 > **Documento de transferencia de contexto para asistentes y desarrolladores:**  
 > Este documento condensa la visión, la filosofía de diseño, los requisitos, las discusiones de ingeniería y el estado del proyecto **Induplac IoT**. Si eres una IA o un desarrollador que retoma este repositorio, este archivo te otorga todo el contexto conversacional previo sin necesidad de acceder al historial de chats.
 >
-> **Última actualización:** 2026-10-21 — MVP funcionando de punta a punta para la demo: Wokwi → EMQX → Edge (SQLite) → AWS (API Gateway, Lambda, DynamoDB, RDS) → dashboard en S3, y Cognito con MFA probado. Reparto de datos: alertas en DynamoDB, cuentas en Cognito y RDS solo configuración. El detalle está en `docs/notas-de-avance.md`.
+> **Última actualización:** 2026-12-01 — MVP presentado el 25/11; Edge en 2 EC2 del lab (una por sede); VPN solo como diseño; 4 grupos de Cognito por rol y sede. Siguiente: examen del 16/12 (ver §7).
+>
+> **Antes:** 2026-10-21 — MVP funcionando de punta a punta para la demo: Wokwi → EMQX → Edge (SQLite) → AWS (API Gateway, Lambda, DynamoDB, RDS) → dashboard en S3, y Cognito con MFA probado. Reparto de datos: alertas en DynamoDB, cuentas en Cognito y RDS solo configuración. El detalle está en `docs/notas-de-avance.md`.
 
 ---
 
@@ -32,7 +34,7 @@ En plantas industriales, la información de consumos suele estar dispersa en bol
 ## 2. Funcionalidades Planeadas
 
 ### 2.1. Funcionalidades Implementadas / Especificadas a la Fecha
-- [x] **Arquitectura híbrida completa:** Wokwi (ESP32) ➔ Broker MQTT ➔ Edge Gateway (Raspberry Pi + SQLite, agregación de 15 min, alertas locales, dashboard de planta) ➔ VPN IPsec ➔ AWS (API Gateway privada + Lambda + DynamoDB + RDS) ➔ Dashboard de gerencia.
+- [x] **Arquitectura híbrida completa:** Wokwi (ESP32) ➔ Broker MQTT ➔ Edge Gateway (Raspberry Pi en el diseño; en la demo, una EC2 por sede en el Learner Lab — ver §4.1. SQLite, agregación de 15 min, alertas locales, dashboard de planta) ➔ VPN IPsec (solo diseño; en la demo, HTTPS — ver §4.7) ➔ AWS (API Gateway + Lambda + DynamoDB + RDS) ➔ Dashboard de gerencia.
 - [x] **Diseño de ciberseguridad en 5 capas (`docs/ciberseguridad.md`):** MQTTS con TLS (8883), validación de límites físicos, SQLite con checksum, idempotencia por intervalo, VPN IPsec, RBAC con MFA para roles con permisos de escritura y cumplimiento con la Ley 19.628 de Chile.
 - [x] **Infraestructura de red y conectividad segura (`infrastructure/README.md`):** VLANs IoT (`192.168.10.0/24` y `192.168.20.0/24`), VLAN de operarios con acceso solo HTTPS al Edge, *Zero Inbound Ports*, VPN Site-to-Site IPsec IKEv2 AES-256 hacia AWS VPC, API Gateway privada para ingesta y Security Groups referenciados (`SG-Lambda` ➔ `SG-RDS`).
 - [x] **Persistencia políglota documentada (`docs/decisiones-tecnicas.md`):** DynamoDB para los intervalos de 15 min y las alertas + RDS PostgreSQL para la configuración (permisos por usuario, umbrales y catálogo).
@@ -95,6 +97,7 @@ En plantas industriales, la información de consumos suele estar dispersa en bol
 * **Idea descartada:** Enviar datos directamente de los ESP32 a endpoints públicos en la nube de AWS.
 * **Por qué se descartó:** Si se corta la conexión a Internet, los sensores no tienen dónde enviar datos, el personal en faena pierde la visualización y se pierden métricas.
 * **Decisión tomada:** Gateway Edge local (Raspberry Pi) con SQLite. El Edge es el buffer de supervivencia, el agregador, el motor de alertas local y el servidor del dashboard de planta.
+* **En la demo (2026-11-18):** todo funciona en el Learner Lab, sin depender del PC de nadie. Cada sede tiene su Edge en una **EC2 Ubuntu** (`edge-planta` y `edge-oficinas`) que hace el papel de la Raspberry Pi, corriendo como servicio `induplac-edge` instalado con Ansible. El Edge del PC de Abraham queda solo como respaldo y nunca corre a la vez. La Raspberry Pi (con su RTC, §4.9) sigue siendo el diseño para la implementación real en Induplac.
 
 ### 4.2. Regla General: el Edge filtra, guarda y agrega; AWS consolida, compara y decide
 * **Local (Edge Gateway + SQLite):** lecturas crudas recientes (cada 5 s), validación, cálculo de intervalos de 15 min, buffer offline, alertas locales y dashboard de planta.
@@ -109,7 +112,7 @@ En plantas industriales, la información de consumos suele estar dispersa en bol
 | Tramo | Protocolo | Motivo |
 | :--- | :--- | :--- |
 | ESP32 → Edge Gateway | MQTT sobre TLS (MQTTS, 8883) | Liviano, pensado para dispositivos con pocos recursos. |
-| Edge Gateway → AWS | HTTPS/REST contra **API Gateway privada**, dentro del túnel VPN IPsec | Cifrado en Capa 3 + Capa 7; la ingesta no se expone a Internet. |
+| Edge Gateway → AWS | **Diseño:** HTTPS/REST contra **API Gateway privada**, dentro del túnel VPN IPsec. **Demo:** HTTPS contra la API Gateway pública con clave de ingesta (§4.7). | Diseño: cifrado en Capa 3 + Capa 7 y la ingesta no se expone a Internet. Demo: cifrado TLS. |
 | Dashboard → Backend | HTTPS/REST | Planta: API local del Edge. Gerencia: API pública de consulta con autenticación Cognito. |
 
 ### 4.4. Persistencia Políglota (SQLite + DynamoDB + RDS)
@@ -130,7 +133,7 @@ En plantas industriales, la información de consumos suele estar dispersa en bol
 * **Idea descartada:** Eliminar la Raspberry Pi y colocarle un módulo MicroSD a cada ESP32 (mantención inviable, desgaste y corrupción de tarjetas, el ESP32 no puede levantar VPN ni servir el dashboard).
 * **Decisión tomada:** **Buffer en dos niveles:** Ring Buffer en RAM del ESP32 (~1.500 muestras ≈ 2 horas) + SQLite en la Raspberry Pi.
 
-### 4.7. VPN Site-to-Site Real
+### 4.7. VPN Site-to-Site (solo diseño)
 * **Decisión:** Túnel **VPN Site-to-Site (IPsec IKEv2, AES-256)** real entre cada Edge (strongSwan como Customer Gateway) y el Virtual Private Gateway de la VPC. La ingesta usa una **API Gateway privada** alcanzable solo desde la VPC mediante un **VPC Interface Endpoint (execute-api)**, de modo que el tráfico del Edge nunca sale por Internet público.
 * **Costo:** la conexión VPN y el endpoint de interfaz se cobran por hora (detalle en `infrastructure/README.md`).
 * **Alcance en el MVP (2026-10-14):** la VPN queda **documentada como diseño y no se demuestra**, porque no hay certeza de que el Learner Lab la permita. En la demo, el Edge sincroniza por **HTTPS contra una API Gateway pública** con una **clave de ingesta** compartida (cabecera `x-induplac-key`), porque el Learner Lab no permite crear usuarios ni roles IAM.
@@ -140,7 +143,7 @@ En plantas industriales, la información de consumos suele estar dispersa en bol
 * **Login obligatorio para ver (2026-10-16):** el dashboard siempre pide usuario y contraseña, con o sin internet.
 * **Cuentas (2026-10-16):** el Administrador crea la cuenta con una clave temporal; en el primer login el usuario la cambia por una personal que nadie puede ver (solo hash). Si la olvida, el Administrador la resetea.
 * **Permisos por usuario (2026-10-16):** el rol es una plantilla; al crear la cuenta el Administrador marca o desmarca qué puede ver y modificar. Detalle en `docs/api-dashboard.md` §6.
-* **Estado (2026-10-21):** el dashboard en la nube **usa Cognito** (`VITE_AUTH=cognito`): clave temporal, cambio obligatorio y MFA TOTP con Microsoft Authenticator, probados con las cuentas del equipo. Los permisos salen del **grupo de Cognito** (`administrador`, `jefe`, `operario`) con las mismas plantillas de §8.3. En Cognito el MFA quedó **obligatorio para todos** (configuración del user pool). Pendiente: que la API valide el token.
+* **Estado (2026-10-21):** el dashboard en la nube **usa Cognito** (`VITE_AUTH=cognito`): clave temporal, cambio obligatorio y MFA TOTP con Microsoft Authenticator, probados con las cuentas del equipo. Los permisos salen del **grupo de Cognito** (`administrador`, `jefe`, `operario`) con las mismas plantillas de §8.3 (*reemplazado el 02/11 por los 4 grupos de la línea siguiente*). En Cognito el MFA quedó **obligatorio para todos** (configuración del user pool). Pendiente: que la API valide el token.
 * **Roles por sede (2026-11-02, tarea 26):** 4 grupos en Cognito: `admin-general`, `admin-sede`, `jefe` y `operario`. El **grupo dice qué puede hacer** y el atributo **`custom:sede` dice dónde** (`planta`, `oficinas` o `todas`). El dashboard los traduce a `local1`/`local2`, que siguen siendo los nombres internos en RDS y el Edge. `custom:sede` es de solo lectura para el app client: el usuario no puede cambiarse de sede. Una cuenta sin grupo o sin sede válida no entra. **MFA (2026-11-02, tarea 31):** obligatorio para jefes y admins, opcional para operarios. Como Cognito no permite pedirlo según el grupo, el user pool queda en *Opcional* y el dashboard obliga el registro a jefes y admins. El grupo `administrador` se borró el 02/11; el dashboard aún lo acepta por compatibilidad (se puede quitar del código más adelante).
 * **Sin internet (aprobado 2026-10-14):** la planta sigue viendo el dashboard y puede reconocer alertas con un login local en el Edge; los cambios de configuración (umbrales, usuarios) requieren conexión y MFA. Ver `docs/ciberseguridad.md`.
 
@@ -186,11 +189,15 @@ MVP EJECUTABLE (al 2026-11-14):
 ├── [OK] Backend AWS en 'backend/' (API Gateway, Lambdas, DynamoDB, RDS)
 ├── [OK] Cognito con MFA probado en el Learner Lab
 ├── [OK] Dashboard con login de Cognito y MFA (publicado en S3)
-├── [PENDIENTE] Validar el token de Cognito en la API
+├── [OK, tarea 20] Validar el token de Cognito en la API
+├── [OK, 18/11] Edge como servicio en 2 EC2 del lab (una por sede), instalado con Ansible
+├── [OK, 25/11] MVP presentado (pauta en pauta-mvp.md)
 ├── [OK, tarea 21] induplac-api lee los umbrales de la copia en DynamoDB (RDS manda; valores por defecto si no hay copia)
 ├── [OK, tarea 30] Dashboard con 7 pantallas por rol y sede (04/11)
 ├── [OK, tarea 32] CI con DevSecOps y main protegida (13/11)
-├── [PENDIENTE, tarea 44] El Edge descarga los umbrales de la nube al sincronizar
+├── [EN CURSO, tarea 44] El Edge descarga los umbrales de la nube al sincronizar
+├── [EN CURSO, tarea 29] Auditoría local en SQLite que se sube al reconectar
+├── [EN CURSO, tarea 23] Wokwi de Oficinas (Sebastián)
 └── [DISEÑO] VPN Site-to-Site + API Gateway privada, VLANs y RTC (documentados, no se demuestran)
 ```
 
@@ -198,7 +205,9 @@ MVP EJECUTABLE (al 2026-11-14):
 
 ## 7. Roadmap y Próximos Pasos Priorizados
 
-> **Estado al 2026-11-14:** pasos 1 a 4 funcionando (demo del 21/10) y umbrales desde RDS listos (tarea 21). El paso 5 queda como diseño. Siguientes: MFA por rol (31), validar el token en `/config/*` (20), umbrales en el Edge (44) y la entrega del 25/11 ([`pauta-mvp.md`](pauta-mvp.md)).
+> **Estado al 2026-12-01:** pasos 1 a 4 funcionando y el MVP **presentado el 25/11** ([`pauta-mvp.md`](pauta-mvp.md)). Desde el 18/11 el Edge corre en 2 EC2 del lab (una por sede). MFA por rol (31) y token en la API (20) listos. El paso 5 queda como diseño. Siguientes: umbrales en el Edge (44), auditoría local (29), Wokwi de Oficinas alineado con el repo (23 y 53) y el **examen del 16/12**, que reutiliza la pauta del MVP.
+>
+> *Antes (2026-11-14): pasos 1 a 4 funcionando (demo del 21/10) y umbrales desde RDS listos (tarea 21).*
 
 ```mermaid
 flowchart LR
