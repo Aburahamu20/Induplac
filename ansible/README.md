@@ -1,6 +1,6 @@
 # 🔧 Ansible: configuración automática del Edge (tarea 33)
 
-> Actividad **3.3.1** y criterio 2 de la **Nota 3** (Pipeline DevOps): cómo se deja igual cada equipo de sede sin configurarlo a mano.
+> Actividad **3.3.1** y criterio 2 de la pauta (Pipeline DevOps): cómo se deja igual cada equipo de sede sin configurarlo a mano.
 
 ## Qué es y para qué sirve
 
@@ -16,7 +16,7 @@ PC de Abraham (Windows)
        └──► EC2 "edge-oficinas"  (Ubuntu) = Raspberry de Oficinas  · local2
 ```
 
-> En el diseño hay **una Raspberry Pi por sede**. Para la Nota 3 se simulan con 2 EC2 del Learner Lab.
+> En el diseño hay **una Raspberry Pi por sede**. En el MVP se simulan con 2 EC2 del Learner Lab.
 
 ## Archivos
 
@@ -158,10 +158,10 @@ Ejecutado por Abraham y Felipe desde el WSL de Abraham contra `edge-planta` y `e
 
 | # | Evidencia | Resultado |
 |---|---|---|
-| 1 | Inventario | Grupo `@edge` con las 2 sedes · [captura](../docs/nota-3/img/ansible-1-inventario.png) |
-| 2 | `ansible edge -m ping` | `"ping": "pong"` en las dos · [captura](../docs/nota-3/img/ansible-2-ping.png) |
-| 3 | 1ª pasada del playbook | `ok=12 changed=9 failed=0` en cada sede; versión `a06a10b`; servicio instalado y detenido (sin claves) · [captura](../docs/nota-3/img/ansible-3-primera-pasada.png) |
-| 4 | 2ª pasada (**idempotencia**) | `ok=12 changed=0 failed=0` en las dos · [captura](../docs/nota-3/img/ansible-4-idempotencia.png) |
+| 1 | Inventario | Grupo `@edge` con las 2 sedes · [captura](../docs/mvp/img/ansible-1-inventario.png) |
+| 2 | `ansible edge -m ping` | `"ping": "pong"` en las dos · [captura](../docs/mvp/img/ansible-2-ping.png) |
+| 3 | 1ª pasada del playbook | `ok=12 changed=9 failed=0` en cada sede; versión `a06a10b`; servicio instalado y detenido (sin claves) · [captura](../docs/mvp/img/ansible-3-primera-pasada.png) |
+| 4 | 2ª pasada (**idempotencia**) | `ok=12 changed=0 failed=0` en las dos · [captura](../docs/mvp/img/ansible-4-idempotencia.png) |
 
 Antes se probó contra un Ubuntu 24.04 limpio (1ª pasada `changed=5`, 2ª `changed=0`, y `limpieza.yml` funcionando).
 

@@ -198,7 +198,7 @@ MVP EJECUTABLE (al 2026-11-14):
 
 ## 7. Roadmap y Próximos Pasos Priorizados
 
-> **Estado al 2026-11-14:** pasos 1 a 4 funcionando (demo del 21/10) y umbrales desde RDS listos (tarea 21). El paso 5 queda como diseño. Siguientes: MFA por rol (31), validar el token en `/config/*` (20), umbrales en el Edge (44) y la Nota 3 ([`nota-3.md`](nota-3.md)).
+> **Estado al 2026-11-14:** pasos 1 a 4 funcionando (demo del 21/10) y umbrales desde RDS listos (tarea 21). El paso 5 queda como diseño. Siguientes: MFA por rol (31), validar el token en `/config/*` (20), umbrales en el Edge (44) y la entrega del 25/11 ([`pauta-mvp.md`](pauta-mvp.md)).
 
 ```mermaid
 flowchart LR

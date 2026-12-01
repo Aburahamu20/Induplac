@@ -1,4 +1,4 @@
-# 📁 Carpeta de evidencias — Nota 3
+# 📁 Carpeta de evidencias
 
 > **Tarea 43.** Índice de las pruebas de que el prototipo funciona y de cómo se tomaron las decisiones, ordenadas por criterio de la pauta.
 > Se va completando a medida que el equipo termina cada parte. **Última actualización: 18/11/2026, 23:40.**

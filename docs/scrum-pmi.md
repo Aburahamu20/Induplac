@@ -28,10 +28,10 @@
 | Sprint 3 (19–23/10) | Integración híbrida y demo | ESP32 en Wokwi, Edge con modo offline, RDS PostgreSQL, Cognito y **demo el miércoles 21/10**. |
 | Sprint 4 (26/10–01/11) | Planta autónoma y nueva interfaz | API local del Edge con login de planta, umbrales desde RDS y bocetos del dashboard aprobados. |
 | Sprint 5 (02–08/11) | Roles, auditoría y DevSecOps | 4 roles por sede, auditoría, dashboard de 7 pantallas y controles de seguridad en el CI. |
-| Sprint 6 (09–15/11) | Preparar la Nota 3 | Pauta y reparto de la Nota 3, README y contexto al día. |
-| Sprint 7 (16–22/11) | Entregables de la Nota 3 | Ansible, API REST, calidad, backlog y PowerPoint. |
+| Sprint 6 (09–15/11) | Preparar la entrega del 25/11 | Pauta y reparto, README y contexto al día. |
+| Sprint 7 (16–22/11) | Entregables del 25/11 | Ansible, API REST, calidad, backlog y PowerPoint. |
 
-> Desde el Sprint 4 el detalle está en el Product Backlog de la Nota 3: [`nota-3/backlog.md`](nota-3/backlog.md).
+> Desde el Sprint 4 el detalle está en el Product Backlog: [`mvp/backlog.md`](mvp/backlog.md).
 
 ### Herramientas de seguimiento
 

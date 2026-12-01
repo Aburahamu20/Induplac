@@ -1,4 +1,4 @@
-# ⚙️ Backend: qué hace la nube con cada dato (Nota 3 · criterio 4)
+# ⚙️ Backend: qué hace la nube con cada dato (criterio 4)
 
 > **Tarea 35.** Lo presenta Felipe Murúa (borrador: Abraham con Claude, 18/11/2026).
 > Criterio 4 de la pauta (IL 3.4 · 10 %): *cómo el backend recibe, valida, procesa, almacena y entrega la información, con la tecnología justificada.*

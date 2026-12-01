@@ -1,6 +1,6 @@
 # 🧪 Plan de pruebas e inspección — Induplac IoT
 
-> **Tarea 41 · Criterio 8 de la Nota 3 (herramientas de calidad, 15 %).** Responsable: Abraham Castro.
+> **Tarea 41 · Criterio 8 de la pauta (herramientas de calidad, 15 %).** Responsable: Abraham Castro.
 > La pauta pide no solo nombrar las herramientas de calidad, sino **mostrar cómo se usaron**. Este plan dice **qué se prueba, cómo, cuándo, quién y qué resultado se acepta**, y la sección 6 muestra cómo se aplicó de verdad en el proyecto.
 > Resultados al **17/11/2026**: **112 pruebas automáticas, 112 OK**.
 

@@ -8,7 +8,7 @@ Este archivo es para cualquier IA que trabaje en este repositorio (Claude, Antig
    - [`docs/CONTEXTO.md`](docs/CONTEXTO.md): contexto maestro y decisiones vigentes.
    - [`docs/notas-de-avance.md`](docs/notas-de-avance.md): bitácora; el estado vigente está en la **entrada más reciente**.
    - [`docs/EN-CURSO.md`](docs/EN-CURSO.md): qué está haciendo cada integrante **ahora**.
-   - [`docs/nota-3.md`](docs/nota-3.md): **entrega vigente (Nota 3, 25/11/2026)**: pauta del profe, criterios con su peso, qué existe, qué falta, reparto y fechas. Léelo si la tarea es de la Nota 3 (tareas 33 a 43, 17 y 18).
+   - [`docs/pauta-mvp.md`](docs/pauta-mvp.md): pauta de la entrega del MVP (presentada el 25/11/2026): criterios con su peso, qué existe, reparto y fechas. Léelo si la tarea toca algo de esa entrega (tareas 33 a 43, 17 y 18) o del examen, que la reutiliza.
 3. Lo marcado como "propuesta", "idea" o "pendiente" **no está decidido**. No lo implementes como si lo estuviera; pregunta al usuario.
 4. Si el `README.md` no coincide con `docs/CONTEXTO.md`, manda `docs/CONTEXTO.md`.
 

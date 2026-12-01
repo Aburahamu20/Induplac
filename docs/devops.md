@@ -3,7 +3,7 @@
 > Entregable 8 de la pauta (tarea 12 de `EN-CURSO.md`): cómo pasa un cambio desde que alguien lo escribe hasta que está funcionando.
 > Archivos: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) (prueba y validación) y [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml) (despliegue).
 
-El pipeline de Induplac sigue las 8 etapas del PPT de preparación de la Nota 3, cada una con su herramienta:
+El pipeline de Induplac sigue las 8 etapas del PPT de preparación de la entrega del 25/11, cada una con su herramienta:
 
 ```mermaid
 flowchart LR
@@ -80,7 +80,7 @@ Una excepción solo se acepta si queda **escrita**: qué vulnerabilidad es, por 
 |---|---|---|---|---|
 | [GHSA-fc5q-39xc-vjpf](https://github.com/advisories/GHSA-fc5q-39xc-vjpf) (ReDoS, alta) | `picomatch` ≤ 4.0.7, dentro de **Vite** | Vite solo **compila** el dashboard: `picomatch` procesa patrones escritos por el equipo, nunca entrada de usuarios, y no va en el dashboard publicado. No existe versión corregida | 17/11 (tarea 48) | Salga `picomatch` > 4.0.7: se actualiza y se borra de `audit-ci.jsonc` |
 
-> **Caso real para la Nota 3:** el 17/11 el control de dependencias bloqueó todos los PR por una vulnerabilidad recién publicada y sin arreglo. El equipo la analizó, vio que no era explotable en Induplac y tomó una **excepción acotada**: solo esa vulnerabilidad, documentada y con condición de salida. No se bajó la versión de Vite ni se apagó el control.
+> **Caso real:** el 17/11 el control de dependencias bloqueó todos los PR por una vulnerabilidad recién publicada y sin arreglo. El equipo la analizó, vio que no era explotable en Induplac y tomó una **excepción acotada**: solo esa vulnerabilidad, documentada y con condición de salida. No se bajó la versión de Vite ni se apagó el control.
 
 **Pendiente (diseño):** S3 no agrega cabeceras de seguridad (`X-Content-Type-Options`, CSP, anti-clickjacking). En producción se pondría CloudFront delante del bucket con una *response headers policy*; el Learner Lab no lo incluye en la demo.
 
@@ -141,7 +141,7 @@ Cada hito del proyecto tiene una **versión con nombre** (un *tag* de Git), así
 | `v0.5` | 04/11 | Dashboard de 7 pantallas |
 | `v0.6` | 13/11 | DevSecOps en el CI y `main` protegida |
 | `v0.7` | 17/11 | Ansible para el Edge y token en toda la API |
-| `v1.0` | 25/11 | Versión de la Nota 3 (se crea el día de la presentación) |
+| `v1.0` | 25/11 | Versión de la entrega del 25/11 (se crea el día de la presentación) |
 
 **Volver a una versión estable** (por ejemplo, si `v0.7` fallara en las sedes):
 
