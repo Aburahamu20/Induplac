@@ -1264,6 +1264,16 @@ Abraham (con Claude). Mismo PR #92.
 - **Hecho en Canva:** quedan 14 láminas (~19 min con la demo de 5 min). Pasan al anexo, después del "¡Gracias!": arquitectura, versiones del MVP, anuncio de la demo, Scrum + PRINCE2 y plan de pruebas (sus cifras quedan en la lámina de sistema de calidad).
 - **Reparto:** Lisandra 1, 2, 11 y 13 · Abraham 3, 9 y 14 · Felipe 4 y 5 · Seba abre la demo y la 12 · Bárbara 7, 8 y 10 (si no puede, Lisandra y Abraham). Notas del orador al día con quién habla y a quién le pasa la palabra.
 
+## 2026-11-25 (registrado el 01/12) — Wokwi: lecturas con hora atrasada (tarea 53)
+
+Abraham (con Claude). Rama `fix/wokwi-reloj-ntp`.
+
+- **Problema (25/11, antes de presentar):** el gráfico de la nube no avanzaba. Los intervalos del Edge se cerraban con solo 5 a 10 lecturas (deberían ser ~180) y Oficinas se reconectaba al broker antes de cada envío.
+- **Causa:** con los dos Wokwi abiertos, y sobre todo con la ventana en segundo plano, la simulación corría a ~⅓ de la velocidad real. El reloj del ESP32 se ponía en hora una sola vez y se atrasaba, así que las lecturas caían en intervalos que el Edge ya había cerrado. Además, el keepalive MQTT (15 s de reloj simulado) pasaba de ~45 s reales y el broker cortaba la conexión.
+- **Arreglo en los dos sketches:** `sntp_set_sync_interval(15000)` (la hora se corrige cada 15 s), pantalla OLED cada 3 s en vez de 1 s (menos carga) y `mqttClient.setKeepAlive(90)`.
+- **Probado el 25/11:** con el cambio de NTP la hora quedó correcta y, con cada Wokwi en su propia ventana visible, las dos sedes enviaron seguido. Lo del keepalive quedó en el repo, pero no se alcanzó a probar en Wokwi.
+- **Ojo:** el sketch que el equipo tiene abierto en Wokwi es una versión algo distinta a la del repo (por ejemplo, el Edge recibía `energia_kw` = solo climatización en Oficinas). Conviene alinearlos antes del examen.
+
 ## 2026-12-01 — Se quita el nombre "Nota 3" (tarea 52)
 
 Abraham (con Claude). Rama `docs/tarea-52-quitar-nota-3`, [PR #93](https://github.com/Aburahamu20/Induplac/pull/93). La entrega se presentó el 25/11; se hace lo mismo que con la Nota 2 (PR #29).

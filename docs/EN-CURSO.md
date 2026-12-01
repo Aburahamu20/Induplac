@@ -95,7 +95,8 @@ Pauta del profesor: ver [`docs/pauta-entrega.md`](pauta-entrega.md). Lo marcado 
 | 48 | CI: excepción acotada para la vulnerabilidad GHSA-fc5q-39xc-vjpf de `picomatch` (dentro de Vite, sin versión corregida) | `.github/` | ✅ Listo | Abraham (con Claude) | 2026-11-17 | [PR #70](https://github.com/Aburahamu20/Induplac/pull/70) | El control de dependencias bloqueaba todos los PR. Se quita cuando salga `picomatch` > 4.0.7. |
 | 49 | PRINCE2 aplicado a Induplac (principios, procesos, roles y tema Calidad) + explicación para el equipo | Calidad (8) y Ágil (5) | ✅ Listo | Abraham (con Claude) | 2026-11-19 | [PR #85](https://github.com/Aburahamu20/Induplac/pull/85) | El profe pidió enfocarse en PRINCE2 (clase 3.4.1, 18/11). Archivo: `docs/mvp/prince2.md`. |
 | 51 | PRINCE2: roles confirmados por el equipo y ejecutivo = gerencia de Induplac (doc + PPT) | Calidad (8) | ✅ Listo | Abraham (con Claude) | 2026-11-24 | [PR #90](https://github.com/Aburahamu20/Induplac/pull/90) | Decisión del equipo por WhatsApp (24/11). |
-| 52 | Quitar el nombre "Nota 3" del repo (ya pasó la entrega), igual que con la Nota 2 | — | 🔵 En revisión | Abraham (con Claude) | 2026-12-01 | [PR #93](https://github.com/Aburahamu20/Induplac/pull/93) | Renombrar archivos y carpeta, títulos y links; la bitácora no se reescribe. |
+| 52 | Quitar el nombre "Nota 3" del repo (ya pasó la entrega), igual que con la Nota 2 | — | ✅ Listo | Abraham (con Claude) | 2026-12-01 | [PR #93](https://github.com/Aburahamu20/Induplac/pull/93) | Renombrar archivos y carpeta, títulos y links; la bitácora no se reescribe. |
+| 53 | Wokwi: el reloj del ESP32 no se atrasa cuando la simulación va lenta (NTP cada 15 s, pantalla cada 3 s, keepalive MQTT de 90 s) | — | 🔵 En revisión | Abraham (con Claude) | 2026-11-25 | [PR #94](https://github.com/Aburahamu20/Induplac/pull/94) | Problema visto el 25/11: los intervalos del Edge se cerraban con 5 a 10 lecturas. |
 
 ---
 
