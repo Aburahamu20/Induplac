@@ -54,7 +54,7 @@ El sistema maneja dos tipos de datos con comportamientos distintos:
 
 ## ADR-02: Interconexión Híbrida con VPN Site-to-Site (IPsec) y API Gateway Privada
 
-### Estado: Aceptado (actualizado 2026-10-08: VPN real)
+### Estado: Aceptado como diseño (2026-10-08: VPN real · 2026-10-14: no se demuestra en el MVP; en la demo, HTTPS contra la API pública con clave de ingesta)
 
 ### Contexto
 El tráfico entre los locales y AWS no debe exponerse sobre Internet público, ni deben abrirse puertos de entrada en las plantas. Una API Gateway regional estándar es un endpoint **público**: aunque exista una VPN, el tráfico hacia ella no pasaría por el túnel.
@@ -177,7 +177,7 @@ Modificar umbrales, usuarios o configuración tiene impacto operacional y de seg
 
 ### Decisión
 - **Amazon Cognito User Pool** con **MFA TOTP** (estándar compatible con Microsoft Authenticator).
-- MFA **obligatorio** para los grupos `administrador` y `jefe_mantenimiento_operaciones`; el grupo `operario` (solo lectura) inicia sesión sin MFA.
+- MFA **obligatorio** para jefes y admins; opcional para operarios. **Desde el 02/11 (tareas 26 y 31):** 4 grupos de Cognito (`admin-general`, `admin-sede`, `jefe`, `operario`) + atributo `custom:sede`; como Cognito no permite exigir MFA según el grupo, el user pool queda en *Opcional* y el dashboard obliga el registro a jefes y admins. *Antes: grupos `administrador`, `jefe_mantenimiento_operaciones` y `operario`.*
 - Los roles se guardan en RDS y se reflejan como grupos de Cognito; el token JWT (1 h) lleva el grupo y la API lo valida.
 - **Sin internet** (aprobado 2026-10-14): el Edge ofrece login local para ver el dashboard y reconocer alertas (acción auditada que se sincroniza después). Cambiar umbrales, usuarios o configuración **requiere conexión y MFA**.
 

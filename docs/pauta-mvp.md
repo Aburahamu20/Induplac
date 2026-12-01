@@ -1,5 +1,7 @@
 # 🎓 Entrega del MVP — Qué pidió el profe y quién hizo qué
 
+> **✅ Presentada el miércoles 25 de noviembre de 2026.** Ahora sirve de base para el **examen del 16/12** (§7).
+>
 > **Presentación y entrega: miércoles 25 de noviembre de 2026.** Pauta enviada por el profesor Marco Perelli (Blackboard, 11/11/2026).
 > Las tareas están en [`EN-CURSO.md`](EN-CURSO.md) (**33 a 43**, más la 17 y la 18). Antes de empezar una, resérvala (ver [`AGENTS.md`](../AGENTS.md)).
 > La pauta de la entrega anterior está en [`pauta-entrega.md`](pauta-entrega.md).
