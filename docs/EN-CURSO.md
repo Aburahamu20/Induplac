@@ -100,6 +100,7 @@ Pauta del profesor: ver [`docs/pauta-entrega.md`](pauta-entrega.md). Lo marcado 
 | 54 | Docs al día: `CONTEXTO.md`, `ciberseguridad.md` y `roles-raci-gantt.md` con lo vigente (Edge en 2 EC2, VPN solo diseño, 4 grupos de Cognito, MVP entregado el 25/11) | `docs/` | ✅ Listo | Abraham (con Claude) | 2026-12-01 | [PR #95](https://github.com/Aburahamu20/Induplac/pull/95) y #96 (parte 2) | Lo detectó Gemini al cargar el cuaderno "Induplac IoT". `roles-raci-gantt.md` es de Bárbara: que lo revise en el PR. |
 | 55 | Evidencias: cerrar la sección de grabación (no se grabó el ensayo ni la presentación) | `docs/mvp/` | ✅ Listo | Abraham (con Claude) | 2026-12-04 | [PR #97](https://github.com/Aburahamu20/Induplac/pull/97) | Lo marcó Gemini como pendiente. |
 | 56 | Decir "prototipo" (no "demo") cuando se habla del sistema en el Learner Lab; "demo" solo para mostrarlo en vivo | `docs/` | 🔵 En revisión | Abraham (con Claude) | 2026-12-04 | [PR #98](https://github.com/Aburahamu20/Induplac/pull/98) | El dashboard y el sistema son reales, no una maqueta. |
+| 57 | Regla de vigencia para Gemini en `GEMINI.md` + `v1.0` en `devops.md` | raíz, `docs/` | 🟡 En curso | Abraham (con Claude) | 2026-12-04 | rama `docs/tarea-57-gemini-regla` | Las fuentes del Proyecto de Drive "Induplac IoT" se copian con `actualizar-gemini.bat`. |
 
 ---
 
