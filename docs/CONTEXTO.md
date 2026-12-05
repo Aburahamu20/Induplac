@@ -195,6 +195,8 @@ MVP EJECUTABLE (al 2026-11-14):
 ├── [OK, tarea 21] induplac-api lee los umbrales de la copia en DynamoDB (RDS manda; valores por defecto si no hay copia)
 ├── [OK, tarea 30] Dashboard con 7 pantallas por rol y sede (04/11)
 ├── [OK, tarea 32] CI con DevSecOps y main protegida (13/11)
+├── [OK, tarea 58] App para celular (PWA): el dashboard de la nube se instala como app (05/12)
+├── [PENDIENTE, tareas 59 y 60] App: vistas para pantalla chica y avisos de alertas en el celular (Web Push)
 ├── [EN CURSO, tarea 44] El Edge descarga los umbrales de la nube al sincronizar
 ├── [EN CURSO, tarea 29] Auditoría local en SQLite que se sube al reconectar
 ├── [EN CURSO, tarea 23] Wokwi de Oficinas (Sebastián)

@@ -402,7 +402,8 @@ El dashboard es un **panel con menú lateral**, no una pantalla única. Implemen
 | **Estado de las sedes** | ¿Está llegando todo bien? Último dato, datos de las últimas 24 h, sensores, pendientes por subir, hora del equipo y si RDS está encendido |
 
 - El mismo panel corre **en la nube** (S3) y **en el Edge** de planta, para seguir viendo los datos sin internet.
-- En celular, el menú se abre con ☰. Próximo paso decidido: una **PWA** sobre AWS (CONTEXTO).
+- En celular, el menú se abre con ☰.
+- **App para celular (PWA, 05/12, tarea 58):** el dashboard en la nube se **instala como app** (Android: Chrome → *Instalar app*; iPhone: Safari → Compartir → *Agregar a pantalla de inicio*). Abre a pantalla completa con su ícono y carga aunque la señal falle; los datos y el login siempre se piden en vivo. Siguen las vistas para pantalla chica (tarea 59) y los **avisos de alertas en el celular** (tarea 60).
 
 ---
 

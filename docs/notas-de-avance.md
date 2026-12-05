@@ -1323,3 +1323,15 @@ Abraham (con Claude). Rama `docs/tarea-57-gemini-regla`, [PR #99](https://github
 - **`v1.0` creada** (04/12, por Abraham) sobre `a648528`, el último merge antes de presentar (PR #92). Al día en [`devops.md`](devops.md) y en la [guía](GUIA-EQUIPO.md).
 - **Tablero:** la tarea 56 pasa a ✅ (PR #98 mergeado).
 
+
+## 2026-12-05 — App para celular (PWA), fase 1 (tarea 58)
+
+Abraham (con Claude). Rama `feature/tarea-58-pwa`, [PR #100](https://github.com/Aburahamu20/Induplac/pull/100).
+
+- **Decisión (Abraham, para el examen del 16/12):** la app para celular se hace como **PWA**, en 3 fases: se instala (58), vistas para pantalla chica (59) y avisos de alertas en el celular con Web Push (60, con Felipe). La app usa la **versión en la nube** (S3, HTTPS): los avisos necesitan internet y la app está pensada para jefes y admins fuera de la planta. El dashboard de planta sigue en el Edge, sin cambios.
+- **Hecho:** `vite-plugin-pwa` 2.0.0 (compatible con Vite 8) en `dashboard/vite.config.ts`: manifiesto (`manifest.json`, para que S3 lo sirva bien), *service worker* que se actualiza solo e íconos en `dashboard/public/` (también arregla el `favicon.svg`, que el `index.html` pedía y no existía). Metadatos para iPhone en `index.html`.
+- **Qué guarda el celular:** solo los archivos de la app. Los datos (API Gateway) y el login (Cognito) no se guardan; siempre se piden en vivo.
+- **`start_url` = `index.html`:** el bucket S3 no sirve `index.html` en la raíz.
+- **Build de planta:** `npm run build:planta` no incluye la PWA (se desactiva en ese modo).
+- **Probado (Chrome sin pantalla, vista de celular):** el *service worker* queda activo, el manifiesto no tiene errores, Chrome no reporta problemas para instalarla y la app abre sin conexión. `npm run lint` y el control de dependencias (`audit-ci`) pasan.
+- **Pendiente:** cambiar el ícono provisorio por el definitivo (se está haciendo con Gemini); probar la instalación en un Android y un iPhone reales después de publicar en S3.
