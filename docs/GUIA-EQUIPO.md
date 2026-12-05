@@ -296,7 +296,21 @@ Es **el mismo dashboard en dos lugares**: **en la nube** (para todos, con login 
 | **Auditoría** | Ver quién cambió qué, cuándo y desde dónde (nube o Edge, con o sin internet) |
 | **Estado de las sedes** | Saber si todo está llegando bien: último dato, sensores, pendientes por subir, hora del equipo y si RDS está encendido |
 
-**Próximo paso decidido:** una **app para celular (PWA)** sobre AWS, para recibir las alertas en el teléfono.
+### La app para celular (PWA)
+
+**Qué es:** el mismo dashboard de la nube, pero **instalado en el teléfono como una app**: tiene su ícono, abre a pantalla completa (sin la barra del navegador) y no hay que buscar el link. Una PWA (*Progressive Web App*) es una página web que el celular deja instalar como app, sin pasar por Play Store ni App Store.
+
+**Para qué sirve:** que jefes y admins, que **no están en la planta**, revisen sus sedes desde el teléfono. Por eso la app usa la versión en la nube (AWS); el dashboard de planta sigue en el Edge, igual que antes.
+
+**Cómo se instala:**
+- **Android:** abrir el link del dashboard en Chrome (no en modo incógnito) → menú ⋮ → *Instalar aplicación* → *Instalar*.
+- **iPhone:** abrirlo en **Safari** (no en Chrome) → botón Compartir (si no está a la vista, primero •••) → *Agregar a pantalla de inicio* → dejar activado **Abrir como app web** → *Agregar*. Si la opción no aparece, al final de la lista está *Editar acciones* para sumarla.
+
+**El ícono:** la planta (naranjo) y las oficinas (azul) unidas por una línea de pulso, que son los datos en vivo. Usa los mismos colores con que el dashboard muestra cada sede. Lo hicimos con Gemini.
+
+**Qué guarda el celular:** solo los archivos de la app (pantallas, letras, íconos), para que abra rápido. **Los datos y el login no se guardan**: siempre se piden en vivo a AWS, así nadie ve datos viejos ni queda una sesión guardada en el teléfono.
+
+**En qué va:** ✅ se instala (tarea 58) · ⏳ pantallas pensadas para el celular (tarea 59) · ⏳ **avisos en el celular cuando salta una alerta** (tarea 60, con Felipe).
 
 ---
 
@@ -581,6 +595,18 @@ Otras cosas que se pueden mostrar:
 
 **¿Cumplen con la ley de protección de datos?**
 > Sí, con la Ley 19.628. No guardamos nombres, RUT ni ubicación de trabajadores. Las horas-hombre son solo contadores agregados por turno, y a la nube solo suben resúmenes.
+
+### Sobre la app para celular
+
+**¿Por qué una PWA y no una app nativa (Android/iPhone)?**
+- **Un solo código:** es el mismo dashboard React. Una app nativa sería un proyecto aparte (o dos: Android y iPhone), con sus propias pruebas.
+- **Sin tiendas:** se instala desde el link. No hay que publicar en Play Store o App Store, pagar cuentas de desarrollador, esperar revisiones ni usar distribución privada para empresas.
+- **Actualización al tiro:** cada versión publicada en S3 le llega a todos, sin que nadie actualice nada. Además sigue pasando por el mismo CI con sus 6 controles.
+- **Avisos igual:** las notificaciones funcionan con el estándar Web Push en Android y en iPhone (iOS 16.4 o más, con la app instalada).
+
+**¿Y cuándo sí convendría una app nativa?** Si los operarios necesitaran conectarse por Bluetooth o NFC directo a los sensores, escanear códigos todo el día con la cámara, trabajar mucho rato en segundo plano o usar widgets. Para un panel de monitoreo no hace falta. **Lo que se pierde con la PWA:** en iPhone la instalación no es tan obvia (hay que hacerla desde Safari) y hay pequeñas diferencias entre navegadores.
+
+**¿Funciona sin internet?** La app abre igual, pero **los datos vienen de AWS**, así que sin internet no hay datos nuevos. Quien está en la planta sin internet usa el dashboard del Edge, que sí sigue funcionando (sección 5).
 
 ### Sobre costos y alcance
 
