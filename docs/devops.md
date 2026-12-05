@@ -141,7 +141,7 @@ Cada hito del proyecto tiene una **versión con nombre** (un *tag* de Git), así
 | `v0.5` | 04/11 | Dashboard de 7 pantallas |
 | `v0.6` | 13/11 | DevSecOps en el CI y `main` protegida |
 | `v0.7` | 17/11 | Ansible para el Edge y token en toda la API |
-| `v1.0` | 25/11 | Versión de la entrega del 25/11 (se crea el día de la presentación) |
+| `v1.0` | 25/11 | Versión presentada el 25/11 (etiqueta creada el 04/12 sobre el último merge antes de presentar, PR #92) |
 
 **Volver a una versión estable** (por ejemplo, si `v0.7` fallara en las sedes):
 

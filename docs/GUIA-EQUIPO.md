@@ -670,7 +670,7 @@ Otras cosas que se pueden mostrar:
 | Tasa de éxito del CI | **97,3 %** (107 de 110 ejecuciones, al 05/11) |
 | Historias de usuario del backlog | **21** (en 6 épicas) |
 | Ansible: 1ª / 2ª pasada | **9** cambios / **0** cambios (idempotente) |
-| Versiones del proyecto | **v0.1** (08/10) a **v0.7** (17/11); **v1.0** el 25/11 |
+| Versiones del proyecto | **v0.1** (08/10) a **v0.7** (17/11); **v1.0** = lo presentado el 25/11 (creada el 04/12) |
 
 ---
 
