@@ -1304,3 +1304,13 @@ Abraham (con Claude). Rama `docs/tarea-55-evidencias-cierre`, [PR #97](https://g
 - **Hecho:** las dos filas de *Grabación* (ensayo del 24/11 y presentación del 25/11) quedan en ❌ *No se grabó*, confirmado por Abraham.
 - **Pendiente, por decidir:** crear la versión `v1.0` en GitHub (en [`devops.md`](devops.md) se planeaba para el 25/11 y no se creó; hoy existen `v0.1` a `v0.7`). Las capturas `demo-2` a `demo-8` de evidencias siguen en ⏳.
 
+## 2026-12-04 — "Prototipo" en vez de "demo" al hablar del sistema (tarea 56)
+
+Abraham (con Claude). Rama `docs/tarea-56-prototipo`, [PR #98](https://github.com/Aburahamu20/Induplac/pull/98).
+
+- **Decisión (Abraham):** el dashboard y el sistema en el Learner Lab son reales, no una maqueta. Cuando se habla del sistema que corre en AWS se dice **prototipo**; **demo** queda solo para el acto de mostrarlo en vivo (la demo del 21/10, el `guion-demo.md`, el panel de simulación de fallas).
+- **Cambiado:** las frases agregadas en la tarea 54 y otras del mismo tipo en [`CONTEXTO.md`](CONTEXTO.md), [`ciberseguridad.md`](ciberseguridad.md), [`arquitectura.md`](arquitectura.md), [`decisiones-tecnicas.md`](decisiones-tecnicas.md) y la nota de [`roles-raci-gantt.md`](roles-raci-gantt.md). En [`mvp/evidencias.md`](mvp/evidencias.md) la sección pasa a llamarse *Capturas del dashboard* (los archivos `demo-*.png` mantienen su nombre).
+- **De paso:** en `CONTEXTO.md` §3, la API local del Edge figuraba como pendiente; está lista desde el 29/10 (tarea 22).
+- **No se tocó:** las menciones históricas (demo del 21/10, "demo 100 % en Wokwi" del 14/10) ni el resto de los documentos.
+- **Tablero:** la tarea 55 pasa a ✅ (PR #97 mergeado).
+

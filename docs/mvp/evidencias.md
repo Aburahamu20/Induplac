@@ -109,7 +109,7 @@
 
 ---
 
-## Demo en vivo y dashboard
+## Capturas del dashboard
 
 > Capturas de lo que se muestra el 25/11, por si algo falla en vivo. Las saca Abraham con su cuenta y van en `img/demo-*.png`.
 

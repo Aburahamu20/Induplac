@@ -1,6 +1,6 @@
 # 🔐 Estrategia de Ciberseguridad y Defensa en Profundidad — Induplac IoT
 
-> **Actualizado 2026-12-01:** la VPN IPsec y la API Gateway privada quedan **solo como diseño** (decisión del 14/10; en la demo el Edge usa HTTPS contra la API pública con clave de ingesta); el RBAC pasa a los **4 grupos de Cognito por rol y sede** (02/11); en la demo el Edge corre en **una EC2 por sede** del Learner Lab (18/11).
+> **Actualizado 2026-12-01:** la VPN IPsec y la API Gateway privada quedan **solo como diseño** (decisión del 14/10; en el prototipo el Edge usa HTTPS contra la API pública con clave de ingesta); el RBAC pasa a los **4 grupos de Cognito por rol y sede** (02/11); en el prototipo el Edge corre en **una EC2 por sede** del Learner Lab (18/11).
 >
 > *Antes (2026-10-08): idempotencia por intervalo, VPN IPsec con API Gateway privada y MFA para roles con permisos de escritura.*
 
@@ -8,7 +8,7 @@
 
 La plataforma **Induplac IoT** procesa telemetría de consumo energético (kW), recursos hídricos (m³), radiación UV y métricas de producción y personal de dos locales operativos.
 
-Dado que el sistema opera bajo una **arquitectura híbrida (Edge + Cloud)**, la superficie de ataque abarca desde la captura en microcontroladores (ESP32) y la red de planta (MQTT), hasta la pasarela local (Raspberry Pi / SQLite en el diseño; una EC2 por sede en la demo), el enlace hacia la nube (túnel VPN en el diseño; HTTPS en la demo) y la nube (AWS).
+Dado que el sistema opera bajo una **arquitectura híbrida (Edge + Cloud)**, la superficie de ataque abarca desde la captura en microcontroladores (ESP32) y la red de planta (MQTT), hasta la pasarela local (Raspberry Pi / SQLite en el diseño; una EC2 por sede en el prototipo), el enlace hacia la nube (túnel VPN en el diseño; HTTPS en el prototipo) y la nube (AWS).
 
 Este documento especifica el modelo de amenazas, las medidas técnicas y el marco de privacidad aplicado conforme a la normativa vigente en Chile.
 
@@ -42,7 +42,7 @@ flowchart TD
     end
 
     subgraph C3["Capa 3: Enlace Híbrido & Sincronización"]
-        C1_["VPN IPsec IKEv2 AES-256 (diseño) · HTTPS + clave de ingesta (demo)"] --> C2_["API Gateway Privada (diseño) · Pública (demo)"]
+        C1_["VPN IPsec IKEv2 AES-256 (diseño) · HTTPS + clave de ingesta (prototipo)"] --> C2_["API Gateway Privada (diseño) · Pública (prototipo)"]
         C2_ --> C3_["Upsert Idempotente por Intervalo"]
     end
 
@@ -86,14 +86,14 @@ flowchart TD
    IPSEC_PSK=****************
    ```
 2. **Mínimo Privilegio (IAM):** el Edge solo puede invocar `POST /intervalos`, `POST /alertas`, `GET /umbrales` y `GET /health`. Sin permisos sobre DynamoDB, Lambda, RDS ni facturación.
-   *En la demo (Learner Lab, sin usuarios IAM propios): clave de ingesta compartida en la cabecera `x-induplac-key`. RDS solo acepta conexiones desde el security group de la Lambda `induplac-config`.*
+   *En el prototipo (Learner Lab, sin usuarios IAM propios): clave de ingesta compartida en la cabecera `x-induplac-key`. RDS solo acepta conexiones desde el security group de la Lambda `induplac-config`.*
 3. **Hardening:** SSH solo con llaves Ed25519, sin login de root por contraseña; `ufw` permite solo 443 desde la VLAN de operarios, y 8883 (MQTTS) y 123/UDP (NTP, ADR-10) desde la VLAN IoT.
 
 ---
 
 ### Capa 3: Sincronización Segura e Idempotencia
 1. **Transporte (diseño):** el Edge llega a AWS por el **túnel VPN IPsec** y consume una **API Gateway privada** cuya *resource policy* solo acepta tráfico del VPC Endpoint `execute-api`. La ingesta no existe en Internet público.
-   *En la demo (decidido el 14/10): la VPN no se demuestra porque no hay certeza de que el Learner Lab la permita. El Edge sincroniza por **HTTPS (TLS)** contra la **API Gateway pública** con la clave de ingesta `x-induplac-key` (Capa 2, punto 2).*
+   *En el prototipo (decidido el 14/10): la VPN no se levanta porque no hay certeza de que el Learner Lab la permita. El Edge sincroniza por **HTTPS (TLS)** contra la **API Gateway pública** con la clave de ingesta `x-induplac-key` (Capa 2, punto 2).*
 2. **Idempotencia por llave natural:**
    - Intervalo: `local_id + inicio_intervalo`.
    - Alerta: `local_id + variable + inicio_intervalo`.
