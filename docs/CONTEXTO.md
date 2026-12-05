@@ -34,7 +34,7 @@ En plantas industriales, la información de consumos suele estar dispersa en bol
 ## 2. Funcionalidades Planeadas
 
 ### 2.1. Funcionalidades Implementadas / Especificadas a la Fecha
-- [x] **Arquitectura híbrida completa:** Wokwi (ESP32) ➔ Broker MQTT ➔ Edge Gateway (Raspberry Pi en el diseño; en la demo, una EC2 por sede en el Learner Lab — ver §4.1. SQLite, agregación de 15 min, alertas locales, dashboard de planta) ➔ VPN IPsec (solo diseño; en la demo, HTTPS — ver §4.7) ➔ AWS (API Gateway + Lambda + DynamoDB + RDS) ➔ Dashboard de gerencia.
+- [x] **Arquitectura híbrida completa:** Wokwi (ESP32) ➔ Broker MQTT ➔ Edge Gateway (Raspberry Pi en el diseño; en el prototipo, una EC2 por sede en el Learner Lab — ver §4.1. SQLite, agregación de 15 min, alertas locales, dashboard de planta) ➔ VPN IPsec (solo diseño; en el prototipo, HTTPS — ver §4.7) ➔ AWS (API Gateway + Lambda + DynamoDB + RDS) ➔ Dashboard de gerencia.
 - [x] **Diseño de ciberseguridad en 5 capas (`docs/ciberseguridad.md`):** MQTTS con TLS (8883), validación de límites físicos, SQLite con checksum, idempotencia por intervalo, VPN IPsec, RBAC con MFA para roles con permisos de escritura y cumplimiento con la Ley 19.628 de Chile.
 - [x] **Infraestructura de red y conectividad segura (`infrastructure/README.md`):** VLANs IoT (`192.168.10.0/24` y `192.168.20.0/24`), VLAN de operarios con acceso solo HTTPS al Edge, *Zero Inbound Ports*, VPN Site-to-Site IPsec IKEv2 AES-256 hacia AWS VPC, API Gateway privada para ingesta y Security Groups referenciados (`SG-Lambda` ➔ `SG-RDS`).
 - [x] **Persistencia políglota documentada (`docs/decisiones-tecnicas.md`):** DynamoDB para los intervalos de 15 min y las alertas + RDS PostgreSQL para la configuración (permisos por usuario, umbrales y catálogo).
@@ -58,8 +58,8 @@ En plantas industriales, la información de consumos suele estar dispersa en bol
   - Escucha el broker MQTT local, valida rangos y guarda las lecturas crudas en SQLite.
   - Calcula **promedios cada 15 minutos** y los encola con `is_synced = 0`.
   - **Motor de alertas local** con las mismas reglas que la Lambda.
-  - API local + servidor del dashboard de planta *(pendiente: en la demo el dashboard corre en la nube y en el PC)*.
-  - Hilo de sincronización en lotes hacia AWS (en la demo por HTTPS; en el diseño, por la VPN).
+  - API local + servidor del dashboard de planta *(listo desde el 29/10, tarea 22)*.
+  - Hilo de sincronización en lotes hacia AWS (en el prototipo por HTTPS; en el diseño, por la VPN).
 - [x] **Simulador ESP32 en Wokwi (C++):** (`simulation/wokwi-local1/`)
   - Conexión a red virtual `Wokwi-GUEST`, hora por NTP. **La demo es 100 % en Wokwi.**
   - Publicación periódica de telemetría JSON vía MQTT (TLS 8883), ring buffer de 50 lecturas, OLED y botones de producción y HH.
@@ -97,7 +97,7 @@ En plantas industriales, la información de consumos suele estar dispersa en bol
 * **Idea descartada:** Enviar datos directamente de los ESP32 a endpoints públicos en la nube de AWS.
 * **Por qué se descartó:** Si se corta la conexión a Internet, los sensores no tienen dónde enviar datos, el personal en faena pierde la visualización y se pierden métricas.
 * **Decisión tomada:** Gateway Edge local (Raspberry Pi) con SQLite. El Edge es el buffer de supervivencia, el agregador, el motor de alertas local y el servidor del dashboard de planta.
-* **En la demo (2026-11-18):** todo funciona en el Learner Lab, sin depender del PC de nadie. Cada sede tiene su Edge en una **EC2 Ubuntu** (`edge-planta` y `edge-oficinas`) que hace el papel de la Raspberry Pi, corriendo como servicio `induplac-edge` instalado con Ansible. El Edge del PC de Abraham queda solo como respaldo y nunca corre a la vez. La Raspberry Pi (con su RTC, §4.9) sigue siendo el diseño para la implementación real en Induplac.
+* **En el prototipo (2026-11-18):** todo funciona en el Learner Lab, sin depender del PC de nadie. Cada sede tiene su Edge en una **EC2 Ubuntu** (`edge-planta` y `edge-oficinas`) que hace el papel de la Raspberry Pi, corriendo como servicio `induplac-edge` instalado con Ansible. El Edge del PC de Abraham queda solo como respaldo y nunca corre a la vez. La Raspberry Pi (con su RTC, §4.9) sigue siendo el diseño para la implementación real en Induplac.
 
 ### 4.2. Regla General: el Edge filtra, guarda y agrega; AWS consolida, compara y decide
 * **Local (Edge Gateway + SQLite):** lecturas crudas recientes (cada 5 s), validación, cálculo de intervalos de 15 min, buffer offline, alertas locales y dashboard de planta.
@@ -112,7 +112,7 @@ En plantas industriales, la información de consumos suele estar dispersa en bol
 | Tramo | Protocolo | Motivo |
 | :--- | :--- | :--- |
 | ESP32 → Edge Gateway | MQTT sobre TLS (MQTTS, 8883) | Liviano, pensado para dispositivos con pocos recursos. |
-| Edge Gateway → AWS | **Diseño:** HTTPS/REST contra **API Gateway privada**, dentro del túnel VPN IPsec. **Demo:** HTTPS contra la API Gateway pública con clave de ingesta (§4.7). | Diseño: cifrado en Capa 3 + Capa 7 y la ingesta no se expone a Internet. Demo: cifrado TLS. |
+| Edge Gateway → AWS | **Diseño:** HTTPS/REST contra **API Gateway privada**, dentro del túnel VPN IPsec. **Prototipo:** HTTPS contra la API Gateway pública con clave de ingesta (§4.7). | Diseño: cifrado en Capa 3 + Capa 7 y la ingesta no se expone a Internet. Prototipo: cifrado TLS. |
 | Dashboard → Backend | HTTPS/REST | Planta: API local del Edge. Gerencia: API pública de consulta con autenticación Cognito. |
 
 ### 4.4. Persistencia Políglota (SQLite + DynamoDB + RDS)
@@ -136,7 +136,7 @@ En plantas industriales, la información de consumos suele estar dispersa en bol
 ### 4.7. VPN Site-to-Site (solo diseño)
 * **Decisión:** Túnel **VPN Site-to-Site (IPsec IKEv2, AES-256)** real entre cada Edge (strongSwan como Customer Gateway) y el Virtual Private Gateway de la VPC. La ingesta usa una **API Gateway privada** alcanzable solo desde la VPC mediante un **VPC Interface Endpoint (execute-api)**, de modo que el tráfico del Edge nunca sale por Internet público.
 * **Costo:** la conexión VPN y el endpoint de interfaz se cobran por hora (detalle en `infrastructure/README.md`).
-* **Alcance en el MVP (2026-10-14):** la VPN queda **documentada como diseño y no se demuestra**, porque no hay certeza de que el Learner Lab la permita. En la demo, el Edge sincroniza por **HTTPS contra una API Gateway pública** con una **clave de ingesta** compartida (cabecera `x-induplac-key`), porque el Learner Lab no permite crear usuarios ni roles IAM.
+* **Alcance en el MVP (2026-10-14):** la VPN queda **documentada como diseño y no se demuestra**, porque no hay certeza de que el Learner Lab la permita. En el prototipo, el Edge sincroniza por **HTTPS contra una API Gateway pública** con una **clave de ingesta** compartida (cabecera `x-induplac-key`), porque el Learner Lab no permite crear usuarios ni roles IAM.
 
 ### 4.8. Autenticación con MFA y permisos por usuario
 * **Decisión:** Amazon Cognito con **MFA TOTP** (compatible con Microsoft Authenticator), **obligatorio para todo usuario con algún permiso de modificación** (reconocer alertas, umbrales o usuarios). Quien solo consulta inicia sesión sin MFA.
@@ -154,7 +154,7 @@ En plantas industriales, la información de consumos suele estar dispersa en bol
   - **Sin internet o tras un corte de luz:** la Pi arranca con la hora del RTC.
   - **La Pi es el servidor NTP de la planta:** los ESP32 toman la hora desde la Pi (UDP 123), no desde internet. Todos los equipos de la sede comparten la misma hora aunque se caiga la fibra.
 * **Red:** permitir NTP (UDP 123) desde la VLAN IoT hacia la Pi.
-* **Demo:** no aplica (el ESP32 en Wokwi toma la hora de internet por `Wokwi-GUEST`). Queda como diseño, igual que la VPN.
+* **Prototipo:** no aplica (el ESP32 en Wokwi toma la hora de internet por `Wokwi-GUEST`). Queda como diseño, igual que la VPN.
 * **Dashboard:** guarda y recibe todo en UTC y muestra siempre la hora de Chile (`America/Santiago`), con el cambio de horario automático. Ver ADR-10.
 
 ---
@@ -235,7 +235,7 @@ La evaluación se gana demostrando la **resiliencia híbrida en vivo**:
 > 3. Se inyecta un UV alto: **la alerta aparece igual**, generada por el Edge.
 > 4. Los intervalos de 15 min y las alertas se acumulan en SQLite (`is_synced = 0`).
 > 5. Se reconecta la red: la interfaz muestra `🟡 SINCRONIZANDO (XX pendientes)`.
-> 6. Los intervalos suben a AWS (en la demo por HTTPS; en el diseño, por la VPN), la alerta generada offline aparece en el dashboard de gerencia **sin duplicarse** y la interfaz vuelve a `🟢 ONLINE` **sin haber perdido ni un solo dato**.
+> 6. Los intervalos suben a AWS (en el prototipo por HTTPS; en el diseño, por la VPN), la alerta generada offline aparece en el dashboard de gerencia **sin duplicarse** y la interfaz vuelve a `🟢 ONLINE` **sin haber perdido ni un solo dato**.
 
 ### 8.2. Variables, Reglas de Alerta y Colores
 - **Energía Eléctrica (kW / kWh):**
