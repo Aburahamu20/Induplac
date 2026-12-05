@@ -1314,3 +1314,12 @@ Abraham (con Claude). Rama `docs/tarea-56-prototipo`, [PR #98](https://github.co
 - **No se tocó:** las menciones históricas (demo del 21/10, "demo 100 % en Wokwi" del 14/10) ni el resto de los documentos.
 - **Tablero:** la tarea 55 pasa a ✅ (PR #97 mergeado).
 
+## 2026-12-04 — Gemini lee el repo desde un Proyecto de Drive + v1.0 (tarea 57)
+
+Abraham (con Claude). Rama `docs/tarea-57-gemini-regla`, [PR #99](https://github.com/Aburahamu20/Induplac/pull/99).
+
+- **Flujo nuevo:** 16 documentos del repo se copian a `Mi unidad/Induplac-Gemini` con `actualizar-gemini.bat` (hace `git pull` y copia con nombres `01-README.md` … `16-roles-raci-gantt.md`). Esa carpeta es la fuente del **Proyecto de Drive "Induplac IoT"**, así que Gemini lee siempre la última versión sin borrar ni volver a subir archivos. El script vive solo en el PC de Abraham, no en el repo.
+- **[`GEMINI.md`](../GEMINI.md):** nueva sección con la regla de vigencia (manda `CONTEXTO.md` + la última entrada de la bitácora; los documentos con fecha son fotos; prototipo vs. diseño). Antes había que pegársela a Gemini a mano.
+- **`v1.0` creada** (04/12, por Abraham) sobre `a648528`, el último merge antes de presentar (PR #92). Al día en [`devops.md`](devops.md) y en la [guía](GUIA-EQUIPO.md).
+- **Tablero:** la tarea 56 pasa a ✅ (PR #98 mergeado).
+
