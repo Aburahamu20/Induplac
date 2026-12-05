@@ -1296,3 +1296,11 @@ Abraham (con Claude). Rama `docs/tarea-54-docs-al-dia`, [PR #95](https://github.
 - **Segunda revisión de Gemini (PR #96, parte 2):** el PR #95 se mergeó antes de que llegara este commit, así que va en un PR aparte. Gemini encontró lo mismo en otros 2 documentos de diseño. [`arquitectura.md`](arquitectura.md): nota arriba (diseño vs. demo), roles nuevos en el comentario de la tabla `roles` y §3.5 VPN como *solo diseño*. [`decisiones-tecnicas.md`](decisiones-tecnicas.md): ADR-02 *aceptado como diseño* y ADR de MFA con los 4 grupos. [`pauta-mvp.md`](pauta-mvp.md): marcada como presentada el 25/11. `mvp/prince2.md` y `mvp/backlog.md` no se tocaron: son la foto al 24/11 de lo que se presentó.
 - **Pendiente:** después del merge, reemplazar en el cuaderno de Gemini los archivos que cambiaron (📋 Reimporta). Las tablas de `roles-raci-gantt.md` quedan a decisión de Bárbara.
 
+## 2026-12-04 — Evidencias: no se grabó el ensayo ni la presentación (tarea 55)
+
+Abraham (con Claude). Rama `docs/tarea-55-evidencias-cierre`, [PR #97](https://github.com/Aburahamu20/Induplac/pull/97).
+
+- **Por qué:** en la tercera revisión del cuaderno, Gemini marcó que [`mvp/evidencias.md`](mvp/evidencias.md) seguía con las grabaciones en ⏳.
+- **Hecho:** las dos filas de *Grabación* (ensayo del 24/11 y presentación del 25/11) quedan en ❌ *No se grabó*, confirmado por Abraham.
+- **Pendiente, por decidir:** crear la versión `v1.0` en GitHub (en [`devops.md`](devops.md) se planeaba para el 25/11 y no se creó; hoy existen `v0.1` a `v0.7`). Las capturas `demo-2` a `demo-8` de evidencias siguen en ⏳.
+

@@ -129,10 +129,10 @@
 
 | Qué | Dónde | Estado |
 | --- | --- | --- |
-| Ensayo completo (≥ 15 min, con la demo) grabado el 24/11; sirve también de respaldo si la demo falla en vivo | Link al video (Drive o YouTube no listado) | ⏳ todos |
-| Presentación del 25/11, si el profe permite grabarla | Link al video | ⏳ todos |
+| Ensayo completo (≥ 15 min, con la demo) grabado el 24/11; sirve también de respaldo si la demo falla en vivo | — | ❌ No se grabó |
+| Presentación del 25/11, si el profe permite grabarla | — | ❌ No se grabó |
 
-> El video **no se sube al repo** (pesa demasiado): se deja el link aquí.
+> **Cierre (04/12):** el equipo no grabó ni el ensayo ni la presentación del 25/11. Para el examen del 16/12, si se graba algo, el video **no se sube al repo** (pesa demasiado): se deja el link aquí.
 
 ## Reglas para las evidencias
 
