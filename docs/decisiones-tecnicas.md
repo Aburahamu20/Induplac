@@ -54,7 +54,7 @@ El sistema maneja dos tipos de datos con comportamientos distintos:
 
 ## ADR-02: Interconexión Híbrida con VPN Site-to-Site (IPsec) y API Gateway Privada
 
-### Estado: Aceptado como diseño (2026-10-08: VPN real · 2026-10-14: no se demuestra en el MVP; en la demo, HTTPS contra la API pública con clave de ingesta)
+### Estado: Aceptado como diseño (2026-10-08: VPN real · 2026-10-14: no se levanta en el prototipo; en él, HTTPS contra la API pública con clave de ingesta)
 
 ### Contexto
 El tráfico entre los locales y AWS no debe exponerse sobre Internet público, ni deben abrirse puertos de entrada en las plantas. Una API Gateway regional estándar es un endpoint **público**: aunque exista una VPN, el tráfico hacia ella no pasaría por el túnel.
@@ -67,7 +67,7 @@ El tráfico entre los locales y AWS no debe exponerse sobre Internet público, n
 - **API Gateway privada** para la ingesta (`POST /intervalos`, `POST /alertas`, `GET /health`), alcanzable solo desde la VPC mediante un **VPC Interface Endpoint `execute-api`**, con *resource policy* que solo acepta tráfico de ese endpoint.
 - El Edge llama a la API usando el **nombre DNS específico del endpoint** (resuelve a IPs privadas de la VPC), que viaja por el túnel.
 - **Plan B** si el Learner Lab no permite crear VGW/VPN: instancia EC2 pequeña con strongSwan como extremo del túnel dentro de la VPC.
-- **Alcance en el MVP (2026-10-14):** la VPN se mantiene como diseño y **no se demuestra**. Para la demo, el Edge sincroniza por HTTPS contra una API Gateway pública con credenciales IAM de mínimo privilegio (solo `POST /intervalos`, `POST /alertas`, `GET /umbrales`, `GET /health`).
+- **Alcance en el MVP (2026-10-14):** la VPN se mantiene como diseño y **no se demuestra**. En el prototipo, el Edge sincroniza por HTTPS contra una API Gateway pública con credenciales IAM de mínimo privilegio (solo `POST /intervalos`, `POST /alertas`, `GET /umbrales`, `GET /health`).
 
 ### Consecuencias
 - **Positivas:** la ingesta nunca toca Internet público; cifrado en Capa 3 (IPsec) bajo el cifrado de Capa 7 (TLS).
@@ -232,7 +232,7 @@ Las lecturas, los intervalos de 15 min y las alertas dependen de una hora correc
 - La Pi funciona como **servidor NTP de la sede**; los ESP32 sincronizan contra ella (UDP 123) al arrancar.
 - Firewall/ACL: permitir UDP 123 desde la VLAN IoT hacia la Pi (además de MQTTS 8883).
 - Todo se guarda y viaja en **UTC**; el dashboard muestra siempre `America/Santiago`.
-- En la demo (Wokwi) no aplica: el ESP32 simulado toma la hora de internet.
+- En el prototipo (Wokwi) no aplica: el ESP32 simulado toma la hora de internet.
 
 ### Consecuencias
 - **Positivas:** la planta mantiene una hora única y correcta aunque falten internet y luz; las marcas de tiempo offline son válidas al sincronizar.

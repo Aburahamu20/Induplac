@@ -1,6 +1,6 @@
 # 🏗️ Arquitectura Híbrida y Modelo de Integración — Induplac IoT
 
-> **Nota (01/12/2026, tarea 54):** este documento describe el **diseño** para la implementación real. En la **demo** del MVP (presentado el 25/11): el Edge corre en **una EC2 por sede** del Learner Lab (desde el 18/11) en vez de la Raspberry Pi, la **VPN Site-to-Site no se demuestra** (el Edge sincroniza por HTTPS contra la API Gateway pública con clave de ingesta) y los permisos salen de **4 grupos de Cognito** (`admin-general`, `admin-sede`, `jefe`, `operario`) + `custom:sede`. Lo vigente manda en [`CONTEXTO.md`](CONTEXTO.md) §4.1, §4.7 y §4.8.
+> **Nota (01/12/2026, tarea 54):** este documento describe el **diseño** para la implementación real. En el **prototipo** del MVP (presentado el 25/11): el Edge corre en **una EC2 por sede** del Learner Lab (desde el 18/11) en vez de la Raspberry Pi, la **VPN Site-to-Site no se demuestra** (el Edge sincroniza por HTTPS contra la API Gateway pública con clave de ingesta) y los permisos salen de **4 grupos de Cognito** (`admin-general`, `admin-sede`, `jefe`, `operario`) + `custom:sede`. Lo vigente manda en [`CONTEXTO.md`](CONTEXTO.md) §4.1, §4.7 y §4.8.
 
 ## 1. Propósito y Enfoque
 
@@ -175,7 +175,7 @@ CREATE TABLE metricas_agregadas_diarias (
 
 ### 3.5. Capa 5: Infraestructura de Red y Túneles VPN Site-to-Site (solo diseño)
 
-> En la demo no se levanta la VPN: no hay certeza de que el Learner Lab la permita (decisión del 14/10). El Edge sincroniza por HTTPS con clave de ingesta.
+> En el prototipo no se levanta la VPN: no hay certeza de que el Learner Lab la permita (decisión del 14/10). El Edge sincroniza por HTTPS con clave de ingesta.
 
 Para una protección integral de la red de planta y la nube:
 - **Redes en Planta:** Segmentadas mediante VLANs dedicadas (`192.168.10.0/24` para Local 1 y `192.168.20.0/24` para Local 2) con regla de firewall de salida exclusiva (*Zero Inbound Ports*).

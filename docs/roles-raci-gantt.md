@@ -5,7 +5,7 @@
 >
 > **Nota (01/12/2026, tarea 54 — por revisar con Bárbara):** las tablas siguen como quedaron el 21/10; lo que cambió en la práctica después:
 > - **MVP presentado el 25/11.** Lo siguiente es el **examen del 16/12**.
-> - **El Edge corre en 2 EC2 del Learner Lab** (una por sede) desde el 18/11, instalado con Ansible: hacen el papel de la Raspberry Pi en la demo. El despliegue en la Raspberry Pi (tarea 4.4) sigue siendo parte de la implementación real.
+> - **El Edge corre en 2 EC2 del Learner Lab** (una por sede) desde el 18/11, instalado con Ansible: hacen el papel de la Raspberry Pi en el prototipo. El despliegue en la Raspberry Pi (tarea 4.4) sigue siendo parte de la implementación real.
 > - **Roles PRINCE2** confirmados por el equipo el 24/11 (ejecutivo de la junta = gerencia de Induplac): ver [`mvp/prince2.md`](mvp/prince2.md) §5.
 > - **Reparto desde el 27/10:** Abraham y Felipe, toda la configuración de AWS; Sebastián, Wokwi; Bárbara y Lisandra, la documentación. Lo que hace cada uno ahora está en [`EN-CURSO.md`](EN-CURSO.md).
 > **Archivo original (con fórmulas y colores):** [`docs/planificacion/Induplac_Roles_Equipo.xlsx`](planificacion/Induplac_Roles_Equipo.xlsx). Esta página es una copia en texto para leerla en GitHub; si cambian algo, cámbienlo en los dos.
@@ -189,7 +189,7 @@ Semana 1 = **lunes 05/10/2026**. **S1–S3:** desarrollo del MVP con Scrum (ya e
 5. RACI: el pipeline DevOps se suma a la actividad 10 y la Lambda `induplac-config` a la actividad 5.
 6. *Tareas por integrante*: pipeline DevOps y login con Cognito (PR #20) en las de Abraham.
 
-**01/12/2026** — Nota al inicio con lo que cambió después del 21/10 (tarea 54, Abraham con Claude): MVP presentado el 25/11, Edge en 2 EC2 del lab en la demo, roles PRINCE2 y reparto del 27/10. Hito 5.3 (demo del 21/10) pasa a *Cumplido*. **Falta:** que Bárbara revise si quiere rehacer las tablas y el Excel ([`planificacion/Induplac_Roles_Equipo.xlsx`](planificacion/Induplac_Roles_Equipo.xlsx)) con esto; el Excel no se tocó.
+**01/12/2026** — Nota al inicio con lo que cambió después del 21/10 (tarea 54, Abraham con Claude): MVP presentado el 25/11, Edge en 2 EC2 del lab en el prototipo, roles PRINCE2 y reparto del 27/10. Hito 5.3 (demo del 21/10) pasa a *Cumplido*. **Falta:** que Bárbara revise si quiere rehacer las tablas y el Excel ([`planificacion/Induplac_Roles_Equipo.xlsx`](planificacion/Induplac_Roles_Equipo.xlsx)) con esto; el Excel no se tocó.
 
 ### Falta que decida el equipo
 - [x] Fortalezas escritas (21/10/2026). **Pendiente:** la de Lisandra.
