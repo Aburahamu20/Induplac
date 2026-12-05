@@ -99,6 +99,7 @@ Pauta del profesor: ver [`docs/pauta-entrega.md`](pauta-entrega.md). Lo marcado 
 | 53 | Wokwi: el reloj del ESP32 no se atrasa cuando la simulación va lenta (NTP cada 15 s, pantalla cada 3 s, keepalive MQTT de 90 s) | — | ✅ Listo | Abraham (con Claude) | 2026-11-25 | [PR #94](https://github.com/Aburahamu20/Induplac/pull/94) | Problema visto el 25/11: los intervalos del Edge se cerraban con 5 a 10 lecturas. |
 | 54 | Docs al día: `CONTEXTO.md`, `ciberseguridad.md` y `roles-raci-gantt.md` con lo vigente (Edge en 2 EC2, VPN solo diseño, 4 grupos de Cognito, MVP entregado el 25/11) | `docs/` | ✅ Listo | Abraham (con Claude) | 2026-12-01 | [PR #95](https://github.com/Aburahamu20/Induplac/pull/95) y #96 (parte 2) | Lo detectó Gemini al cargar el cuaderno "Induplac IoT". `roles-raci-gantt.md` es de Bárbara: que lo revise en el PR. |
 | 55 | Evidencias: cerrar la sección de grabación (no se grabó el ensayo ni la presentación) | `docs/mvp/` | 🔵 En revisión | Abraham (con Claude) | 2026-12-04 | [PR #97](https://github.com/Aburahamu20/Induplac/pull/97) | Lo marcó Gemini como pendiente. |
+| 56 | Decir "prototipo" (no "demo") cuando se habla del sistema en el Learner Lab; "demo" solo para mostrarlo en vivo | `docs/` | 🟡 En curso | Abraham (con Claude) | 2026-12-04 | rama `docs/tarea-56-prototipo` | El dashboard y el sistema son reales, no una maqueta. |
 
 ---
 
