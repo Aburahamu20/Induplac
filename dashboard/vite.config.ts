@@ -13,7 +13,7 @@ export default defineConfig(({ mode }) => ({
       disable: mode === 'planta',
       registerType: 'autoUpdate', // al publicar una versión nueva, la app se actualiza sola
       manifestFilename: 'manifest.json', // S3 lo sirve con el tipo correcto (.webmanifest no lo reconoce)
-      includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
+      includeAssets: ['favicon.png', 'apple-touch-icon.png'],
       manifest: {
         name: 'Induplac — Panel IoT',
         short_name: 'Induplac',
@@ -28,7 +28,8 @@ export default defineConfig(({ mode }) => ({
         icons: [
           { src: 'icono-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icono-512.png', sizes: '512x512', type: 'image/png' },
-          { src: 'icono-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          // Versión con más margen: Android recorta el ícono en círculo
+          { src: 'icono-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
       workbox: {

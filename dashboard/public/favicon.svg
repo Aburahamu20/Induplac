@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- Ícono provisorio de Induplac (tarea 58). Fondo completo para que sirva como "maskable". -->
-  <rect width="512" height="512" fill="#111318"/>
-  <!-- Fábrica: dos naves con techo de sierra + chimenea, en la zona segura (60 % central) -->
-  <path d="M150 340 V250 L200 220 V250 L250 220 V250 L300 220 V190 H330 V340 Z" fill="#1a1d24" stroke="#e8eaee" stroke-width="12" stroke-linejoin="round"/>
-  <!-- Línea de pulso: monitoreo en tiempo real (azul = Oficinas, naranjo = Planta) -->
-  <polyline points="140,300 200,300 225,265 255,335 285,285 305,300 372,300" fill="none" stroke="#4f8ef7" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="372" cy="300" r="14" fill="#e8663a"/>
-</svg>

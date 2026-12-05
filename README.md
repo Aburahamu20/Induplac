@@ -403,7 +403,7 @@ El dashboard es un **panel con menú lateral**, no una pantalla única. Implemen
 
 - El mismo panel corre **en la nube** (S3) y **en el Edge** de planta, para seguir viendo los datos sin internet.
 - En celular, el menú se abre con ☰.
-- **App para celular (PWA, 05/12, tarea 58):** el dashboard en la nube se **instala como app** (Android: Chrome → *Instalar app*; iPhone: Safari → Compartir → *Agregar a pantalla de inicio*). Abre a pantalla completa con su ícono y carga aunque la señal falle; los datos y el login siempre se piden en vivo. Siguen las vistas para pantalla chica (tarea 59) y los **avisos de alertas en el celular** (tarea 60).
+- **App para celular (PWA, 05/12, tarea 58):** el dashboard en la nube se **instala como app** (Android: Chrome → ⋮ → *Instalar aplicación*; iPhone: Safari → Compartir → *Agregar a pantalla de inicio* con *Abrir como app web* activado). Abre a pantalla completa con su ícono y carga aunque la señal falle; los datos y el login siempre se piden en vivo. Siguen las vistas para pantalla chica (tarea 59) y los **avisos de alertas en el celular** (tarea 60).
 
 ---
 

@@ -303,8 +303,10 @@ Es **el mismo dashboard en dos lugares**: **en la nube** (para todos, con login 
 **Para qué sirve:** que jefes y admins, que **no están en la planta**, revisen sus sedes desde el teléfono. Por eso la app usa la versión en la nube (AWS); el dashboard de planta sigue en el Edge, igual que antes.
 
 **Cómo se instala:**
-- **Android:** abrir el link del dashboard en Chrome → menú ⋮ → *Instalar app*.
-- **iPhone:** abrirlo en Safari → botón Compartir → *Agregar a pantalla de inicio*.
+- **Android:** abrir el link del dashboard en Chrome (no en modo incógnito) → menú ⋮ → *Instalar aplicación* → *Instalar*.
+- **iPhone:** abrirlo en **Safari** (no en Chrome) → botón Compartir (si no está a la vista, primero •••) → *Agregar a pantalla de inicio* → dejar activado **Abrir como app web** → *Agregar*. Si la opción no aparece, al final de la lista está *Editar acciones* para sumarla.
+
+**El ícono:** la planta (naranjo) y las oficinas (azul) unidas por una línea de pulso, que son los datos en vivo. Usa los mismos colores con que el dashboard muestra cada sede. Lo hicimos con Gemini.
 
 **Qué guarda el celular:** solo los archivos de la app (pantallas, letras, íconos), para que abra rápido. **Los datos y el login no se guardan**: siempre se piden en vivo a AWS, así nadie ve datos viejos ni queda una sesión guardada en el teléfono.
 
@@ -596,7 +598,13 @@ Otras cosas que se pueden mostrar:
 
 ### Sobre la app para celular
 
-**¿Por qué una PWA y no una app nativa (Android/iPhone)?** Porque es **el mismo código** del dashboard: no hay que mantener dos o tres apps, no pasa por las tiendas (ni sus pagos y revisiones) y cada cambio llega a todos al publicar en S3. Una app nativa convendría si necesitáramos cosas del teléfono que la web no alcanza (Bluetooth, NFC, trabajar en segundo plano); para un panel de monitoreo no hacen falta.
+**¿Por qué una PWA y no una app nativa (Android/iPhone)?**
+- **Un solo código:** es el mismo dashboard React. Una app nativa sería un proyecto aparte (o dos: Android y iPhone), con sus propias pruebas.
+- **Sin tiendas:** se instala desde el link. No hay que publicar en Play Store o App Store, pagar cuentas de desarrollador, esperar revisiones ni usar distribución privada para empresas.
+- **Actualización al tiro:** cada versión publicada en S3 le llega a todos, sin que nadie actualice nada. Además sigue pasando por el mismo CI con sus 6 controles.
+- **Avisos igual:** las notificaciones funcionan con el estándar Web Push en Android y en iPhone (iOS 16.4 o más, con la app instalada).
+
+**¿Y cuándo sí convendría una app nativa?** Si los operarios necesitaran conectarse por Bluetooth o NFC directo a los sensores, escanear códigos todo el día con la cámara, trabajar mucho rato en segundo plano o usar widgets. Para un panel de monitoreo no hace falta. **Lo que se pierde con la PWA:** en iPhone la instalación no es tan obvia (hay que hacerla desde Safari) y hay pequeñas diferencias entre navegadores.
 
 **¿Funciona sin internet?** La app abre igual, pero **los datos vienen de AWS**, así que sin internet no hay datos nuevos. Quien está en la planta sin internet usa el dashboard del Edge, que sí sigue funcionando (sección 5).
 

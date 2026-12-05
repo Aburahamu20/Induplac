@@ -1334,4 +1334,7 @@ Abraham (con Claude). Rama `feature/tarea-58-pwa`, [PR #100](https://github.com/
 - **`start_url` = `index.html`:** el bucket S3 no sirve `index.html` en la raíz.
 - **Build de planta:** `npm run build:planta` no incluye la PWA (se desactiva en ese modo).
 - **Probado (Chrome sin pantalla, vista de celular):** el *service worker* queda activo, el manifiesto no tiene errores, Chrome no reporta problemas para instalarla y la app abre sin conexión. `npm run lint` y el control de dependencias (`audit-ci`) pasan.
-- **Pendiente:** cambiar el ícono provisorio por el definitivo (se está haciendo con Gemini); probar la instalación en un Android y un iPhone reales después de publicar en S3.
+- **Ícono (Gemini, elegido por Abraham):** la opción 3, con la planta (naranjo) y las oficinas (azul) unidas por una línea de pulso, en los colores de cada sede en el dashboard. Gemini avisó que esta opción ocupa ~73 % del ancho, más que el 60 % pedido. Medido aquí: cabe justo en el círculo que Android respeta, así que la versión *maskable* (`icono-maskable-512.png`) lleva un 15 % más de margen. Reemplaza al ícono provisorio y al `favicon.svg` (ahora `favicon.png`).
+- **Investigación de Gemini (PWA vs. nativa, pasos de instalación):** revisada. Los pasos de iPhone (*Abrir como app web*) se confirmaron en la ayuda oficial de Apple para iOS 26. Con eso se completaron la guía (§11 y la pregunta "¿por qué PWA y no app nativa?") y el README.
+- **Para la fase 3 (tarea 60):** en iPhone cada aviso debe mostrar una notificación visible (iOS no acepta avisos silenciosos).
+- **Pendiente:** probar la instalación en un Android y un iPhone reales después de publicar en S3.
