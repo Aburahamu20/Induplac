@@ -8,6 +8,8 @@ import { BarraMovil, ResumenRapido } from './components/Movil'
 import { EstadoSedes } from './components/datoViejo'
 import { ENTRADAS, NOMBRE_CORTO, nombreEntrada, type Pantalla } from './components/pantallas'
 import { Login } from './components/Login'
+import { Instalar } from './components/Instalar'
+import { conApp } from './instalar'
 import { PanelDemo } from './components/PanelDemo'
 import { avisoEnlace } from './components/estadoEnlace'
 import { usePolling } from './hooks/usePolling'
@@ -30,6 +32,13 @@ function sesionInicial(): Sesion | null {
 
 export default function App() {
   const [sesion, setSesion] = useState<Sesion | null>(sesionInicial)
+  // #instalar abre la página para instalar la app, con o sin sesión (tarea 62)
+  const [enInstalar, setEnInstalar] = useState(() => conApp && location.hash === '#instalar')
+  useEffect(() => {
+    const alCambiar = () => setEnInstalar(conApp && location.hash === '#instalar')
+    window.addEventListener('hashchange', alCambiar)
+    return () => window.removeEventListener('hashchange', alCambiar)
+  }, [])
 
   const contexto = useMemo<ContextoSesion | null>(() => {
     if (!sesion) return null
@@ -45,6 +54,14 @@ export default function App() {
       },
     }
   }, [sesion])
+
+  if (enInstalar) {
+    const volver = () => {
+      history.replaceState(null, '', location.pathname) // quita #instalar sin recargar
+      setEnInstalar(false)
+    }
+    return <Instalar volver={volver} />
+  }
 
   if (!contexto) {
     return (
@@ -133,7 +150,7 @@ function Dashboard() {
           abrirMenu={() => setMenuAbierto(true)}
           verAlertas={ctx.puede('ver_alertas') ? () => ir('alertas') : undefined}
         />
-        <main className="px-4 pb-24 pt-5 lg:px-8 lg:pb-5">
+        <main className="px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-5 lg:px-8 lg:pb-5">
           <EstadoSedes.Provider value={estado ?? null}>
             {pantalla && pantalla === visibles[0]?.id && <ResumenRapido locales={misLocales} alertas={misAlertas} ir={ir} />}
             {!pantalla && <p className="py-10 text-center text-tinta-2">Tu usuario no tiene permisos para ver datos. Contacta al Administrador.</p>}

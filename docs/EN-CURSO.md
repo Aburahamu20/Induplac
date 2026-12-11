@@ -105,7 +105,7 @@ Pauta del profesor: ver [`docs/pauta-entrega.md`](pauta-entrega.md). Lo marcado 
 | 59 | App para celular, fase 2: menú y vistas pensadas para pantalla chica (resumen de alertas y estado por sede, según el rol) | `dashboard/` | ✅ Listo | Abraham (con Claude) | 2026-12-11 | [PR #101](https://github.com/Aburahamu20/Induplac/pull/101) | Después de la 58. |
 | 60 | App para celular, fase 3: avisos en el celular cuando salta una alerta (Web Push: botón "Activar avisos", suscripciones en DynamoDB y envío desde la Lambda al guardar la alerta), respetando sede y rol | `backend/`, `dashboard/` | 🟢 Libre | — | — | — | Con Felipe (AWS). Se hace el 12/12. La Lambda ya guarda las alertas, así que el aviso se manda ahí mismo (no hacen falta DynamoDB Streams). En iPhone solo funciona con la app instalada (iOS 16.4+) y cada aviso debe mostrar una notificación visible (iOS no acepta avisos silenciosos). |
 | 61 | Aviso en el celular cuando una sede se queda sin conexión (y cuando vuelve): Lambda cada 5 min con EventBridge, misma regla que "Sin datos" del dashboard | `backend/` | 🟢 Libre | — | — | — | Con Felipe, el 12/12, junto con la 60 (comparten los avisos). |
-| 62 | Link para instalar la app (`#instalar`, con QR), ajustes para iPhone (bordes de pantalla) y arreglos chicos del celular | `dashboard/` | 🟡 En curso | Abraham (con Claude) | 2026-12-11 | `feature/tarea-62-instalar` | El link funciona sin iniciar sesión. |
+| 62 | Link para instalar la app (`#instalar`, con QR), ajustes para iPhone (bordes de pantalla) y arreglos chicos del celular | `dashboard/` | 🔵 En revisión | Abraham (con Claude) | 2026-12-11 | [PR #102](https://github.com/Aburahamu20/Induplac/pull/102) | El link funciona sin iniciar sesión. |
 
 ---
 

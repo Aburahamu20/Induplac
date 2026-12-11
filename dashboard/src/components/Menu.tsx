@@ -9,6 +9,7 @@ import { NOMBRE_ROL, nombreSedes } from '../auth'
 import { useSesion } from '../auth/sesion'
 import { ActivarMfa } from './ActivarMfa'
 import type { Aviso } from './estadoEnlace'
+import { conApp, esApp } from '../instalar'
 import { ENTRADAS, estadoCorto, ICONOS, nombreEntrada, SEDE, type Entrada, type Pantalla } from './pantallas'
 
 const PUNTO = { ok: 'bg-ok', aviso: 'bg-aviso' }
@@ -51,7 +52,7 @@ export function Menu({
     <>
       {abierto && <div className="fixed inset-0 z-30 bg-black/50 lg:hidden" onClick={cerrar} />}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-borde bg-panel transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-borde bg-panel pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
           abierto ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
@@ -113,8 +114,21 @@ export function Menu({
           })}
         </nav>
 
+        {conApp && !esApp() && (
+          <button
+            onClick={() => {
+              cerrar()
+              location.hash = 'instalar'
+            }}
+            className="mx-3 mb-3 rounded-lg border border-oficinas/40 bg-oficinas/10 px-3 py-2 text-left text-sm font-bold text-oficinas hover:bg-oficinas/20"
+          >
+            📲 Instalar la app
+          </button>
+        )}
+
+        {/* En el celular no se muestra: el resumen rápido de arriba ya dice lo mismo (tarea 62) */}
         {locales.length > 0 && (
-          <div className="mx-3 mb-3 grid gap-1.5 rounded-lg border border-borde p-2.5 text-xs">
+          <div className="mx-3 mb-3 hidden gap-1.5 rounded-lg border border-borde p-2.5 text-xs lg:grid">
             {locales.map((l) => {
               const e = estadoCorto(l)
               return (
@@ -138,7 +152,7 @@ export function Menu({
           <button
             onClick={ctx.cerrar}
             title="Cerrar sesión"
-            className="rounded-md border border-borde px-2 py-1 text-xs text-tinta-2 hover:border-tinta-3 hover:text-tinta"
+            className="rounded-md border border-borde px-3 py-2 text-xs text-tinta-2 hover:border-tinta-3 hover:text-tinta lg:px-2 lg:py-1"
           >
             Salir
           </button>
@@ -190,7 +204,7 @@ export function Cabecera({
   const zona = { timeZone: 'America/Santiago' } as const
   const dia = `${ahora.toLocaleDateString('es-CL', { ...zona, weekday: 'long' })} ${ahora.toLocaleDateString('es-CL', { ...zona, day: '2-digit' })}/${ahora.toLocaleDateString('es-CL', { ...zona, month: '2-digit' })}`
   return (
-    <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-borde bg-fondo/95 px-4 py-2.5 backdrop-blur lg:flex-wrap lg:px-8 lg:py-3">
+    <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-borde bg-fondo/95 px-4 pb-2.5 pt-[calc(0.625rem+env(safe-area-inset-top))] backdrop-blur lg:flex-wrap lg:px-8 lg:py-3">
       {/* En el celular el menú se abre con "Más" en la barra de abajo (tarea 59) */}
       <button onClick={abrirMenu} className="hidden rounded-md border border-borde p-2 text-tinta-2 sm:block lg:hidden" aria-label="Abrir menú">
         <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
