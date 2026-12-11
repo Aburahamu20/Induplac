@@ -1338,3 +1338,14 @@ Abraham (con Claude). Rama `feature/tarea-58-pwa`, [PR #100](https://github.com/
 - **Investigación de Gemini (PWA vs. nativa, pasos de instalación):** revisada. Los pasos de iPhone (*Abrir como app web*) se confirmaron en la ayuda oficial de Apple para iOS 26. Con eso se completaron la guía (§11 y la pregunta "¿por qué PWA y no app nativa?") y el README.
 - **Para la fase 3 (tarea 60):** en iPhone cada aviso debe mostrar una notificación visible (iOS no acepta avisos silenciosos).
 - **Pendiente:** probar la instalación en un Android y un iPhone reales después de publicar en S3.
+
+## 2026-12-11 — App para celular, fase 2: pantallas para el celular (tarea 59)
+
+Abraham (con Claude). Rama `feature/tarea-59-app-movil`, [PR #101](https://github.com/Aburahamu20/Induplac/pull/101) (va sobre el PR #100 de la fase 1).
+
+- **Barra de pestañas abajo** (solo bajo `lg`): la pantalla de inicio del rol, *Alertas* con el número de activas, *Histórico* (o *Estado* si el rol no ve histórico) y *Más*, que abre el menú lateral de siempre. Sale de las mismas reglas de permisos del menú (`pestanasMovil` en `pantallas.tsx`). En el celular se quitaron el botón ☰ y la campana de la cabecera, porque la barra ya los reemplaza.
+- **Resumen rápido por sede** (`components/Movil.tsx`) arriba de la pantalla de inicio: alertas activas (y críticas) y estado del enlace de cada sede que ve el usuario. Se pinta verde, amarillo o rojo, y un toque lleva a la sede si el rol la puede ver.
+- **Cabecera compacta** con nombre corto (*Resumen*, *Planta*…) y sin la fecha en el celular. **Tarjetas KPI en 2 columnas**: el Resumen pasó de ~2.350 px a ~1.790 px de alto en un iPhone de 390 px.
+- **Arreglos de paso:** en *Umbrales*, los botones Descartar/Guardar se salían de la pantalla en el celular. El botón *Demo* sube para no tapar la barra. El logo "IP" del menú y del login pasa a ser el ícono de la app (`public/logo.png`).
+- **Probado** con capturas de 390 px como jefe, operario y admin (todas las pantallas sin desborde horizontal, alertas inyectadas y sede sin internet) y a 1.280 px: en el computador queda igual. `tsc`, `lint` y los dos builds pasan.
+- **Pendiente:** avisos de alertas en el celular (tarea 60, con Felipe).

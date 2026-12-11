@@ -4,7 +4,8 @@ import { auth, authSimulada, type Permiso, type Sesion } from './auth'
 import { guardarSesion, sesionGuardada, SesionCtx, useSesion, type ContextoSesion } from './auth/sesion'
 import { fijarToken } from './auth/token'
 import { Cabecera, Menu } from './components/Menu'
-import { ENTRADAS, nombreEntrada, type Pantalla } from './components/pantallas'
+import { BarraMovil, ResumenRapido } from './components/Movil'
+import { ENTRADAS, NOMBRE_CORTO, nombreEntrada, type Pantalla } from './components/pantallas'
 import { Login } from './components/Login'
 import { PanelDemo } from './components/PanelDemo'
 import { avisoEnlace } from './components/estadoEnlace'
@@ -123,6 +124,7 @@ function Dashboard() {
       <div className="min-w-0 flex-1">
         <Cabecera
           titulo={pantalla ? nombreEntrada(pantalla, ctx) : 'Induplac'}
+          tituloCorto={pantalla ? NOMBRE_CORTO[pantalla] : undefined}
           subtitulo={(pantalla && SUBTITULO[pantalla]) ?? sedes}
           aviso={aviso}
           simulado={usaSimulacion}
@@ -130,7 +132,8 @@ function Dashboard() {
           abrirMenu={() => setMenuAbierto(true)}
           verAlertas={ctx.puede('ver_alertas') ? () => ir('alertas') : undefined}
         />
-        <main className="px-4 py-5 lg:px-8">
+        <main className="px-4 pb-24 pt-5 lg:px-8 lg:pb-5">
+          {pantalla && pantalla === visibles[0]?.id && <ResumenRapido locales={misLocales} alertas={misAlertas} ir={ir} />}
           {!pantalla && <p className="py-10 text-center text-tinta-2">Tu usuario no tiene permisos para ver datos. Contacta al Administrador.</p>}
           {pantalla === 'resumen' && <VistaResumen />}
           {pantalla === 'oficinas' && <VistaOficinas />}
@@ -144,6 +147,7 @@ function Dashboard() {
         </main>
       </div>
 
+      <BarraMovil actual={pantalla} ir={ir} alertasActivas={misAlertas.length} abrirMenu={() => setMenuAbierto(true)} />
       {conDemo && <PanelDemo />}
     </div>
   )

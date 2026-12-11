@@ -403,7 +403,7 @@ El dashboard es un **panel con menú lateral**, no una pantalla única. Implemen
 
 - El mismo panel corre **en la nube** (S3) y **en el Edge** de planta, para seguir viendo los datos sin internet.
 - En celular, el menú se abre con ☰.
-- **App para celular (PWA, 05/12, tarea 58):** el dashboard en la nube se **instala como app** (Android: Chrome → ⋮ → *Instalar aplicación*; iPhone: Safari → Compartir → *Agregar a pantalla de inicio* con *Abrir como app web* activado). Abre a pantalla completa con su ícono y carga aunque la señal falle; los datos y el login siempre se piden en vivo. Siguen las vistas para pantalla chica (tarea 59) y los **avisos de alertas en el celular** (tarea 60).
+- **App para celular (PWA, 05/12, tarea 58):** el dashboard en la nube se **instala como app** (Android: Chrome → ⋮ → *Instalar aplicación*; iPhone: Safari → Compartir → *Agregar a pantalla de inicio* con *Abrir como app web* activado). Abre a pantalla completa con su ícono y carga aunque la señal falle; los datos y el login siempre se piden en vivo. **En el celular (11/12, tarea 59):** barra de pestañas abajo (inicio del rol, Alertas con el número de activas, Histórico o Estado, y *Más* con el menú completo), un **resumen rápido por sede** arriba (alertas y si llegan los datos; un toque lleva a la sede) y tarjetas en 2 columnas. En el computador se ve igual que antes. Falta: **avisos de alertas en el celular** (tarea 60).
 
 ---
 

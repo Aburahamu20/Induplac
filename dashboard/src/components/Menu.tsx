@@ -56,7 +56,7 @@ export function Menu({
         }`}
       >
         <div className="flex items-center gap-3 px-4 py-4">
-          <div className="grid h-9 w-9 place-items-center rounded-lg bg-oficinas text-sm font-bold text-white">IP</div>
+          <img src={`${import.meta.env.BASE_URL}logo.png`} alt="" className="h-8 w-auto" />
           <div className="leading-tight">
             <p className="font-display text-lg font-bold">Induplac</p>
             <p className="text-xs text-tinta-2">Panel IoT</p>
@@ -169,6 +169,7 @@ const PUNTO_PILDORA = { ok: 'bg-ok', aviso: 'bg-aviso', critico: 'bg-critico' }
 
 export function Cabecera({
   titulo,
+  tituloCorto,
   subtitulo,
   aviso,
   simulado,
@@ -177,6 +178,7 @@ export function Cabecera({
   verAlertas,
 }: {
   titulo: string
+  tituloCorto?: string
   subtitulo: string
   aviso?: Aviso
   simulado: boolean
@@ -188,17 +190,22 @@ export function Cabecera({
   const zona = { timeZone: 'America/Santiago' } as const
   const dia = `${ahora.toLocaleDateString('es-CL', { ...zona, weekday: 'long' })} ${ahora.toLocaleDateString('es-CL', { ...zona, day: '2-digit' })}/${ahora.toLocaleDateString('es-CL', { ...zona, month: '2-digit' })}`
   return (
-    <header className="sticky top-0 z-20 flex flex-wrap items-center gap-3 border-b border-borde bg-fondo/95 px-4 py-3 backdrop-blur lg:px-8">
-      <button onClick={abrirMenu} className="rounded-md border border-borde p-2 text-tinta-2 lg:hidden" aria-label="Abrir menú">
+    <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-borde bg-fondo/95 px-4 py-2.5 backdrop-blur lg:flex-wrap lg:px-8 lg:py-3">
+      {/* En el celular el menú se abre con "Más" en la barra de abajo (tarea 59) */}
+      <button onClick={abrirMenu} className="hidden rounded-md border border-borde p-2 text-tinta-2 sm:block lg:hidden" aria-label="Abrir menú">
         <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
           <path d="M4 6h16M4 12h16M4 18h16" />
         </svg>
       </button>
       <div className="min-w-0 flex-1">
-        <h1 className="font-display text-2xl font-bold leading-tight">{titulo}</h1>
-        <p className="text-sm text-tinta-2">
-          {subtitulo} · {dia}
-          {simulado && <span className="ml-2 rounded bg-borde px-1.5 py-0.5 text-[0.6875rem]">DATOS SIMULADOS</span>}
+        <h1 className="truncate font-display text-xl font-bold leading-tight lg:text-2xl">
+          <span className="sm:hidden">{tituloCorto ?? titulo}</span>
+          <span className="hidden sm:inline">{titulo}</span>
+        </h1>
+        <p className="truncate text-xs text-tinta-2 lg:text-sm">
+          {subtitulo}
+          <span className="hidden sm:inline"> · {dia}</span>
+          {simulado && <span className="ml-2 rounded bg-borde px-1.5 py-0.5 text-[0.625rem] lg:text-[0.6875rem]">SIMULADOS</span>}
         </p>
       </div>
       <span className="hidden text-sm tabular-nums text-tinta-2 sm:inline">
@@ -207,7 +214,7 @@ export function Cabecera({
       {aviso && (
         <span
           title={aviso.detalle}
-          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${PILDORA[aviso.tono]}`}
+          className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold lg:px-3 ${PILDORA[aviso.tono]}`}
         >
           <span className={`h-1.5 w-1.5 rounded-full ${PUNTO_PILDORA[aviso.tono]} ${aviso.tono !== 'critico' ? 'latido' : ''}`} />
           {aviso.texto}
@@ -216,7 +223,7 @@ export function Cabecera({
       {verAlertas && (
         <button
           onClick={verAlertas}
-          className="relative rounded-lg border border-borde p-2 text-tinta-2 hover:text-tinta"
+          className="relative hidden rounded-lg border border-borde p-2 text-tinta-2 hover:text-tinta lg:block"
           aria-label={`Alertas activas: ${alertasActivas}`}
           title={`Alertas activas: ${alertasActivas}`}
         >

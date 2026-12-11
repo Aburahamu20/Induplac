@@ -31,7 +31,7 @@ function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) 
   return (
     <section className="mb-6">
       <h2 className="mb-3 text-xs font-bold uppercase tracking-[0.12em] text-tinta-2">{titulo}</h2>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">{children}</div>
+      <div className="grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-4">{children}</div>
     </section>
   )
 }

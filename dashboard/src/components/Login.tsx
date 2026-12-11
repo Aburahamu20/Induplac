@@ -16,7 +16,7 @@ function Marco({ titulo, subtitulo, children }: { titulo: string; subtitulo?: st
     <div className="grid min-h-screen place-items-center px-4 py-10">
       <div className="w-full max-w-sm">
         <div className="mb-6 flex items-center gap-3">
-          <div className="grid h-10 w-10 place-items-center rounded-lg bg-oficinas font-bold text-white">IP</div>
+          <img src={`${import.meta.env.BASE_URL}logo.png`} alt="" className="h-10 w-auto" />
           <div>
             <p className="font-bold leading-tight">Induplac — Panel IoT</p>
             <p className="text-xs text-tinta-2">Visibilidad operacional en tiempo real</p>
