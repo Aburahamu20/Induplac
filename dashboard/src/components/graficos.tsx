@@ -14,7 +14,7 @@ import {
   type ChartOptions,
 } from 'chart.js'
 import { Bar, Line } from 'react-chartjs-2'
-import { fuente, type LocalId } from '../api'
+import { fuente, type LocalId, type PuntoHistorico } from '../api'
 import { usePolling } from '../hooks/usePolling'
 import { SEDES } from './estilos'
 
@@ -67,6 +67,21 @@ function base(unidad: string): ChartOptions<'line' | 'bar'> {
   }
 }
 
+// Junta las series de varias sedes en un solo eje de tiempo. Antes se usaban las horas de la
+// primera serie y los valores se emparejaban por posición: si una sede tenía menos datos (por
+// ejemplo, Wokwi recién partiendo en Oficinas), el gráfico del Resumen quedaba con un solo punto
+// o con valores en la hora equivocada. Donde una sede no tiene dato queda un hueco (null).
+function alinear(series: { puntos: PuntoHistorico[] }[], valor: (p: PuntoHistorico) => number | null | undefined) {
+  const inicios = [...new Set(series.flatMap((s) => s.puntos.map((p) => p.inicio)))].sort(
+    (a, b) => new Date(a).getTime() - new Date(b).getTime(),
+  )
+  const valores = series.map((s) => {
+    const porInicio = new Map(s.puntos.map((p) => [new Date(p.inicio).getTime(), valor(p) ?? null]))
+    return inicios.map((i) => porInicio.get(new Date(i).getTime()) ?? null)
+  })
+  return { inicios, valores }
+}
+
 export function Panel({ titulo, children, className = '' }: { titulo: string; children: React.ReactNode; className?: string }) {
   return (
     <section className={`rounded-lg border border-borde bg-panel p-4 ${className}`}>
@@ -94,24 +109,26 @@ export function GraficoEnergia({ locales }: { locales: LocalId[] }) {
     [locales.join()],
   )
 
-  const etiquetas = datos?.series[0]?.puntos.map((p) => hora(p.inicio)) ?? []
+  const { inicios, valores } = alinear(datos?.series ?? [], (p) => p.promedio)
   return (
     <Panel titulo="Consumo eléctrico — últimas 8 horas (kW, promedio cada 15 min)">
       <div className="h-64">
         <Line
           options={base('kW') as ChartOptions<'line'>}
           data={{
-            labels: etiquetas,
+            labels: inicios.map(hora),
             datasets:
-              datos?.series.map((s) => ({
+              datos?.series.map((s, i) => ({
                 label: SEDES[s.local_id].nombre,
-                data: s.puntos.map((p) => p.promedio),
+                data: valores[i],
+                spanGaps: true, // une la línea si falta un intervalo suelto
                 borderColor: SEDES[s.local_id].color,
                 backgroundColor: `${SEDES[s.local_id].color}1f`,
-                fill: s.local_id === 'local1',
+                fill: true, // las dos sedes con área (antes Oficinas se veía solo como línea)
                 borderWidth: 2,
                 tension: 0.3,
-                pointRadius: 0,
+                // Con un solo dato no hay línea que dibujar: se muestra el punto (ej. Wokwi recién partiendo)
+                pointRadius: valores[i].filter((v) => v !== null).length < 2 ? 4 : 0,
                 pointHoverRadius: 5,
                 pointBackgroundColor: SEDES[s.local_id].color,
                 pointBorderColor: '#1a1d24',
@@ -142,7 +159,8 @@ export function GraficoAgua({ locales }: { locales: LocalId[] }) {
     [locales.join()],
   )
 
-  const etiquetas = datos?.series[0]?.puntos.map((p) => (esHoy(p.inicio) ? `${diaCorto(p.inicio)} (hoy)` : diaCorto(p.inicio))) ?? []
+  const { inicios, valores } = alinear(datos?.series ?? [], (p) => p.total)
+  const etiquetas = inicios.map((i) => (esHoy(i) ? `${diaCorto(i)} (hoy)` : diaCorto(i)))
   const opciones = base('m³') as ChartOptions<'bar'>
   return (
     <Panel titulo="Agua consumida por día (m³)">
@@ -152,9 +170,9 @@ export function GraficoAgua({ locales }: { locales: LocalId[] }) {
           data={{
             labels: etiquetas,
             datasets:
-              datos?.series.map((s) => ({
+              datos?.series.map((s, i) => ({
                 label: SEDES[s.local_id].nombre,
-                data: s.puntos.map((p) => p.total),
+                data: valores[i],
                 backgroundColor: SEDES[s.local_id].color,
                 borderRadius: { topLeft: 4, topRight: 4 },
                 borderSkipped: 'bottom' as const,
