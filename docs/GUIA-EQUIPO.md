@@ -310,6 +310,8 @@ Es **el mismo dashboard en dos lugares**: **en la nube** (para todos, con login 
 
 **El ícono:** la planta (naranjo) y las oficinas (azul) unidas por una línea de pulso, que son los datos en vivo. Usa los mismos colores con que el dashboard muestra cada sede. Lo hicimos con Gemini.
 
+**Se actualiza sola:** cuando se publica una versión nueva, la app la detecta al abrirla o al volver a ella y se recarga sola. No hay que desinstalar ni hacer nada.
+
 **Qué guarda el celular:** solo los archivos de la app (pantallas, letras, íconos), para que abra rápido. **Los datos y el login no se guardan**: siempre se piden en vivo a AWS, así nadie ve datos viejos ni queda una sesión guardada en el teléfono.
 
 **Cómo se ve en el celular (tarea 59):**
