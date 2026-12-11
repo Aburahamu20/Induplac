@@ -302,7 +302,9 @@ Es **el mismo dashboard en dos lugares**: **en la nube** (para todos, con login 
 
 **Para qué sirve:** que jefes y admins, que **no están en la planta**, revisen sus sedes desde el teléfono. Por eso la app usa la versión en la nube (AWS); el dashboard de planta sigue en el Edge, igual que antes.
 
-**Cómo se instala:**
+**Cómo se instala:** lo más fácil es abrir **https://induplac-dashboard-aslfb.s3.us-east-1.amazonaws.com/index.html#instalar** (o escanear el QR de `docs/app/qr-instalar.png`). Esa página reconoce tu celular: en Android aparece un botón **📲 Instalar app** (a veces tarda unos segundos en aparecer: toca la pantalla y espera); en iPhone te muestra los pasos. No hace falta iniciar sesión, así que se puede compartir con quien sea del equipo. Ya dentro del panel, también está en **Más → Instalar la app**.
+
+**A mano, si prefieres:**
 - **Android:** abrir el link del dashboard en Chrome (no en modo incógnito) → menú ⋮ → *Instalar aplicación* → *Instalar*.
 - **iPhone:** abrirlo en **Safari** (no en Chrome) → botón Compartir (si no está a la vista, primero •••) → *Agregar a pantalla de inicio* → dejar activado **Abrir como app web** → *Agregar*. Si la opción no aparece, al final de la lista está *Editar acciones* para sumarla.
 
@@ -317,7 +319,9 @@ Es **el mismo dashboard en dos lugares**: **en la nube** (para todos, con login 
 - **Dato viejo:** si una sede deja de enviar datos a la nube, sus tarjetas se ven **atenuadas** y dicen **"Último dato hh:mm"**, para que nadie confunda un número viejo con uno en vivo. Esto pasa también en el computador. Las tarjetas en nivel crítico tienen **borde rojo**.
 - En el computador **no cambia nada** (salvo el logo nuevo en el menú y el login).
 
-**En qué va:** ✅ se instala (tarea 58) · ✅ pantallas pensadas para el celular (tarea 59) · ⏳ **avisos en el celular cuando salta una alerta** (tarea 60, con Felipe).
+**iPhone:** la app respeta los bordes de la pantalla (la "isla" de arriba y la barrita de abajo), así que la barra de pestañas no queda tapada. Apple no deja instalar con un botón: por eso en iPhone son 4 pasos.
+
+**En qué va:** ✅ se instala (tarea 58) · ✅ pantallas pensadas para el celular (tarea 59) · ✅ link para instalar con QR (tarea 62) · ⏳ **avisos en el celular cuando salta una alerta** (tarea 60) y **cuando una sede se queda sin conexión** (tarea 61), con Felipe.
 
 ---
 

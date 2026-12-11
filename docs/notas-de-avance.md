@@ -1359,3 +1359,15 @@ Abraham (con Claude). Rama `feature/tarea-59-app-movil`, [PR #101](https://githu
   - El botón *Demo* solo existe en el modo de demostración, no en el dashboard publicado.
   - No se acortaron los títulos de las tarjetas, porque son los mismos del computador.
 - **Pendiente:** avisos de alertas en el celular (tarea 60, con Felipe).
+
+## 2026-12-11 — Link para instalar la app, iPhone y arreglos del celular (tarea 62)
+
+Abraham (con Claude). Rama `feature/tarea-62-instalar`, [PR #102](https://github.com/Aburahamu20/Induplac/pull/102).
+
+- **Prueba en celular real (Samsung, 11/12):** la app quedó instalada desde Chrome y funciona con los datos del Learner Lab. En Samsung Internet la opción está en el ícono ⬇ de la barra de direcciones.
+- **Pedido de Abraham:** un link para instalar sin pasos de navegador, que se adapte bien a iPhone, y avisos al celular de alertas y de sede sin conexión. Los avisos quedan para el 12/12 con Felipe (tareas 60 y 61).
+- **Página `#instalar`** (`components/Instalar.tsx`, `instalar.ts`): no pide sesión. En Android muestra un botón que abre el aviso de instalación del navegador. El evento `beforeinstallprompt` se guarda apenas carga la página, porque puede llegar antes de abrir la pantalla. Chrome solo lo entrega después de que la persona toca la página y pasan ~30 s, así que mientras tanto se muestran los pasos a mano. En iPhone no existe ese evento (Apple no lo permite), así que se muestran 4 pasos. Si el link se abre dentro de Instagram o Facebook, avisa que hay que abrirlo en Chrome. En el computador muestra un QR. En el build de planta no existe.
+- **QR para la presentación:** `docs/app/qr-instalar.png`, apunta a `https://induplac-dashboard-aslfb.s3.us-east-1.amazonaws.com/index.html#instalar`. Si el bucket cambia (por ejemplo, otro Learner Lab), hay que generarlo de nuevo.
+- **iPhone:** `viewport-fit=cover` y márgenes `env(safe-area-inset-*)` en la cabecera, el menú, la barra de abajo y el botón Demo. **Falta probarlo en un iPhone real**, porque no se puede simular bien.
+- **Arreglos vistos en el Samsung:** el cuadro de estado del pie del menú se oculta en el celular, porque tapaba "Estado de las sedes". El resumen rápido dice "Sin alertas activas · N reconocidas": antes decía "Sin alertas" aunque hubiera una alerta reconocida con el valor todavía alto. El botón "Salir" es más grande para tocarlo.
+- **Probado** con capturas de Android, iPhone, navegador dentro de Instagram y computador. El botón de instalar se probó con un evento simulado: abre el aviso y después muestra "App instalada". `tsc`, `lint` y los dos builds pasan.

@@ -197,7 +197,8 @@ MVP EJECUTABLE (al 2026-11-14):
 ├── [OK, tarea 32] CI con DevSecOps y main protegida (13/11)
 ├── [OK, tarea 58] App para celular (PWA): el dashboard de la nube se instala como app (05/12)
 ├── [OK, tarea 59] App: barra de pestañas, resumen rápido por sede y tarjetas en 2 columnas en el celular (11/12)
-├── [PENDIENTE, tarea 60] App: avisos de alertas en el celular (Web Push)
+├── [OK, tarea 62] App: link para instalar (#instalar, con QR) y ajustes para iPhone (11/12)
+├── [PENDIENTE, tareas 60 y 61] App: avisos de alertas y de sede sin conexión en el celular (Web Push)
 ├── [EN CURSO, tarea 44] El Edge descarga los umbrales de la nube al sincronizar
 ├── [EN CURSO, tarea 29] Auditoría local en SQLite que se sube al reconectar
 ├── [EN CURSO, tarea 23] Wokwi de Oficinas (Sebastián)
