@@ -310,7 +310,14 @@ Es **el mismo dashboard en dos lugares**: **en la nube** (para todos, con login 
 
 **Qué guarda el celular:** solo los archivos de la app (pantallas, letras, íconos), para que abra rápido. **Los datos y el login no se guardan**: siempre se piden en vivo a AWS, así nadie ve datos viejos ni queda una sesión guardada en el teléfono.
 
-**En qué va:** ✅ se instala (tarea 58) · ⏳ pantallas pensadas para el celular (tarea 59) · ⏳ **avisos en el celular cuando salta una alerta** (tarea 60, con Felipe).
+**Cómo se ve en el celular (tarea 59):**
+- **Barra de pestañas abajo**, como cualquier app: tu pantalla de inicio, *Alertas* (con el número de alertas activas), *Histórico* (o *Estado* si tu rol no ve histórico) y *Más*, que abre el menú completo. Cada rol ve solo sus pestañas, con las mismas reglas del menú.
+- **Resumen rápido por sede** arriba de la pantalla de inicio: un cuadro por sede que dice cuántas alertas tiene (y cuántas críticas) y si los datos están llegando. Se pone amarillo o rojo si algo pasa, y al tocarlo te lleva a esa sede. **Para qué sirve:** que un jefe sepa en 2 segundos si tiene que preocuparse.
+- **Tarjetas en 2 columnas** y una cabecera más chica, para ver más sin bajar tanto.
+- **Dato viejo:** si una sede deja de enviar datos a la nube, sus tarjetas se ven **atenuadas** y dicen **"Último dato hh:mm"**, para que nadie confunda un número viejo con uno en vivo. Esto pasa también en el computador. Las tarjetas en nivel crítico tienen **borde rojo**.
+- En el computador **no cambia nada** (salvo el logo nuevo en el menú y el login).
+
+**En qué va:** ✅ se instala (tarea 58) · ✅ pantallas pensadas para el celular (tarea 59) · ⏳ **avisos en el celular cuando salta una alerta** (tarea 60, con Felipe).
 
 ---
 

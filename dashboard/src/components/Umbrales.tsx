@@ -112,7 +112,7 @@ export function VistaUmbrales() {
   return (
     <div className="grid gap-5">
       <div className="flex flex-wrap items-center gap-3">
-        <p className="flex-1 text-sm text-tinta-2">Los límites que usan el Edge y la nube para crear alertas.</p>
+        <p className="min-w-[14rem] flex-1 text-sm text-tinta-2">Los límites que usan el Edge y la nube para crear alertas.</p>
         <button
           onClick={() => setBorrador({})}
           disabled={!cambiados.length || guardando}

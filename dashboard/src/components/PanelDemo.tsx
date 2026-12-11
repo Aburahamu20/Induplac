@@ -65,7 +65,7 @@ export function PanelDemo() {
   }
 
   return (
-    <div className="fixed bottom-4 right-4 z-50 flex flex-col items-end gap-2">
+    <div className="fixed bottom-20 right-4 z-50 flex flex-col items-end gap-2 lg:bottom-4">
       {abierto && (
         <aside className="max-h-[80vh] w-[min(360px,calc(100vw-2rem))] overflow-y-auto rounded-xl border border-borde bg-panel p-4 shadow-2xl shadow-black/50">
           <div className="mb-3 flex items-center justify-between">

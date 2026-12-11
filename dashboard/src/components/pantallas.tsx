@@ -47,6 +47,28 @@ export const ENTRADAS: Entrada[] = [
   { id: 'estado', nombre: 'Estado de las sedes', icono: ICONOS.estado, grupo: 'sistema', visible: () => true },
 ]
 
+// Pestañas de abajo: la pantalla de inicio del rol, Alertas, Histórico (o Estado) y "Más",
+// que abre el menú completo. Salen de las mismas reglas de permisos del menú lateral.
+export function pestanasMovil(visibles: Entrada[]): Pantalla[] {
+  const ids = visibles.map((e) => e.id)
+  const lista: Pantalla[] = []
+  if (ids[0]) lista.push(ids[0])
+  if (ids.includes('alertas')) lista.push('alertas')
+  lista.push(ids.includes('historico') ? 'historico' : 'estado')
+  return [...new Set(lista)]
+}
+
+// Nombres cortos para el celular (barra de abajo y título), donde no cabe el nombre completo
+export const NOMBRE_CORTO: Partial<Record<Pantalla, string>> = {
+  resumen: 'Resumen',
+  planta: 'Planta',
+  oficinas: 'Oficinas',
+  historico: 'Histórico',
+  umbrales: 'Umbrales',
+  usuarios: 'Usuarios',
+  estado: 'Estado',
+}
+
 export const SEDE: Record<LocalId, string> = { local1: 'Planta', local2: 'Oficinas' }
 
 export function nombreEntrada(id: Pantalla, ctx: ContextoSesion): string {
