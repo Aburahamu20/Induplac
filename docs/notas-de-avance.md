@@ -1382,7 +1382,7 @@ Abraham (con Claude). Rama `feature/tarea-63-actualizar`, [PR #103](https://gith
 
 ## 2026-12-11 — Gráficos alineados por hora (tarea 64)
 
-Abraham (con Claude). Rama `feature/tarea-64-graficos`.
+Abraham (con Claude). Rama `feature/tarea-64-graficos`, [PR #104](https://github.com/Aburahamu20/Induplac/pull/104).
 
 - **Visto en el Samsung con datos reales:** en el Resumen, el gráfico de consumo eléctrico mostraba un solo punto (19:30), aunque Planta tenía datos desde las 19:00. Además, la línea azul de Oficinas no tenía área debajo como la naranja.
 - **Causa:** el gráfico tomaba las horas de la primera serie (Oficinas) y emparejaba los valores por posición. Si una sede tenía menos intervalos, se cortaba el eje o los valores quedaban en la hora equivocada. Al gráfico de agua le pasaba lo mismo. El área estaba puesta solo para Planta.

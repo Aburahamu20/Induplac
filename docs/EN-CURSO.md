@@ -107,7 +107,7 @@ Pauta del profesor: ver [`docs/pauta-entrega.md`](pauta-entrega.md). Lo marcado 
 | 61 | Aviso en el celular cuando una sede se queda sin conexión (y cuando vuelve): Lambda cada 5 min con EventBridge, misma regla que "Sin datos" del dashboard | `backend/` | 🟢 Libre | — | — | — | Con Felipe, el 12/12, junto con la 60 (comparten los avisos). |
 | 62 | Link para instalar la app (`#instalar`, con QR), ajustes para iPhone (bordes de pantalla) y arreglos chicos del celular | `dashboard/` | ✅ Listo | Abraham (con Claude) | 2026-12-11 | [PR #102](https://github.com/Aburahamu20/Induplac/pull/102) | El link funciona sin iniciar sesión. |
 | 63 | La app instalada se actualiza sola al publicar una versión nueva (busca al abrirla o al volver a ella y se recarga) | `dashboard/` | 🔵 En revisión | Abraham (con Claude) | 2026-12-11 | [PR #103](https://github.com/Aburahamu20/Induplac/pull/103) | Visto en el Samsung: tras un deploy, la app mostraba la versión anterior hasta abrirla de nuevo. |
-| 64 | Gráficos: las sedes se alinean por hora (el Resumen mostraba un solo punto si una sede tenía menos datos) y Oficinas con área igual que Planta | `dashboard/` | 🔵 En revisión | Abraham (con Claude) | 2026-12-11 | PR (este) | Visto en el Samsung con datos reales de Wokwi. |
+| 64 | Gráficos: las sedes se alinean por hora (el Resumen mostraba un solo punto si una sede tenía menos datos) y Oficinas con área igual que Planta | `dashboard/` | 🔵 En revisión | Abraham (con Claude) | 2026-12-11 | [PR #104](https://github.com/Aburahamu20/Induplac/pull/104) | Visto en el Samsung con datos reales de Wokwi. |
 
 ---
 
