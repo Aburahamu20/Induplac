@@ -12,6 +12,7 @@ export default defineConfig(({ mode }) => ({
     VitePWA({
       disable: mode === 'planta',
       registerType: 'autoUpdate', // al publicar una versión nueva, la app se actualiza sola
+      injectRegister: false, // el registro lo hace src/main.tsx, que además busca versiones nuevas (tarea 63)
       manifestFilename: 'manifest.json', // S3 lo sirve con el tipo correcto (.webmanifest no lo reconoce)
       includeAssets: ['favicon.png', 'apple-touch-icon.png'],
       manifest: {

@@ -1371,3 +1371,11 @@ Abraham (con Claude). Rama `feature/tarea-62-instalar`, [PR #102](https://github
 - **iPhone:** `viewport-fit=cover` y márgenes `env(safe-area-inset-*)` en la cabecera, el menú, la barra de abajo y el botón Demo. **Falta probarlo en un iPhone real**, porque no se puede simular bien.
 - **Arreglos vistos en el Samsung:** el cuadro de estado del pie del menú se oculta en el celular, porque tapaba "Estado de las sedes". El resumen rápido dice "Sin alertas activas · N reconocidas": antes decía "Sin alertas" aunque hubiera una alerta reconocida con el valor todavía alto. El botón "Salir" es más grande para tocarlo.
 - **Probado** con capturas de Android, iPhone, navegador dentro de Instagram y computador. El botón de instalar se probó con un evento simulado: abre el aviso y después muestra "App instalada". `tsc`, `lint` y los dos builds pasan.
+
+## 2026-12-11 — La app instalada se actualiza sola (tarea 63)
+
+Abraham (con Claude). Rama `feature/tarea-63-actualizar`, [PR #103](https://github.com/Aburahamu20/Induplac/pull/103).
+
+- **Problema (visto en el Samsung):** después del deploy, la app instalada mostraba la versión anterior la primera vez que se abría: el link `#instalar` llevaba al panel. Se veía bien recién al cerrarla y abrirla de nuevo.
+- **Arreglo:** `main.tsx` registra el *service worker* con `registerSW` (`vite-plugin-pwa`, `injectRegister: false`). Busca una versión nueva al abrir la app, al volver a ella (`visibilitychange`) y cada 1 hora. Con `autoUpdate`, cuando la versión nueva se activa, la página se recarga sola.
+- **Probado** con Playwright: con la app abierta se publicó un build nuevo, y al volver a la pestaña se recargó sola con el bundle nuevo. El build de planta sigue sin *service worker*.
