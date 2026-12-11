@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react'
 import { fuente, type ActualRespuesta, type Alerta, type LocalId, type VariableId } from './api'
 import { VARIABLES, formatear } from './api/variables'
+import { DeSede } from './components/DeSede'
 import { SEDES } from './components/estilos'
 import { GraficoAgua, GraficoEnergia } from './components/graficos'
 import {
@@ -57,16 +58,16 @@ export function VistaResumen() {
   return (
     <>
       <Seccion titulo="Energía eléctrica y agua — ambas sedes">
-        <TarjetaEnergia titulo="Consumo actual — Oficinas" v={val(of, 'energia_kw')!} />
-        <TarjetaEnergia titulo="Consumo actual — Planta" v={val(pl, 'energia_kw')!} />
-        <TarjetaAgua titulo="Agua hoy — Oficinas" v={val(of, 'agua_m3_dia')!} umbral={UMBRAL_AGUA.local2} />
-        <TarjetaAgua titulo="Agua hoy — Planta" v={val(pl, 'agua_m3_dia')!} umbral={UMBRAL_AGUA.local1} />
+        <DeSede local="local2"><TarjetaEnergia titulo="Consumo actual — Oficinas" v={val(of, 'energia_kw')!} /></DeSede>
+        <DeSede local="local1"><TarjetaEnergia titulo="Consumo actual — Planta" v={val(pl, 'energia_kw')!} /></DeSede>
+        <DeSede local="local2"><TarjetaAgua titulo="Agua hoy — Oficinas" v={val(of, 'agua_m3_dia')!} umbral={UMBRAL_AGUA.local2} /></DeSede>
+        <DeSede local="local1"><TarjetaAgua titulo="Agua hoy — Planta" v={val(pl, 'agua_m3_dia')!} umbral={UMBRAL_AGUA.local1} /></DeSede>
       </Seccion>
       <Seccion titulo="Indicadores operacionales">
-        <TarjetaProduccion titulo="Tableros fabricados — mes" v={val(pl, 'produccion_mes')!} periodo="mensual" />
-        <TarjetaProduccion titulo="Tableros — acumulado año" v={val(pl, 'produccion_anual')!} periodo="anual" />
-        <TarjetaHH titulo="HH sin incidentes — Planta" hh={val(pl, 'hh_sin_incidentes')!} dias={val(pl, 'dias_sin_incidentes')} />
-        <TarjetaUv titulo="Índice UV — hoy" v={val(pl, 'uv_index')!} />
+        <DeSede local="local1"><TarjetaProduccion titulo="Tableros fabricados — mes" v={val(pl, 'produccion_mes')!} periodo="mensual" /></DeSede>
+        <DeSede local="local1"><TarjetaProduccion titulo="Tableros — acumulado año" v={val(pl, 'produccion_anual')!} periodo="anual" /></DeSede>
+        <DeSede local="local1"><TarjetaHH titulo="HH sin incidentes — Planta" hh={val(pl, 'hh_sin_incidentes')!} dias={val(pl, 'dias_sin_incidentes')} /></DeSede>
+        <DeSede local="local1"><TarjetaUv titulo="Índice UV — hoy" v={val(pl, 'uv_index')!} /></DeSede>
       </Seccion>
       <Graficos>
         <GraficoEnergia locales={['local2', 'local1']} />
@@ -82,7 +83,7 @@ export function VistaOficinas() {
   const a = useActual('local2')
   if (!a) return <Cargando />
   return (
-    <>
+    <DeSede local="local2">
       <Seccion titulo="Energía eléctrica">
         <TarjetaEnergia titulo="Consumo actual" v={val(a, 'energia_kw')!} />
         <TarjetaSubconsumo titulo="Climatización" v={val(a, 'energia_climatizacion_kw')!} />
@@ -97,7 +98,7 @@ export function VistaOficinas() {
         <GraficoEnergia locales={['local2']} />
         <GraficoAgua locales={['local2']} />
       </Graficos>
-    </>
+    </DeSede>
   )
 }
 
@@ -107,7 +108,7 @@ export function VistaPlanta() {
   const a = useActual('local1')
   if (!a) return <Cargando />
   return (
-    <>
+    <DeSede local="local1">
       <Seccion titulo="Energía, agua y ambiente">
         <TarjetaEnergia titulo="Consumo actual" v={val(a, 'energia_kw')!} />
         <TarjetaAgua titulo="Agua consumida hoy" v={val(a, 'agua_m3_dia')!} umbral={UMBRAL_AGUA.local1} />
@@ -123,7 +124,7 @@ export function VistaPlanta() {
         <GraficoEnergia locales={['local1']} />
         <GraficoAgua locales={['local1']} />
       </Graficos>
-    </>
+    </DeSede>
   )
 }
 

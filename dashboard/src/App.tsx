@@ -5,6 +5,7 @@ import { guardarSesion, sesionGuardada, SesionCtx, useSesion, type ContextoSesio
 import { fijarToken } from './auth/token'
 import { Cabecera, Menu } from './components/Menu'
 import { BarraMovil, ResumenRapido } from './components/Movil'
+import { EstadoSedes } from './components/datoViejo'
 import { ENTRADAS, NOMBRE_CORTO, nombreEntrada, type Pantalla } from './components/pantallas'
 import { Login } from './components/Login'
 import { PanelDemo } from './components/PanelDemo'
@@ -133,22 +134,24 @@ function Dashboard() {
           verAlertas={ctx.puede('ver_alertas') ? () => ir('alertas') : undefined}
         />
         <main className="px-4 pb-24 pt-5 lg:px-8 lg:pb-5">
-          {pantalla && pantalla === visibles[0]?.id && <ResumenRapido locales={misLocales} alertas={misAlertas} ir={ir} />}
-          {!pantalla && <p className="py-10 text-center text-tinta-2">Tu usuario no tiene permisos para ver datos. Contacta al Administrador.</p>}
-          {pantalla === 'resumen' && <VistaResumen />}
-          {pantalla === 'oficinas' && <VistaOficinas />}
-          {pantalla === 'planta' && <VistaPlanta />}
-          {pantalla === 'alertas' && <VistaAlertas />}
-          {pantalla === 'historico' && <VistaHistorico />}
-          {pantalla === 'umbrales' && <VistaUmbrales />}
-          {pantalla === 'usuarios' && <VistaUsuarios />}
-          {pantalla === 'auditoria' && <VistaAuditoria />}
-          {pantalla === 'estado' && <VistaEstado estado={estado} errorEstado={errorEstado} />}
+          <EstadoSedes.Provider value={estado ?? null}>
+            {pantalla && pantalla === visibles[0]?.id && <ResumenRapido locales={misLocales} alertas={misAlertas} ir={ir} />}
+            {!pantalla && <p className="py-10 text-center text-tinta-2">Tu usuario no tiene permisos para ver datos. Contacta al Administrador.</p>}
+            {pantalla === 'resumen' && <VistaResumen />}
+            {pantalla === 'oficinas' && <VistaOficinas />}
+            {pantalla === 'planta' && <VistaPlanta />}
+            {pantalla === 'alertas' && <VistaAlertas />}
+            {pantalla === 'historico' && <VistaHistorico />}
+            {pantalla === 'umbrales' && <VistaUmbrales />}
+            {pantalla === 'usuarios' && <VistaUsuarios />}
+            {pantalla === 'auditoria' && <VistaAuditoria />}
+            {pantalla === 'estado' && <VistaEstado estado={estado} errorEstado={errorEstado} />}
+          </EstadoSedes.Provider>
         </main>
       </div>
 
       <BarraMovil actual={pantalla} ir={ir} alertasActivas={misAlertas.length} abrirMenu={() => setMenuAbierto(true)} />
-      {conDemo && <PanelDemo />}
+      {conDemo && !menuAbierto && <PanelDemo />}
     </div>
   )
 }

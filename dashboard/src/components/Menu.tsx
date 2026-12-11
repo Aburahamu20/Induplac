@@ -202,10 +202,13 @@ export function Cabecera({
           <span className="sm:hidden">{tituloCorto ?? titulo}</span>
           <span className="hidden sm:inline">{titulo}</span>
         </h1>
-        <p className="truncate text-xs text-tinta-2 lg:text-sm">
-          {subtitulo}
-          <span className="hidden sm:inline"> · {dia}</span>
-          {simulado && <span className="ml-2 rounded bg-borde px-1.5 py-0.5 text-[0.625rem] lg:text-[0.6875rem]">SIMULADOS</span>}
+        <p className="flex min-w-0 items-center gap-2 text-xs text-tinta-2 lg:text-sm">
+          <span className="truncate">
+            {subtitulo}
+            <span className="hidden sm:inline"> · {dia}</span>
+          </span>
+          {/* Siempre completo: si falta espacio se acorta el subtítulo, no esta etiqueta */}
+          {simulado && <span className="shrink-0 rounded bg-borde px-1.5 py-0.5 text-[0.625rem] lg:text-[0.6875rem]">SIMULADOS</span>}
         </p>
       </div>
       <span className="hidden text-sm tabular-nums text-tinta-2 sm:inline">

@@ -1348,4 +1348,14 @@ Abraham (con Claude). Rama `feature/tarea-59-app-movil`, [PR #101](https://githu
 - **Cabecera compacta** con nombre corto (*Resumen*, *Planta*…) y sin la fecha en el celular. **Tarjetas KPI en 2 columnas**: el Resumen pasó de ~2.350 px a ~1.790 px de alto en un iPhone de 390 px.
 - **Arreglos de paso:** en *Umbrales*, los botones Descartar/Guardar se salían de la pantalla en el celular. El botón *Demo* sube para no tapar la barra. El logo "IP" del menú y del login pasa a ser el ícono de la app (`public/logo.png`).
 - **Probado** con capturas de 390 px como jefe, operario y admin (todas las pantallas sin desborde horizontal, alertas inyectadas y sede sin internet) y a 1.280 px: en el computador queda igual. `tsc`, `lint` y los dos builds pasan.
+- **Revisión de diseño con Gemini** (capturas antes/ahora). Se aplicó:
+  - **Dato viejo** (`components/datoViejo.ts` y `DeSede.tsx`): si una sede no está enviando datos a la nube, sus tarjetas se ven atenuadas, sin barra, y con "Último dato hh:mm". Antes mostraban el último valor como si fuera en vivo. En el dashboard de planta (origen `edge`) no se atenúa, porque ahí los datos siguen en vivo.
+  - **Tarjeta en nivel crítico con borde rojo**, como los cuadros de sede.
+  - La etiqueta SIMULADOS ya no se corta ("SI…"): ahora se acorta el subtítulo.
+  - El botón *Demo* se esconde con el menú abierto.
+- **No se aplicó, con su razón:**
+  - El rojo de texto (`#ef4f4f`) ya tiene 4,7:1 de contraste sobre el panel y cumple WCAG AA (≥ 4,5:1). Cambiarlo afectaba todo el dashboard.
+  - Los puntos de color ya siguen la misma regla: rojo si hay alertas críticas, amarillo si no hay datos o hay alertas.
+  - El botón *Demo* solo existe en el modo de demostración, no en el dashboard publicado.
+  - No se acortaron los títulos de las tarjetas, porque son los mismos del computador.
 - **Pendiente:** avisos de alertas en el celular (tarea 60, con Felipe).
