@@ -1379,3 +1379,12 @@ Abraham (con Claude). Rama `feature/tarea-63-actualizar`, [PR #103](https://gith
 - **Problema (visto en el Samsung):** después del deploy, la app instalada mostraba la versión anterior la primera vez que se abría: el link `#instalar` llevaba al panel. Se veía bien recién al cerrarla y abrirla de nuevo.
 - **Arreglo:** `main.tsx` registra el *service worker* con `registerSW` (`vite-plugin-pwa`, `injectRegister: false`). Busca una versión nueva al abrir la app, al volver a ella (`visibilitychange`) y cada 1 hora. Con `autoUpdate`, cuando la versión nueva se activa, la página se recarga sola.
 - **Probado** con Playwright: con la app abierta se publicó un build nuevo, y al volver a la pestaña se recargó sola con el bundle nuevo. El build de planta sigue sin *service worker*.
+
+## 2026-12-11 — Gráficos alineados por hora (tarea 64)
+
+Abraham (con Claude). Rama `feature/tarea-64-graficos`.
+
+- **Visto en el Samsung con datos reales:** en el Resumen, el gráfico de consumo eléctrico mostraba un solo punto (19:30), aunque Planta tenía datos desde las 19:00. Además, la línea azul de Oficinas no tenía área debajo como la naranja.
+- **Causa:** el gráfico tomaba las horas de la primera serie (Oficinas) y emparejaba los valores por posición. Si una sede tenía menos intervalos, se cortaba el eje o los valores quedaban en la hora equivocada. Al gráfico de agua le pasaba lo mismo. El área estaba puesta solo para Planta.
+- **Arreglo** (`graficos.tsx`): una función `alinear` junta las horas de todas las sedes y pone cada valor en su hora; donde falta un dato queda un hueco. Las dos sedes llevan área. Si una sede tiene un solo dato, se dibuja el punto.
+- **Ojo para el examen:** en el Learner Lab hay pocos datos (Wokwi partió ~19:00), por eso el gráfico de 8 horas se ve corto y las tarjetas dicen "Sin promedio histórico aún". Se arregla cargando historia con `backend/scripts/simular_edge.py`, quedó para el 12/12 con Felipe.
