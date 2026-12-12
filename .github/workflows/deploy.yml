@@ -67,6 +67,7 @@ jobs:
           VITE_COGNITO_REGION: ${{ env.AWS_REGION }}
           VITE_COGNITO_CLIENT_ID: ${{ vars.VITE_COGNITO_CLIENT_ID }}
           VITE_DEMO: "false"
+          VITE_VAPID_PUBLICA: ${{ vars.VITE_VAPID_PUBLICA }}  # llave PÚBLICA de los avisos (la privada solo en la Lambda)
         run: |
           npm ci
           npm run build
@@ -82,7 +83,7 @@ jobs:
       - name: Actualizar induplac-api
         if: inputs.que != 'dashboard'
         run: |
-          cd backend/lambda_api && zip -q ../../induplac-api.zip lambda_function.py auditoria.py usuarios.py umbrales.py permisos.py && cd ../..
+          cd backend/lambda_api && zip -q ../../induplac-api.zip lambda_function.py auditoria.py usuarios.py umbrales.py permisos.py avisos.py && cd ../..
           aws lambda update-function-code --function-name induplac-api --zip-file fileb://induplac-api.zip --query LastModified
       - name: Actualizar induplac-config
         if: inputs.que != 'dashboard'
@@ -94,6 +95,21 @@ jobs:
           curl -sSfo pkg/global-bundle.pem https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem
           cd pkg && zip -qr ../induplac-config.zip . && cd ..
           aws lambda update-function-code --function-name induplac-config --zip-file fileb://induplac-config.zip --query LastModified
+
+      - uses: actions/setup-node@v4
+        if: inputs.que != 'dashboard'
+        with:
+          node-version: 22
+      - name: Actualizar induplac-avisos (avisos al celular, tareas 60 y 61)
+        if: inputs.que != 'dashboard'
+        run: |
+          # Si la Lambda todavía no se creó en el lab, se salta sin romper el deploy
+          if ! aws lambda get-function --function-name induplac-avisos >/dev/null 2>&1; then
+            echo "::warning::La Lambda induplac-avisos no existe en este lab: se salta (ver backend/README.md, avisos)."
+            exit 0
+          fi
+          cd backend/lambda_avisos && npm ci --omit=dev && zip -qr ../../induplac-avisos.zip index.mjs logica.mjs package.json node_modules && cd ../..
+          aws lambda update-function-code --function-name induplac-avisos --zip-file fileb://induplac-avisos.zip --query LastModified
 
       - name: Probar la API
         if: inputs.que != 'dashboard'

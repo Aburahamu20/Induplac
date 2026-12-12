@@ -125,6 +125,28 @@ y reiniciar `npm run dev`.
 
 Cada vez que cambie el dashboard: `npm run build` y volver a subir `index.html` y `assets`.
 
+### 8. Avisos al celular (tareas 60 y 61)
+
+Cuando se crea una **alerta nueva**, o una **sede deja de enviar datos** (y cuando vuelve), llega una notificación al celular de quien activó los avisos en la app (Más → 🔔 Activar avisos). Cada persona recibe solo los avisos de sus sedes.
+
+```
+Alerta nueva ── induplac-api ──(invoca, sin esperar)──► induplac-avisos ──Web Push──► celulares
+EventBridge (cada 5 min) ───────────────────────────► induplac-avisos (¿sede caída o de vuelta?)
+App: POST /api/avisos (suscribirse) · POST /api/avisos/cancelar
+```
+
+**Puesta en marcha (una vez por lab, en `us-east-1`):**
+1. **Llaves VAPID** (en el PC, una vez): `npx web-push generate-vapid-keys`. La **pública** va en la variable del repo `VITE_VAPID_PUBLICA` (Settings → Secrets and variables → Actions → **Variables**). La **privada** va solo en la Lambda: nunca en el repo ni en el chat.
+2. **Tabla** `induplac-avisos`: partition key `id` (String), on-demand. Guarda los celulares suscritos (`sub#…`) y el último estado de cada sede (`estado#local1`).
+3. **Lambda** `induplac-avisos`: Node.js 22.x, rol **LabRole**, *Configuration → General*: timeout **30 s**. Variables de entorno: `VAPID_PUBLICA`, `VAPID_PRIVADA`, `VAPID_CONTACTO` (ej. `mailto:correo@duocuc.cl`). Opcionales: `TABLA_AVISOS`, `TABLA_INTERVALOS`, `MINUTOS_DESCONECTADO` (30). El código lo sube el deploy (`que = lambdas` o `todo`).
+4. **Lambda `induplac-api`**: agregar la variable `AVISOS_FUNCION = induplac-avisos`. Sin ella, la API funciona igual, pero no avisa.
+5. **EventBridge** → Rules → Create rule: *Schedule*, `rate(5 minutes)`, target la Lambda `induplac-avisos`.
+6. **Deploy** con `que = todo`, para que el dashboard incluya la llave pública y las Lambdas su código nuevo.
+
+**Probar:** en la consola de `induplac-avisos` → *Test*, con el evento `{"tipo": "prueba", "local_id": "local1"}`: manda un aviso de prueba a quienes ven Planta. Con `{"tipo": "revisar"}` revisa las sedes en el momento.
+
+**iPhone:** los avisos solo funcionan con la app instalada en la pantalla de inicio (iOS 16.4 o más). La Lambda siempre manda un aviso visible, porque iOS no acepta avisos silenciosos.
+
 ## Costos y cuidado del crédito
 - DynamoDB on-demand, Lambda y HTTP API: centavos para la demo.
 - Las credenciales del Learner Lab vencen (~4 h) y el lab se detiene solo; las tablas, la Lambda y la API **quedan**, solo hay que volver a hacer *Start Lab*.
