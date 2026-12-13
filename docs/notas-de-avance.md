@@ -1424,3 +1424,13 @@ Abraham y Felipe (con Claude). Rama `feature/tarea-60-61-avisos`, [PR #105](http
 - **Probado:** 6 pruebas Python y 6 Node. En Chromium: permiso, conversión de la llave (65 bytes), envío de la suscripción a la API, y un aviso entregado al *service worker* que se muestra y abre `#alertas`. La suscripción real con el servicio de Google/Apple solo se puede probar en un celular, después del deploy.
 - **Puesta en marcha:** `backend/README.md` §8 (tabla, Lambda, variables, regla de EventBridge, deploy y evento de prueba).
 - **Ajuste (12/12):** solo se avisa al celular de alertas de las **últimas 2 horas**. Si un Edge vuelve de un corte largo o reenvía su historia a una nube restaurada (tarea 66), no llega una lluvia de avisos viejos.
+
+## 2026-12-12 — Mantener la sesión iniciada en el celular (tarea 67)
+
+Abraham (con Claude). Rama `feature/tarea-67-sesion`, [PR #108](https://github.com/Aburahamu20/Induplac/pull/108). Felipe revisa el app client de Cognito (`backend/README.md` §10).
+
+- **Pedido de Abraham:** iniciar sesión cada vez que entra a la app aburre. **Causa:** el dashboard solo guardaba el IdToken de Cognito (1 hora) y no lo renovaba.
+- **Decisión (Abraham):** casilla "Mantener la sesión iniciada en este dispositivo", con **30 días** para operarios y jefes y **7 para admins**. El tope de los admins lo pone el dashboard, porque Cognito tiene una sola duración por app client.
+- **Cómo funciona:** se guarda el *refresh token* solo si se marcó la casilla. La app restaura la sesión al abrir con el token vencido y lo renueva sola 5 min antes de que venza (también al volver de segundo plano). Si el token fue revocado, la cuenta desactivada o le quitaron el grupo, se borra lo guardado y pide entrar de nuevo.
+- **Salir:** ahora usa `RevokeToken` (cierra solo ese dispositivo). Antes `GlobalSignOut` cerraba la sesión en todos los dispositivos del usuario.
+- **Probado** con Playwright contra un Cognito simulado (operario y admin-general): tope de 30 y 7 días, renovación automática, reapertura sin clave y Salir con `RevokeToken`.
