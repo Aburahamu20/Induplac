@@ -10,6 +10,8 @@ Rutas (API Gateway, con el authorizer JWT de Cognito `cognito-jwt`):
   GET /config/catalogo                       locales y dispositivos
   PUT /config/umbrales/{local_id}/{variable} cambia un umbral: {"advertencia", "alerta"} (admins de esa sede)
   PUT /config/umbrales                       copia TODOS los umbrales de RDS a DynamoDB (solo admin general)
+Evento directo (no pasa por la API): {"accion": "inicializar_bd"} crea las tablas de RDS
+  (esquema.py) y copia los umbrales a DynamoDB. Lo lanza infra/desplegar.sh tras crear la nube.
 
 Al cambiar un umbral (decisión 2026-11-03): se guarda en RDS (la fuente), se copia
 a la tabla DynamoDB `induplac-umbrales` (la que lee induplac-api para las alertas)
@@ -32,6 +34,7 @@ import boto3
 import pg8000.native
 
 import auditoria
+import esquema
 import permisos
 import umbrales as U
 
@@ -138,7 +141,33 @@ def sincronizar(con, quien):
     return _respuesta(200, {"copiados": copiados})
 
 
+def inicializar_bd():
+    """Crea las tablas de RDS con sus datos iniciales y copia los umbrales a DynamoDB.
+
+    Solo se llama con un evento directo (aws lambda invoke): API Gateway nunca manda
+    "accion", así que nadie lo puede disparar desde Internet.
+    """
+    con = _conectar()
+    try:
+        for sql in esquema.sentencias():
+            con.run(sql)
+        filas = _filas(con, "SELECT local_id, variable, advertencia, alerta, unidad, actualizado FROM umbrales")
+        copiados = []
+        for f in filas:
+            try:
+                U.validar(f["local_id"], f["variable"], f.get("advertencia"), f.get("alerta"))
+            except ValueError:
+                continue
+            _copiar(f, {"usuario": "sistema"})
+            copiados.append(f"{f['local_id']}:{f['variable']}")
+        return {"ok": True, "sentencias": len(esquema.sentencias()), "umbrales_copiados": copiados}
+    finally:
+        con.close()
+
+
 def lambda_handler(event, _context):
+    if event.get("accion") == "inicializar_bd":
+        return inicializar_bd()
     ruta = (event.get("rawPath") or event.get("path") or "").rstrip("/")
     metodo = event.get("requestContext", {}).get("http", {}).get("method", "GET")
     if metodo == "OPTIONS":

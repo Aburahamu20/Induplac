@@ -1,0 +1,30 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  Induplac IoT - bucket del respaldo diario en us-west-2 (tareas 65 y 68).
+  Se crea en otra region que la nube (us-east-1). Ojo: sigue en la MISMA cuenta;
+  si se pierde la cuenta entera (como paso el 12/12), se pierde tambien.
+  En produccion este bucket va en otra cuenta de AWS (ver docs/continuidad.md).
+
+Resources:
+  BucketRespaldo:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub induplac-respaldo-${AWS::AccountId}-usw2
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        IgnorePublicAcls: true
+        BlockPublicPolicy: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 }
+      LifecycleConfiguration:
+        Rules:
+          - Id: borrar-respaldos-viejos
+            Status: Enabled
+            Prefix: respaldos/
+            ExpirationInDays: 30
+
+Outputs:
+  BucketRespaldo:
+    Value: !Ref BucketRespaldo

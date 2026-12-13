@@ -1434,3 +1434,28 @@ Abraham (con Claude). Rama `feature/tarea-67-sesion`, [PR #108](https://github.c
 - **Cómo funciona:** se guarda el *refresh token* solo si se marcó la casilla. La app restaura la sesión al abrir con el token vencido y lo renueva sola 5 min antes de que venza (también al volver de segundo plano). Si el token fue revocado, la cuenta desactivada o le quitaron el grupo, se borra lo guardado y pide entrar de nuevo.
 - **Salir:** ahora usa `RevokeToken` (cierra solo ese dispositivo). Antes `GlobalSignOut` cerraba la sesión en todos los dispositivos del usuario.
 - **Probado** con Playwright contra un Cognito simulado (operario y admin-general): tope de 30 y 7 días, renovación automática, reapertura sin clave y Salir con `RevokeToken`.
+
+## 2026-12-12 — Se perdió el Learner Lab: la nube con un comando (tarea 68)
+
+Abraham (con Claude). Rama `feature/tarea-68-cloudformation`, [PR #109](https://github.com/Aburahamu20/Induplac/pull/109).
+
+- **Qué pasó:** a las 22:44 el Learner Lab de Felipe **se desactivó** ("AWS account deactivated"). El contador marcaba US$33,2 de 50, pero se actualiza cada 8 a 12 horas: lo más probable es que se agotara el presupuesto. Se perdió todo lo de esa cuenta, **incluido el respaldo en us-west-2** (misma cuenta). El código, las guías y el broker EMQX están a salvo. Se le escribió al profe para ver si se recupera; no se presionó *Reset*.
+- **Qué se hizo:** carpeta `infra/` con CloudFormation para recrear **toda la nube con un comando** desde AWS CloudShell (`bash infra/desplegar.sh`):
+  - `plantilla.yaml` (us-east-1): 5 tablas con PITR, Lambdas `induplac-api`, `induplac-avisos` y `induplac-respaldo`, API HTTP con `cognito-jwt` en `/api/*`, Cognito (sin auto-registro, MFA TOTP opcional, `custom:sede`, 4 grupos, refresh de 30 días con revocación), bucket del dashboard y reglas de EventBridge. Opcionales: RDS + `induplac-config` (`CON_RDS=si`) y las 2 EC2 del Edge (`CON_EDGES=si`).
+  - `respaldo-us-west-2.yaml`: el bucket del respaldo, con expiración a 30 días.
+  - `desplegar.sh`: genera los secretos (o reusa los de antes) en `~/induplac-secretos.env` sin mostrarlos, empaqueta las Lambdas, crea las pilas, carga el esquema de RDS, hace el primer respaldo, mide el tiempo e imprime las 4 variables del repo.
+  - `crear_usuario.sh`: el primer admin; Cognito manda la clave temporal al correo.
+- **Decisiones:**
+  - Todo usa `LabRole`, porque el lab no deja crear roles. CloudFormation sí está permitido.
+  - La protección contra borrado de `induplac-auditoria` la pone el script **después** de crear la pila: en la plantilla, una creación fallida quedaría en `ROLLBACK_FAILED`.
+  - El esquema de RDS pasó a `backend/lambda_config/esquema.py`, compartido por `crear_tablas_rds.py` y por la Lambda. La Lambda lo crea con el evento directo `{"accion": "inicializar_bd"}`, que no llega desde la API. Así ya no hay que abrir RDS a `0.0.0.0/0` como el 20/10.
+  - El grupo viejo `administrador` no se recrea (se usa `admin-general`).
+- **Deploy:** se salta `induplac-config` si no existe (nube sin RDS), falla con un mensaje claro si falta una variable del repo, y avisa si `VITE_VAPID_PUBLICA` está vacía (lo que pasó con los avisos hoy).
+- **Probado:** `cfn-lint` sin errores (también en CI), 7 pruebas de `induplac-config` (2 nuevas: crear el esquema y que no se dispare desde la API), el script de punta a punta con la AWS CLI simulada, y la pila en AWS simulado (moto) para tablas, Lambdas, bucket y reglas. **Falta la prueba real**, en el lab nuevo.
+- **Lección para la defensa** (en `docs/continuidad.md`): el respaldo en otra **región** no sirve si se pierde la **cuenta**. En producción, otra cuenta de AWS con S3 Object Lock, infraestructura como código y alerta de presupuesto.
+
+### Siguen abiertos
+- [ ] Respuesta del profe sobre el lab de Felipe.
+- [ ] Correr `infra/desplegar.sh` en el lab nuevo, actualizar las variables del repo y anotar el tiempo total en `docs/continuidad.md`.
+- [ ] Regenerar `docs/app/qr-instalar.png` y el link de instalar del README con el bucket nuevo.
+- [ ] Actualizar `aws_api_url` en `ansible/group_vars/edge.yml` con la API nueva.

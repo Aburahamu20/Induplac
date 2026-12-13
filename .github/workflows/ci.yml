@@ -76,6 +76,12 @@ jobs:
       - name: Pruebas de induplac-config (umbrales con RDS falso)
         working-directory: backend/lambda_config
         run: python -m unittest discover -s tests -v
+      - name: Plantillas de CloudFormation y scripts de infra/ (tarea 68)
+        run: |
+          pip install --quiet cfn-lint==1.63.0
+          cfn-lint infra/*.yaml
+          bash -n infra/desplegar.sh
+          bash -n infra/crear_usuario.sh
 
   secretos:
     name: Sin claves en el repositorio

@@ -12,6 +12,8 @@
 #   S3_BUCKET               bucket del dashboard (ej. induplac-dashboard-xxxx)
 #   VITE_API_URL            https://<api-id>.execute-api.us-east-1.amazonaws.com/api
 #   VITE_COGNITO_CLIENT_ID  client id del app client induplac-dashboard
+#   VITE_VAPID_PUBLICA      llave pública de los avisos
+# Con un lab nuevo, los 4 valores los imprime infra/desplegar.sh al final (tarea 68).
 
 name: Deploy
 
@@ -57,6 +59,18 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: dashboard/package-lock.json
+      - name: Revisar variables del repo
+        if: inputs.que != 'lambdas'
+        run: |
+          for v in VITE_API_URL VITE_COGNITO_CLIENT_ID S3_BUCKET; do
+            [ -n "${!v}" ] || { echo "::error::Falta la variable del repo $v (Settings → Secrets and variables → Actions → Variables)."; exit 1; }
+          done
+          [ -n "$VITE_VAPID_PUBLICA" ] || echo "::warning::VITE_VAPID_PUBLICA está vacía: el dashboard se publica SIN avisos al celular."
+        env:
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
+          VITE_COGNITO_CLIENT_ID: ${{ vars.VITE_COGNITO_CLIENT_ID }}
+          S3_BUCKET: ${{ vars.S3_BUCKET }}
+          VITE_VAPID_PUBLICA: ${{ vars.VITE_VAPID_PUBLICA }}
       - name: Build del dashboard
         if: inputs.que != 'lambdas'
         working-directory: dashboard
@@ -88,9 +102,14 @@ jobs:
       - name: Actualizar induplac-config
         if: inputs.que != 'dashboard'
         run: |
+          # Con la nube creada por CloudFormation sin RDS (infra/, CON_RDS=no) esta Lambda no existe
+          if ! aws lambda get-function --function-name induplac-config >/dev/null 2>&1; then
+            echo "::warning::La Lambda induplac-config no existe en este lab (sin RDS): se salta."
+            exit 0
+          fi
           mkdir -p pkg
           pip install --quiet --target pkg -r backend/lambda_config/requirements.txt
-          cp backend/lambda_config/lambda_function.py pkg/
+          cp backend/lambda_config/lambda_function.py backend/lambda_config/esquema.py pkg/
           cp backend/lambda_api/auditoria.py backend/lambda_api/permisos.py backend/lambda_api/umbrales.py pkg/
           curl -sSfo pkg/global-bundle.pem https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem
           cd pkg && zip -qr ../induplac-config.zip . && cd ..

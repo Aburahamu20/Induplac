@@ -80,7 +80,7 @@ En plantas industriales, la información de consumos suele estar dispersa en bol
 
 | Requisito / Restricción | Motivo / Contexto | Solución Adoptada |
 | :--- | :--- | :--- |
-| **AWS Academy Learner Lab** | Presupuesto estricto de **\$100 USD** por alumno; servicios con costo por hora agotan el crédito. | DynamoDB on-demand (costo ~\$0), RDS `db.t3.micro` Single-AZ apagado fuera de pruebas, sin NAT Gateway. La VPN y el endpoint de API privada tienen costo por hora: se levantan para pruebas y demo (ver `infrastructure/README.md`). |
+| **AWS Academy Learner Lab** | Presupuesto estricto de **\$50 USD** por lab (el contador se actualiza cada 8 a 12 h; al agotarse se desactiva la cuenta y se pierde todo, como el 12/12); servicios con costo por hora agotan el crédito. | DynamoDB on-demand (costo ~\$0), RDS `db.t3.micro` Single-AZ apagado fuera de pruebas, sin NAT Gateway. La VPN y el endpoint de API privada tienen costo por hora: se levantan para pruebas y demo (ver `infrastructure/README.md`). |
 | **Empresa Real, Datos Ficticios** | Se utiliza a Induplac como caso de estudio real, pero por ética y confidencialidad no se accede a sus sistemas internos. | Simulación en Wokwi y generadores de datos ficticios coherentes con los órdenes de magnitud de la industria. A la nube no sube ningún dato que identifique a la organización real o a personas. |
 | **Resiliencia ante Fallas de Internet** | En faenas industriales los cortes de enlace son frecuentes; la planta no puede parar ni quedarse a ciegas. | El Edge guarda, agrega, alerta y sirve el dashboard de planta. Sin internet la planta funciona **igual que online**. |
 | **Ley 19.628 de Protección de Datos (Chile)** | El sistema mide Horas Hombre (HH); registrar nombres o RUTs de operarios vulnera la normativa de privacidad laboral. | **Anonimización total:** HH solo como contadores agregados por turno y horas sin incidentes. |
@@ -198,10 +198,10 @@ MVP EJECUTABLE (al 2026-11-14):
 ├── [OK, tarea 58] App para celular (PWA): el dashboard de la nube se instala como app (05/12)
 ├── [OK, tarea 59] App: barra de pestañas, resumen rápido por sede y tarjetas en 2 columnas en el celular (11/12)
 ├── [OK, tarea 62] App: link para instalar (#instalar, con QR) y ajustes para iPhone (11/12)
-├── [EN REVISIÓN, tarea 66] Edge ↔ nube se respaldan: un Edge nuevo se restaura solo desde la nube (GET /edge/historia) y el Edge reenvía su historia a una nube restaurada (recuperar.py) (12/12)
-├── [EN REVISIÓN, tarea 67] Sesión recordada en el celular: refresh token de Cognito (30 días, 7 para admins), renovación automática y Salir con RevokeToken (12/12)
-├── [EN REVISIÓN, tarea 65] Respaldo diario de la nube a us-west-2 (Lambda induplac-respaldo + restaurar_respaldo.py) y PITR en todas las tablas (12/12)
-├── [PENDIENTE, tareas 60 y 61] App: avisos de alertas y de sede sin conexión en el celular (Web Push)
+├── [OK, tarea 66] Edge ↔ nube se respaldan: un Edge nuevo se restaura solo desde la nube (GET /edge/historia) y el Edge reenvía su historia a una nube restaurada (recuperar.py) (12/12)
+├── [OK, tarea 67] Sesión recordada en el celular: refresh token de Cognito (30 días, 7 para admins), renovación automática y Salir con RevokeToken (12/12)
+├── [OK, tarea 65] Respaldo diario de la nube a us-west-2 (Lambda induplac-respaldo + restaurar_respaldo.py) y PITR en todas las tablas (12/12)
+├── [OK, tarea 68] CloudFormation en 'infra/': toda la nube se recrea con un comando (12/12, tras perder el lab de Felipe)
 ├── [OK, tareas 60 y 61] App: avisos al celular (Web Push) de alertas nuevas y de sede sin conexión/de vuelta: Lambda induplac-avisos + EventBridge cada 5 min (12/12)
 ├── [EN CURSO, tarea 44] El Edge descarga los umbrales de la nube al sincronizar
 ├── [EN CURSO, tarea 29] Auditoría local en SQLite que se sube al reconectar

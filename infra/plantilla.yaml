@@ -1,0 +1,571 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  Induplac IoT - toda la nube del prototipo en us-east-1 (tarea 68): tablas DynamoDB,
+  Lambdas, API HTTP con Cognito, bucket del dashboard, avisos y respaldo diario.
+  Hecha para AWS Academy Learner Lab: no crea roles IAM, todo usa LabRole.
+  Se lanza con infra/desplegar.sh (AWS CloudShell); ver infra/README.md.
+
+Metadata:
+  cfn-lint:
+    config:
+      # W1030: VpcId/Subredes vienen vacios cuando ConRDS = no (los recursos que los usan no se crean).
+      # W1011: el Learner Lab no tiene Secrets Manager a mano para el equipo; los secretos van como
+      #        parametros NoEcho y desplegar.sh los guarda en ~/induplac-secretos.env.
+      ignore_checks: [W1030, W1011]
+
+Parameters:
+  CodigoBucket:
+    Type: String
+    Description: Bucket donde desplegar.sh subio los .zip de las Lambdas
+  CodigoVersion:
+    Type: String
+    Description: Carpeta de los .zip dentro del bucket (el commit del repo)
+  ClaveIngesta:
+    Type: String
+    NoEcho: true
+    MinLength: 20
+    Description: Clave compartida del Edge (cabecera x-induplac-key)
+  VapidPublica:
+    Type: String
+    Description: Llave publica VAPID de los avisos (la misma va en la variable VITE_VAPID_PUBLICA del repo)
+  VapidPrivada:
+    Type: String
+    NoEcho: true
+    Description: Llave privada VAPID (solo vive en la Lambda induplac-avisos)
+  VapidContacto:
+    Type: String
+    Default: mailto:equipo@induplac.cl
+  BucketRespaldo:
+    Type: String
+    Default: ""
+    Description: Bucket de respaldo en us-west-2 (vacio = sin respaldo diario)
+  ConRDS:
+    Type: String
+    AllowedValues: ["si", "no"]
+    Default: "no"
+    Description: Crear RDS PostgreSQL + Lambda induplac-config (cobra por hora mientras esta encendido)
+  ClaveBD:
+    Type: String
+    NoEcho: true
+    Default: ""
+    Description: Clave de induplac_admin en RDS (solo si ConRDS = si)
+  VpcId:
+    Type: String
+    Default: ""
+    Description: VPC por defecto (solo si ConRDS = si; desplegar.sh la busca sola)
+  Subredes:
+    Type: CommaDelimitedList
+    Default: ""
+    Description: Subredes de la VPC por defecto (solo si ConRDS = si)
+  TablaRutas:
+    Type: String
+    Default: ""
+    Description: Tabla de rutas principal de la VPC, para el punto de enlace de DynamoDB (solo si ConRDS = si)
+  ConEdges:
+    Type: String
+    AllowedValues: ["si", "no"]
+    Default: "no"
+    Description: Crear las 2 EC2 que simulan las Raspberry Pi (edge-planta y edge-oficinas)
+  IpSsh:
+    Type: String
+    Default: 0.0.0.0/0
+    Description: Desde donde se permite SSH a los Edge (Ansible). Ideal tu IP/32; con CGNAT, 0.0.0.0/0
+  ImagenUbuntu:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/canonical/ubuntu/server/24.04/stable/current/amd64/hvm/ebs-gp3/ami-id
+
+Conditions:
+  HayRespaldo: !Not [!Equals [!Ref BucketRespaldo, ""]]
+  HayRDS: !Equals [!Ref ConRDS, "si"]
+  HayEdges: !Equals [!Ref ConEdges, "si"]
+
+Resources:
+  # ---------------------------------------------------------------- DynamoDB
+  TablaIntervalos:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: induplac-intervalos
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: local_id, AttributeType: S }
+        - { AttributeName: inicio_intervalo, AttributeType: S }
+      KeySchema:
+        - { AttributeName: local_id, KeyType: HASH }
+        - { AttributeName: inicio_intervalo, KeyType: RANGE }
+      PointInTimeRecoverySpecification: { PointInTimeRecoveryEnabled: true }
+
+  TablaAlertas:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: induplac-alertas
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: local_id, AttributeType: S }
+        - { AttributeName: id, AttributeType: S }
+      KeySchema:
+        - { AttributeName: local_id, KeyType: HASH }
+        - { AttributeName: id, KeyType: RANGE }
+      PointInTimeRecoverySpecification: { PointInTimeRecoveryEnabled: true }
+
+  TablaAuditoria:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: induplac-auditoria
+      BillingMode: PAY_PER_REQUEST
+      # La proteccion contra borrado (tarea 27) la activa desplegar.sh DESPUES de crear la pila:
+      # si se pusiera aqui y la creacion fallara, CloudFormation no podria deshacer (ROLLBACK_FAILED).
+      AttributeDefinitions:
+        - { AttributeName: sede, AttributeType: S }
+        - { AttributeName: id, AttributeType: S }
+      KeySchema:
+        - { AttributeName: sede, KeyType: HASH }
+        - { AttributeName: id, KeyType: RANGE }
+      PointInTimeRecoverySpecification: { PointInTimeRecoveryEnabled: true }
+
+  TablaUmbrales:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: induplac-umbrales
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: local_id, AttributeType: S }
+        - { AttributeName: variable, AttributeType: S }
+      KeySchema:
+        - { AttributeName: local_id, KeyType: HASH }
+        - { AttributeName: variable, KeyType: RANGE }
+      PointInTimeRecoverySpecification: { PointInTimeRecoveryEnabled: true }
+
+  TablaAvisos:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: induplac-avisos
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: id, AttributeType: S }
+      KeySchema:
+        - { AttributeName: id, KeyType: HASH }
+      PointInTimeRecoverySpecification: { PointInTimeRecoveryEnabled: true }
+
+  # ---------------------------------------------------------------- Cognito
+  Usuarios:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: induplac-usuarios
+      AdminCreateUserConfig:
+        AllowAdminCreateUserOnly: true          # sin auto-registro: solo un admin crea cuentas
+        UnusedAccountValidityDays: 7
+      AutoVerifiedAttributes: [email]
+      UsernameConfiguration: { CaseSensitive: false }
+      MfaConfiguration: "OPTIONAL"              # el dashboard lo exige a jefes y admins (ADR de MFA)
+      EnabledMfas: [SOFTWARE_TOKEN_MFA]         # app autenticadora (TOTP); SMS no existe en el lab
+      AccountRecoverySetting:
+        RecoveryMechanisms: [{ Name: verified_email, Priority: 1 }]
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 8
+          RequireLowercase: true
+          RequireNumbers: true
+          RequireUppercase: true
+          RequireSymbols: false
+          TemporaryPasswordValidityDays: 7
+      Schema:
+        - Name: email
+          AttributeDataType: String
+          Required: true
+          Mutable: true
+        - Name: sede                            # custom:sede = planta | oficinas | todas
+          AttributeDataType: String
+          Mutable: true
+          StringAttributeConstraints: { MinLength: "1", MaxLength: "20" }
+
+  ClienteDashboard:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      ClientName: induplac-dashboard
+      UserPoolId: !Ref Usuarios
+      GenerateSecret: false                     # app publica (SPA)
+      ExplicitAuthFlows: [ALLOW_USER_PASSWORD_AUTH, ALLOW_REFRESH_TOKEN_AUTH]
+      EnableTokenRevocation: true               # "Salir" anula el refresh token de ese dispositivo (tarea 67)
+      PreventUserExistenceErrors: ENABLED
+      AccessTokenValidity: 60
+      IdTokenValidity: 60
+      RefreshTokenValidity: 30                  # 30 dias; el dashboard baja a 7 para admins
+      TokenValidityUnits: { AccessToken: minutes, IdToken: minutes, RefreshToken: days }
+      ReadAttributes: [email, email_verified, custom:sede]
+      WriteAttributes: [email]                  # custom:sede se lee pero no se escribe desde el cliente
+
+  GrupoAdminGeneral:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties: { UserPoolId: !Ref Usuarios, GroupName: admin-general, Precedence: 1, Description: Ve y administra ambas sedes }
+  GrupoAdminSede:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties: { UserPoolId: !Ref Usuarios, GroupName: admin-sede, Precedence: 2, Description: Administra su sede (custom:sede) }
+  GrupoJefe:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties: { UserPoolId: !Ref Usuarios, GroupName: jefe, Precedence: 3, Description: Reconoce alertas de su sede }
+  GrupoOperario:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties: { UserPoolId: !Ref Usuarios, GroupName: operario, Precedence: 4, Description: Solo mira su sede }
+
+  # ---------------------------------------------------------------- Lambdas
+  FuncionApi:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: induplac-api
+      Runtime: python3.12
+      Handler: lambda_function.lambda_handler
+      Role: !Sub arn:aws:iam::${AWS::AccountId}:role/LabRole
+      Timeout: 30
+      MemorySize: 256
+      Code: { S3Bucket: !Ref CodigoBucket, S3Key: !Sub "${CodigoVersion}/induplac-api.zip" }
+      Environment:
+        Variables:
+          CLAVE_INGESTA: !Ref ClaveIngesta
+          USER_POOL_ID: !Ref Usuarios
+          AVISOS_FUNCION: induplac-avisos
+
+  FuncionAvisos:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: induplac-avisos
+      Runtime: nodejs22.x
+      Handler: index.handler
+      Role: !Sub arn:aws:iam::${AWS::AccountId}:role/LabRole
+      Timeout: 30
+      MemorySize: 256
+      Code: { S3Bucket: !Ref CodigoBucket, S3Key: !Sub "${CodigoVersion}/induplac-avisos.zip" }
+      Environment:
+        Variables:
+          VAPID_PUBLICA: !Ref VapidPublica
+          VAPID_PRIVADA: !Ref VapidPrivada
+          VAPID_CONTACTO: !Ref VapidContacto
+
+  FuncionRespaldo:
+    Type: AWS::Lambda::Function
+    Condition: HayRespaldo
+    Properties:
+      FunctionName: induplac-respaldo
+      Runtime: python3.12
+      Handler: lambda_function.lambda_handler
+      Role: !Sub arn:aws:iam::${AWS::AccountId}:role/LabRole
+      Timeout: 300
+      MemorySize: 512
+      Code: { S3Bucket: !Ref CodigoBucket, S3Key: !Sub "${CodigoVersion}/induplac-respaldo.zip" }
+      Environment:
+        Variables:
+          BUCKET_RESPALDO: !Ref BucketRespaldo
+          REGION_RESPALDO: us-west-2
+          USER_POOL_ID: !Ref Usuarios
+
+  PermisoApiGateway:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref FuncionApi
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/*
+
+  # ---------------------------------------------------------------- API HTTP
+  Api:
+    Type: AWS::ApiGatewayV2::Api
+    Properties:
+      Name: induplac-http
+      ProtocolType: HTTP
+      CorsConfiguration:
+        AllowOrigins: ["*"]
+        AllowHeaders: [content-type, authorization, x-induplac-key]
+        AllowMethods: [GET, POST, PUT, PATCH, OPTIONS]
+        MaxAge: 3600
+
+  IntegracionApi:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref Api
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !GetAtt FuncionApi.Arn
+      PayloadFormatVersion: "2.0"
+
+  AutorizadorCognito:
+    Type: AWS::ApiGatewayV2::Authorizer
+    Properties:
+      ApiId: !Ref Api
+      Name: cognito-jwt
+      AuthorizerType: JWT
+      IdentitySource: ["$request.header.Authorization"]
+      JwtConfiguration:
+        Issuer: !Sub https://cognito-idp.${AWS::Region}.amazonaws.com/${Usuarios}
+        Audience: [!Ref ClienteDashboard]
+
+  # /intervalos, /edge/historia y /health: sin login (el Edge usa x-induplac-key)
+  RutaTodo:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref Api
+      RouteKey: ANY /{proxy+}
+      Target: !Sub integrations/${IntegracionApi}
+
+  # /api/*: solo con el IdToken de Cognito
+  RutaDashboard:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref Api
+      RouteKey: ANY /api/{proxy+}
+      AuthorizationType: JWT
+      AuthorizerId: !Ref AutorizadorCognito
+      Target: !Sub integrations/${IntegracionApi}
+
+  RutaDashboardCors:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref Api
+      RouteKey: OPTIONS /api/{proxy+}
+      Target: !Sub integrations/${IntegracionApi}
+
+  Etapa:
+    Type: AWS::ApiGatewayV2::Stage
+    Properties:
+      ApiId: !Ref Api
+      StageName: $default
+      AutoDeploy: true
+
+  # ---------------------------------------------------------------- EventBridge
+  ReglaSedes:
+    Type: AWS::Events::Rule
+    Properties:
+      Name: induplac-revisar-sedes
+      Description: Cada 5 min revisa si una sede se quedo sin conexion (tarea 61)
+      ScheduleExpression: rate(5 minutes)
+      Targets: [{ Id: avisos, Arn: !GetAtt FuncionAvisos.Arn }]
+
+  PermisoReglaSedes:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref FuncionAvisos
+      Action: lambda:InvokeFunction
+      Principal: events.amazonaws.com
+      SourceArn: !GetAtt ReglaSedes.Arn
+
+  ReglaRespaldo:
+    Type: AWS::Events::Rule
+    Condition: HayRespaldo
+    Properties:
+      Name: induplac-respaldo-diario
+      Description: Respaldo diario a us-west-2 (07:00 UTC, tarea 65)
+      ScheduleExpression: cron(0 7 * * ? *)
+      Targets: [{ Id: respaldo, Arn: !GetAtt FuncionRespaldo.Arn }]
+
+  PermisoReglaRespaldo:
+    Type: AWS::Lambda::Permission
+    Condition: HayRespaldo
+    Properties:
+      FunctionName: !Ref FuncionRespaldo
+      Action: lambda:InvokeFunction
+      Principal: events.amazonaws.com
+      SourceArn: !GetAtt ReglaRespaldo.Arn
+
+  # ---------------------------------------------------------------- Dashboard (S3, HTTPS)
+  BucketDashboard:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub induplac-dashboard-${AWS::AccountId}
+      OwnershipControls: { Rules: [{ ObjectOwnership: BucketOwnerEnforced }] }
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        IgnorePublicAcls: true
+        BlockPublicPolicy: false       # solo se permite la politica de lectura de abajo
+        RestrictPublicBuckets: false
+
+  PoliticaDashboard:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref BucketDashboard
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: LecturaPublicaDashboard
+            Effect: Allow
+            Principal: "*"
+            Action: s3:GetObject
+            Resource: !Sub ${BucketDashboard.Arn}/*
+
+  # ---------------------------------------------------------------- RDS (opcional)
+  SgConfig:
+    Type: AWS::EC2::SecurityGroup
+    Condition: HayRDS
+    Properties:
+      GroupDescription: Lambda induplac-config (solo sale hacia RDS y DynamoDB)
+      VpcId: !Ref VpcId
+
+  SgRds:
+    Type: AWS::EC2::SecurityGroup
+    Condition: HayRDS
+    Properties:
+      GroupName: induplac-rds-sg
+      GroupDescription: RDS solo desde la Lambda induplac-config
+      VpcId: !Ref VpcId
+      SecurityGroupIngress:
+        - { IpProtocol: tcp, FromPort: 5432, ToPort: 5432, SourceSecurityGroupId: !Ref SgConfig }
+
+  SubredesRds:
+    Type: AWS::RDS::DBSubnetGroup
+    Condition: HayRDS
+    Properties:
+      DBSubnetGroupDescription: Subredes de la VPC por defecto
+      SubnetIds: !Ref Subredes
+
+  BaseDatos:
+    Type: AWS::RDS::DBInstance
+    Condition: HayRDS
+    DeletionPolicy: Delete            # en el lab no se guarda snapshot (cobra); el esquema se recrea solo
+    UpdateReplacePolicy: Delete
+    Properties:
+      DBInstanceIdentifier: induplac-db
+      Engine: postgres
+      DBInstanceClass: db.t3.micro
+      AllocatedStorage: "20"
+      StorageType: gp2
+      StorageEncrypted: true
+      MultiAZ: false
+      PubliclyAccessible: false
+      BackupRetentionPeriod: 0
+      DBName: induplac
+      MasterUsername: induplac_admin
+      MasterUserPassword: !Ref ClaveBD
+      DBSubnetGroupName: !Ref SubredesRds
+      VPCSecurityGroups: [!Ref SgRds]
+
+  EnlaceDynamo:
+    Type: AWS::EC2::VPCEndpoint
+    Condition: HayRDS
+    Properties:
+      VpcId: !Ref VpcId
+      ServiceName: !Sub com.amazonaws.${AWS::Region}.dynamodb
+      VpcEndpointType: Gateway        # gratis: induplac-config llega a DynamoDB sin NAT
+      RouteTableIds: [!Ref TablaRutas]
+
+  FuncionConfig:
+    Type: AWS::Lambda::Function
+    Condition: HayRDS
+    Properties:
+      FunctionName: induplac-config
+      Runtime: python3.12
+      Handler: lambda_function.lambda_handler
+      Role: !Sub arn:aws:iam::${AWS::AccountId}:role/LabRole
+      Timeout: 15
+      MemorySize: 256
+      Code: { S3Bucket: !Ref CodigoBucket, S3Key: !Sub "${CodigoVersion}/induplac-config.zip" }
+      VpcConfig:
+        SecurityGroupIds: [!Ref SgConfig]
+        SubnetIds: !Ref Subredes
+      Environment:
+        Variables:
+          DB_HOST: !GetAtt BaseDatos.Endpoint.Address
+          DB_NAME: induplac
+          DB_USER: induplac_admin
+          DB_PASS: !Ref ClaveBD
+
+  PermisoConfig:
+    Type: AWS::Lambda::Permission
+    Condition: HayRDS
+    Properties:
+      FunctionName: !Ref FuncionConfig
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/*
+
+  IntegracionConfig:
+    Type: AWS::ApiGatewayV2::Integration
+    Condition: HayRDS
+    Properties:
+      ApiId: !Ref Api
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !GetAtt FuncionConfig.Arn
+      PayloadFormatVersion: "2.0"
+
+  RutaConfigGet:
+    Type: AWS::ApiGatewayV2::Route
+    Condition: HayRDS
+    Properties:
+      ApiId: !Ref Api
+      RouteKey: GET /config/{proxy+}
+      AuthorizationType: JWT
+      AuthorizerId: !Ref AutorizadorCognito
+      Target: !Sub integrations/${IntegracionConfig}
+
+  RutaConfigPut:
+    Type: AWS::ApiGatewayV2::Route
+    Condition: HayRDS
+    Properties:
+      ApiId: !Ref Api
+      RouteKey: PUT /config/{proxy+}
+      AuthorizationType: JWT
+      AuthorizerId: !Ref AutorizadorCognito
+      Target: !Sub integrations/${IntegracionConfig}
+
+  RutaConfigCors:
+    Type: AWS::ApiGatewayV2::Route
+    Condition: HayRDS
+    Properties:
+      ApiId: !Ref Api
+      RouteKey: OPTIONS /config/{proxy+}
+      Target: !Sub integrations/${IntegracionConfig}
+
+  # ---------------------------------------------------------------- Edge en EC2 (opcional)
+  SgEdge:
+    Type: AWS::EC2::SecurityGroup
+    Condition: HayEdges
+    Properties:
+      GroupName: induplac-edge-sg
+      GroupDescription: Edge simulado (SSH para Ansible y dashboard de planta en 8080)
+      SecurityGroupIngress:
+        - { IpProtocol: tcp, FromPort: 22, ToPort: 22, CidrIp: !Ref IpSsh }
+        - { IpProtocol: tcp, FromPort: 8080, ToPort: 8080, CidrIp: !Ref IpSsh }
+
+  EdgePlanta:
+    Type: AWS::EC2::Instance
+    Condition: HayEdges
+    Properties:
+      ImageId: !Ref ImagenUbuntu
+      InstanceType: t3.micro
+      KeyName: vockey
+      IamInstanceProfile: LabInstanceProfile
+      SecurityGroupIds: [!GetAtt SgEdge.GroupId]
+      Tags: [{ Key: Name, Value: edge-planta }, { Key: sede, Value: planta }]
+
+  EdgeOficinas:
+    Type: AWS::EC2::Instance
+    Condition: HayEdges
+    Properties:
+      ImageId: !Ref ImagenUbuntu
+      InstanceType: t3.micro
+      KeyName: vockey
+      IamInstanceProfile: LabInstanceProfile
+      SecurityGroupIds: [!GetAtt SgEdge.GroupId]
+      Tags: [{ Key: Name, Value: edge-oficinas }, { Key: sede, Value: oficinas }]
+
+Outputs:
+  ApiUrl:
+    Description: URL base de la API (Edge, simulador y /health)
+    Value: !Sub https://${Api}.execute-api.${AWS::Region}.amazonaws.com
+  ViteApiUrl:
+    Description: Variable del repo VITE_API_URL
+    Value: !Sub https://${Api}.execute-api.${AWS::Region}.amazonaws.com/api
+  UserPoolId:
+    Value: !Ref Usuarios
+  ViteCognitoClientId:
+    Description: Variable del repo VITE_COGNITO_CLIENT_ID
+    Value: !Ref ClienteDashboard
+  S3Bucket:
+    Description: Variable del repo S3_BUCKET
+    Value: !Ref BucketDashboard
+  LinkApp:
+    Description: Dashboard y app del celular
+    Value: !Sub https://${BucketDashboard}.s3.${AWS::Region}.amazonaws.com/index.html
+  LinkInstalar:
+    Value: !Sub https://${BucketDashboard}.s3.${AWS::Region}.amazonaws.com/index.html#instalar
+  IpEdgePlanta:
+    Condition: HayEdges
+    Value: !GetAtt EdgePlanta.PublicIp
+  IpEdgeOficinas:
+    Condition: HayEdges
+    Value: !GetAtt EdgeOficinas.PublicIp
