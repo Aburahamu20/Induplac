@@ -3,7 +3,8 @@
 
 import QRCode from 'qrcode'
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
-import { auth, authSimulada, usaCognito, NOMBRE_ROL, type Desafio, type RespuestaAuth, type Sesion } from '../auth'
+import { auth, authCognito, authSimulada, usaCognito, NOMBRE_ROL, type Desafio, type RespuestaAuth, type Sesion } from '../auth'
+import { DIAS_RECORDAR, DIAS_RECORDAR_ADMIN, recordarPorDefecto } from '../auth/recordar'
 import { restablecerUsuariosDemo, USUARIOS_DEMO } from '../auth/simulada'
 
 const campo =
@@ -74,8 +75,10 @@ interface PropsPaso {
 function PasoClave({ avanzar, error, cargando }: PropsPaso) {
   const [usuario, setUsuario] = useState('')
   const [clave, setClave] = useState('')
+  const [mantener, setMantener] = useState(recordarPorDefecto)
   const enviar = (e: FormEvent) => {
     e.preventDefault()
+    if (authCognito) authCognito.recordar = mantener // se aplica al terminar el login (después del MFA)
     avanzar(() => auth.login(usuario, clave))
   }
   return (
@@ -83,6 +86,17 @@ function PasoClave({ avanzar, error, cargando }: PropsPaso) {
       <form onSubmit={enviar} className="grid gap-3">
         <input className={campo} placeholder="Usuario" autoComplete="username" value={usuario} onChange={(e) => setUsuario(e.target.value)} required />
         <input className={campo} placeholder="Contraseña" type="password" autoComplete="current-password" value={clave} onChange={(e) => setClave(e.target.value)} required />
+        {usaCognito && (
+          <label className="flex cursor-pointer items-start gap-2 text-sm text-tinta-2">
+            <input type="checkbox" className="mt-0.5 h-4 w-4 accent-oficinas" checked={mantener} onChange={(e) => setMantener(e.target.checked)} />
+            <span>
+              Mantener la sesión iniciada en este dispositivo
+              <span className="block text-xs text-tinta-3">
+                Hasta {DIAS_RECORDAR} días ({DIAS_RECORDAR_ADMIN} para admins). No la marques en un computador compartido.
+              </span>
+            </span>
+          </label>
+        )}
         <button className={botonPrincipal} disabled={cargando}>
           {cargando ? 'Verificando…' : 'Entrar'}
         </button>

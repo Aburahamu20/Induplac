@@ -10,6 +10,7 @@
 // (ver rolDesdeToken más abajo).
 
 import type { LocalId } from '../api/tipos'
+import { guardarRecordatorio, hastaPara, leerRecordatorio } from './recordar'
 import { uriOtpauth } from './totp'
 import type { Permiso, ProveedorAuth, RespuestaAuth, Rol, Sesion } from './tipos'
 
@@ -75,7 +76,7 @@ const EMISOR_MFA = 'Induplac (nube)'
 // jefe o admin entra sin MFA (posible porque el user pool está en Opcional)
 type Reto = 'NEW_PASSWORD_REQUIRED' | 'MFA_SETUP' | 'SOFTWARE_TOKEN_MFA' | 'MFA_OBLIGATORIO'
 
-type Tokens = { IdToken: string; AccessToken: string; ExpiresIn: number }
+type Tokens = { IdToken: string; AccessToken: string; ExpiresIn: number; RefreshToken?: string }
 
 interface Pendiente {
   usuario: string
@@ -122,6 +123,10 @@ export class AuthCognito implements ProveedorAuth {
   private readonly clientId: string
   private pendientes = new Map<string, Pendiente>()
   private accessTokens = new Map<string, string>()
+  // Refresh token de cada sesión abierta (en memoria): se usa para cerrar la sesión de ESTE
+  // dispositivo sin cerrar la de los demás. Solo se guarda en el dispositivo si `recordar`.
+  private refreshTokens = new Map<string, string>()
+  recordar = false
 
   constructor(region: string, clientId: string) {
     this.url = `https://cognito-idp.${region}.amazonaws.com/`
@@ -194,7 +199,50 @@ export class AuthCognito implements ProveedorAuth {
       mfa,
     }
     this.accessTokens.set(sesion.token, res.AccessToken)
+    const refresh = res.RefreshToken ?? leerRecordatorio()?.refresh
+    if (refresh) this.refreshTokens.set(sesion.token, refresh)
+    // Login nuevo con la casilla marcada: se guarda el refresh token con su tope (30 o 7 días)
+    if (res.RefreshToken && this.recordar) {
+      guardarRecordatorio({ usuario: sesion.usuario, refresh: res.RefreshToken, hasta: hastaPara(sesion.rol), mfa })
+    } else if (res.RefreshToken) {
+      guardarRecordatorio(null) // no marcó la casilla: no queda nada guardado en este dispositivo
+    }
     return sesion
+  }
+
+  // ¿Hay una sesión recordada que se pueda renovar sin pedir clave?
+  hayRecordatorio(): boolean {
+    return leerRecordatorio() !== null
+  }
+
+  // Pide un token nuevo a Cognito con el refresh token guardado (tarea 67).
+  // null = no se puede (venció el tope, se cerró la sesión o el admin desactivó la cuenta):
+  // hay que entrar de nuevo. Si no hay internet, lanza un error y se reintenta después.
+  async renovar(): Promise<Sesion | null> {
+    const r = leerRecordatorio()
+    if (!r) return null
+    let res: RespuestaCognito
+    try {
+      res = await this.llamar('InitiateAuth', {
+        AuthFlow: 'REFRESH_TOKEN_AUTH',
+        ClientId: this.clientId,
+        AuthParameters: { REFRESH_TOKEN: r.refresh },
+      })
+    } catch (e) {
+      if (String(e).includes('No se pudo conectar')) throw e // sin internet: no se borra nada
+      guardarRecordatorio(null) // token revocado o cuenta desactivada
+      return null
+    }
+    if (!res.AuthenticationResult) {
+      guardarRecordatorio(null)
+      return null
+    }
+    try {
+      return this.crearSesion(r.usuario, res.AuthenticationResult, r.mfa ?? false)
+    } catch {
+      guardarRecordatorio(null) // le quitaron el grupo o la sede: no entra
+      return null
+    }
   }
 
   private tomar(id: string): Pendiente {
@@ -291,9 +339,16 @@ export class AuthCognito implements ProveedorAuth {
     await this.confirmarTotp(access, codigo)
   }
 
+  // Cerrar sesión: con el refresh token se anula SOLO este dispositivo (RevokeToken), así
+  // salir en el computador no cierra la sesión recordada del celular. Sin refresh token
+  // (caso raro) se cierra en todos lados como antes (GlobalSignOut).
   async logout(token: string): Promise<void> {
     const access = this.accessTokens.get(token)
+    const refresh = this.refreshTokens.get(token)
     this.accessTokens.delete(token)
-    if (access) await this.llamar('GlobalSignOut', { AccessToken: access }).catch(() => {})
+    this.refreshTokens.delete(token)
+    guardarRecordatorio(null)
+    if (refresh) await this.llamar('RevokeToken', { ClientId: this.clientId, Token: refresh }).catch(() => {})
+    else if (access) await this.llamar('GlobalSignOut', { AccessToken: access }).catch(() => {})
   }
 }
