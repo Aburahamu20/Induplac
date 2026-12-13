@@ -54,6 +54,15 @@ jobs:
         run: |
           pip install --quiet boto3
           python -m unittest discover -s tests -v
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pruebas de la Lambda de avisos (Node)
+        working-directory: backend/lambda_avisos
+        run: |
+          npm ci
+          node --check index.mjs
+          npm test
       - name: Pruebas de la auditoría (cadena de hashes y petición a DynamoDB)
         working-directory: backend/lambda_api
         run: |
@@ -91,6 +100,9 @@ jobs:
       - name: Dashboard (bloquea severidad alta o crítica, salvo excepciones documentadas en audit-ci.jsonc)
         working-directory: dashboard
         run: npx --yes audit-ci@7.1.0 --config audit-ci.jsonc
+      - name: Lambda de avisos (bloquea severidad alta o crítica)
+        working-directory: backend/lambda_avisos
+        run: npm audit --omit=dev --audit-level=high
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

@@ -20,8 +20,15 @@ export interface Fuente {
   alertas(filtro?: { local_id?: LocalId; estado?: Alerta['estado'] }): Promise<Alerta[]>
   historico(consulta: ConsultaHistorico): Promise<HistoricoRespuesta>
   reconocerAlerta(id: string, comentario?: string): Promise<Alerta>
+  // Avisos al celular (tarea 60). Solo en la API de la nube; undefined en la simulación y en el Edge.
+  avisos?: ControlAvisos
   // Solo en la demo (contrato §5). Undefined en producción.
   demo?: ControlDemo
+}
+
+export interface ControlAvisos {
+  suscribir(suscripcion: PushSubscriptionJSON): Promise<void>
+  cancelar(endpoint: string): Promise<void>
 }
 
 export interface ControlDemo {

@@ -1,0 +1,12 @@
+{
+  "name": "induplac-avisos",
+  "private": true,
+  "type": "module",
+  "description": "Lambda que manda los avisos al celular (Web Push): alertas nuevas y sedes sin conexión (tareas 60 y 61)",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "web-push": "4.0.0"
+  }
+}

@@ -1,7 +1,7 @@
 // Fuente real: llama a la API del Edge (planta) o de AWS (nube).
 // Se activa con VITE_FUENTE=api. Mismo contrato que la simulada.
 
-import type { ControlDemo, Fuente } from './fuente'
+import type { ControlAvisos, ControlDemo, Fuente } from './fuente'
 import type {
   ActualRespuesta,
   Alerta,
@@ -17,10 +17,18 @@ export class FuenteApi implements Fuente {
   private token: () => string | null
 
   readonly demo?: ControlDemo
+  readonly avisos?: ControlAvisos
 
   constructor(base: string, token: () => string | null = () => null, conDemo = false) {
     this.base = base.replace(/\/$/, '')
     this.token = token
+    // Avisos al celular: solo la API de la nube (no el Edge de planta) y si hay llave pública VAPID
+    if (import.meta.env.MODE !== 'planta' && import.meta.env.VITE_VAPID_PUBLICA) {
+      this.avisos = {
+        suscribir: (suscripcion) => this.post('/avisos', { suscripcion }),
+        cancelar: (endpoint) => this.post('/avisos/cancelar', { endpoint }),
+      }
+    }
     if (conDemo) {
       this.demo = {
         enlace: (local, conectado) => this.post('/demo/enlace', { local_id: local, conectado }),

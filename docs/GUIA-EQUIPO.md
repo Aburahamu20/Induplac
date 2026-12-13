@@ -325,7 +325,15 @@ Es **el mismo dashboard en dos lugares**: **en la nube** (para todos, con login 
 
 **iPhone:** la app respeta los bordes de la pantalla (la "isla" de arriba y la barrita de abajo), así que la barra de pestañas no queda tapada. Apple no deja instalar con un botón: por eso en iPhone son 4 pasos.
 
-**En qué va:** ✅ se instala (tarea 58) · ✅ pantallas pensadas para el celular (tarea 59) · ✅ link para instalar con QR (tarea 62) · ⏳ **avisos en el celular cuando salta una alerta** (tarea 60) y **cuando una sede se queda sin conexión** (tarea 61), con Felipe.
+**Avisos en el celular (tareas 60 y 61):** en **Más → 🔔 Activar avisos**. Después de aceptar el permiso, te llega una notificación cuando:
+- hay una **alerta crítica nueva** en tus sedes (ej. "🔴 Alerta crítica · Planta — Índice UV: 9,5 UVI"), o
+- una sede **deja de enviar datos** por más de 30 min ("📡 Oficinas sin conexión"), y otra cuando **vuelve**.
+
+Al tocarla, se abre la app en Alertas o en Estado de las sedes. **Para qué sirve:** el jefe se entera aunque no tenga la app abierta. Y responde a "¿qué pasa si se cae?": la sede sigue funcionando con el Edge, y la nube avisa que no le llegan datos. En iPhone solo funciona con la app instalada.
+
+**Cómo funciona por dentro:** el celular le da a la API una "dirección" para avisarle (la suscripción), que se guarda en DynamoDB con tus sedes. Cuando la Lambda guarda una alerta nueva, llama a otra Lambda (`induplac-avisos`), que manda el aviso por **Web Push**, el estándar de los navegadores. EventBridge la despierta cada 5 min para revisar si alguna sede se cayó o volvió.
+
+**En qué va:** ✅ se instala (tarea 58) · ✅ pantallas pensadas para el celular (tarea 59) · ✅ link para instalar con QR (tarea 62) · ✅ avisos de alertas y de sede sin conexión (tareas 60 y 61).
 
 ---
 
