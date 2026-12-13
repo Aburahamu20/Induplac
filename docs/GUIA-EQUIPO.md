@@ -145,7 +145,11 @@ El sistema tiene tres estados:
 
 **¿Por qué no se duplica nada?** Porque cada resumen tiene una "llave" única: **sede + hora de inicio del intervalo**. Si AWS recibe dos veces el resumen de "Local 1, 10:15", lo reemplaza en vez de contarlo dos veces.
 
-**¿Y si lo que se cae es la Raspberry Pi?** El ESP32 guarda en su memoria unas **1.500 lecturas (~2 horas)** y las reenvía cuando la Pi vuelve.
+**¿Y si lo que se cae es la Raspberry Pi?** El ESP32 guarda en su memoria unas **1.500 lecturas (~2 horas)** y las reenvía cuando la Pi vuelve. En Wokwi son 50 lecturas, ~4 min, por la memoria del simulador.
+
+**¿Y si la Raspberry se rompe del todo?** La nube ya tiene casi todo, porque el Edge sube cada 30 s, y **avisa al celular** que la sede dejó de enviar datos. Se cambia por la Raspberry de repuesto, ya preparada con Ansible, y al prenderla **se restaura sola**: baja de la nube sus últimas 4 semanas y sus alertas, y las horas hombre siguen desde donde iban. **Para qué sirve:** la regla de energía necesita 4 semanas de historia. Sin esto, un Edge nuevo usaría el umbral fijo durante un mes y los contadores partirían de cero.
+
+**¿Y si se borra la nube?** Cada Edge le puede **devolver toda su historia** a la nube restaurada con un comando (`recuperar.py reenviar`), porque nunca borra sus intervalos.
 
 **¿Cómo se ve el dashboard sin internet?** Los operarios abren el dashboard **directamente desde el Edge** dentro de la red de la planta (por ejemplo, `http://<ip-del-edge>:8080`), con un **login de planta** que funciona sin internet. No necesita salir a internet.
 
@@ -550,7 +554,7 @@ Otras cosas que se pueden mostrar:
 > En la práctica, meses o años. Un año completo de resúmenes ocupa unos 21 MB, y la tarjeta de la Pi tiene unos 22 GB libres. El espacio no es el límite.
 
 **¿Y si se cae la Raspberry Pi?**
-> El ESP32 guarda unas 1.500 lecturas en memoria (cerca de 2 horas) y las reenvía cuando la Pi vuelve.
+> El ESP32 guarda unas 1.500 lecturas en memoria (cerca de 2 horas) y las reenvía cuando la Pi vuelve. Si la Pi se rompe del todo, se cambia por la de repuesto (ya preparada con Ansible) y al prenderla se restaura sola: baja de la nube sus últimas 4 semanas, sus alertas y sus contadores. La nube y el Edge se respaldan mutuamente.
 
 **¿Esto depende de un computador de ustedes?**
 > No. Cada sede tiene su propio Edge en una máquina virtual de AWS (EC2) que simula la Raspberry Pi. Se instala con Ansible igual en las dos y corre como servicio: arranca solo y se reinicia si falla. Si una sede se cae, la otra sigue funcionando. Lo único que corre en el navegador es Wokwi, que simula los sensores.

@@ -299,6 +299,44 @@ def guardar_alerta(a: dict) -> bool:
         return not existe
 
 
+# ---------- Recuperación (tarea 66) ----------
+
+def base_vacia(local_id: str) -> bool:
+    """¿Este Edge todavía no tiene ningún intervalo de la sede? (Edge nuevo o base perdida)"""
+    return not consultar("SELECT 1 FROM intervalos_15min WHERE local_id=? LIMIT 1", (local_id,))
+
+
+def guardar_intervalos_de_la_nube(local_id: str, filas: list[dict]) -> int:
+    """Intervalos bajados de la nube: ya están allá, así que entran marcados como sincronizados.
+    Si el Edge ya tenía uno de esos intervalos, se deja el suyo."""
+    with _lock:
+        n = 0
+        for f in filas:
+            cur = _con.execute(
+                "INSERT OR IGNORE INTO intervalos_15min (local_id, inicio_intervalo, datos, is_synced) VALUES (?,?,?,1)",
+                (local_id, f["inicio_intervalo"], json.dumps(f)),
+            )
+            n += cur.rowcount
+        _con.commit()
+        return n
+
+
+def guardar_alertas_de_la_nube(alertas_nube: list[dict]) -> int:
+    with _lock:
+        n = 0
+        for a in alertas_nube:
+            cur = _con.execute(
+                "INSERT OR IGNORE INTO alertas_local (id, local_id, variable, valor, umbral, regla, inicio_intervalo, "
+                "estado, reconocida_en, reconocida_por, comentario, is_synced) VALUES (?,?,?,?,?,?,?,?,?,?,?,1)",
+                (a["id"], a["local_id"], a.get("variable", ""), float(a.get("valor") or 0), float(a.get("umbral") or 0),
+                 a.get("regla") or "", a.get("inicio_intervalo") or "", a.get("estado") or "activa",
+                 a.get("reconocida_en"), a.get("reconocida_por"), a.get("comentario")),
+            )
+            n += cur.rowcount
+        _con.commit()
+        return n
+
+
 def alertas(local_id: str | None = None, estado: str | None = None) -> list[dict]:
     sql, p = "SELECT * FROM alertas_local WHERE 1=1", []
     if local_id:

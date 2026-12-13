@@ -27,6 +27,7 @@ import api_local
 import config
 import db
 import reglas
+from recuperar import RestauradorInicial
 from sincronizacion import Enlace
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)-7s %(name)s: %(message)s", datefmt="%H:%M:%S")
@@ -153,6 +154,9 @@ def main():
     except OSError as e:
         log.error("No se pudo abrir la API local en el puerto %s (%s); el Edge sigue sin ella.", config.API_PORT, e)
 
+    # Tarea 66: si este Edge es nuevo (base sin historia), baja la historia de la nube solo
+    restaurador = RestauradorInicial()
+
     log.info("Edge iniciado · locales %s · base %s", ",".join(config.LOCALES), config.DB.name)
     while not _parar.is_set():
         ahora = time.time()
@@ -161,6 +165,7 @@ def main():
             enlace.revisar()
             proximo_health = ahora + config.HEALTH_SEG
         if ahora >= proxima_sync:
+            restaurador.intentar(enlace)
             enlace.sincronizar(abiertos)
             proxima_sync = ahora + config.SYNC_SEG
         if ahora >= proximo_resumen:

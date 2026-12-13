@@ -71,6 +71,28 @@ sync: Enlace: 🟡 SINCRONIZANDO -> 🟢 ONLINE
 
 Se crea sola al arrancar. Tablas de `docs/modo-offline.md` §3.2: `lecturas_crudas` (30 días), `intervalos_15min` y `alertas_local` (con `is_synced`) y `contadores` (horas hombre). Para revisarla se puede usar *DB Browser for SQLite*.
 
+## Recuperación Edge ↔ nube (tarea 66)
+
+El Edge y la nube se respaldan mutuamente:
+
+- **Se rompió el Edge → el Edge nuevo se restaura solo.** Al arrancar, si su base no tiene intervalos de la sede, baja de la nube (`GET /edge/historia`, con la misma clave de ingesta) las **últimas 4 semanas + 1 día** de intervalos y alertas, marcados como ya sincronizados. Así la regla de energía (promedio de 4 semanas) y el dashboard de planta vuelven al tiro, y las **horas hombre continúan** desde el último valor. Si no hay internet, lo reintenta en cada vuelta sin frenar al Edge. No hay que correr nada.
+- **Se borró la nube → el Edge le devuelve su historia.** El Edge nunca borra sus intervalos. Una vez restaurada la nube:
+  ```bash
+  python recuperar.py reenviar --desde 2026-11-01            # todas las sedes de este Edge
+  python recuperar.py reenviar --desde 2026-11-01 --local local1
+  ```
+  Sube como **carga histórica** (`historico: true`): la nube no recalcula alertas viejas ni manda avisos al celular por ellas. Reenviar lo mismo dos veces no duplica nada (upsert).
+
+**Probar en una EC2 del Edge** (ej. `edge-oficinas`, por SSH):
+```bash
+sudo systemctl stop induplac-edge
+sudo -u induplac mv /opt/induplac/repo/edge/edge.db /opt/induplac/repo/edge/edge.db.antes   # "se rompió la base"
+sudo systemctl start induplac-edge
+sudo journalctl -u induplac-edge -f        # buscar: "historia restaurada desde la nube (N intervalos, M alertas)"
+# Reenviar la historia a la nube (idempotente, no duplica):
+cd /opt/induplac/repo/edge && sudo -u induplac /opt/induplac/venv/bin/python recuperar.py reenviar --desde 2026-12-01
+```
+
 ## API local y login de planta
 
 `edge_gateway.py` levanta la API en un hilo (puerto `API_PORT`, por defecto **8080**). Desde cualquier PC de la red de la planta: `http://<ip-de-la-raspberry>:8080`.
