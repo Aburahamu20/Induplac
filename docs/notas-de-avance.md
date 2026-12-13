@@ -1388,3 +1388,13 @@ Abraham (con Claude). Rama `feature/tarea-64-graficos`, [PR #104](https://github
 - **Causa:** el gráfico tomaba las horas de la primera serie (Oficinas) y emparejaba los valores por posición. Si una sede tenía menos intervalos, se cortaba el eje o los valores quedaban en la hora equivocada. Al gráfico de agua le pasaba lo mismo. El área estaba puesta solo para Planta.
 - **Arreglo** (`graficos.tsx`): una función `alinear` junta las horas de todas las sedes y pone cada valor en su hora; donde falta un dato queda un hueco. Las dos sedes llevan área. Si una sede tiene un solo dato, se dibuja el punto.
 - **Ojo para el examen:** en el Learner Lab hay pocos datos (Wokwi partió ~19:00), por eso el gráfico de 8 horas se ve corto y las tarjetas dicen "Sin promedio histórico aún". Se arregla cargando historia con `backend/scripts/simular_edge.py`, quedó para el 12/12 con Felipe.
+
+## 2026-12-12 — Respaldo diario de la nube a us-west-2 (tarea 65)
+
+Abraham (con Claude). Rama `feature/tarea-65-respaldo`, [PR #106](https://github.com/Aburahamu20/Induplac/pull/106). La puesta en marcha en AWS y el simulacro los hace Felipe.
+
+- **Para la defensa de "¿qué pasa si se borra AWS?":** Felipe propuso tener la nube duplicada en otra región. Abraham la consideró muy cara. Se eligió la estrategia **"respaldo y restauración"** de AWS (la más barata de las 4): se copian los **datos** a otra región, no los servidores. El Learner Lab permite **us-east-1 y us-west-2**, así que el respaldo queda en us-west-2.
+- **Lambda `induplac-respaldo`** (Python, solo boto3, EventBridge diario): copia cada tabla DynamoDB (datos con sus tipos + esquema para recrearla) y los usuarios de Cognito (sin contraseñas, que Cognito no entrega) a S3 en us-west-2 (`respaldos/AAAA-MM-DD/` + `manifiesto.json`). Activa PITR en las tablas que no lo tengan; hasta ahora solo alertas y auditoría lo tenían.
+- **`scripts/restaurar_respaldo.py`:** crea las tablas que falten, carga los datos y, con `--pool`, recrea los usuarios con grupo, sede y clave temporal. Muestra cuánto tardó. `--sufijo simulacro` restaura con otro nombre para el simulacro sin tocar nada real.
+- **Probado** con 8 pruebas y de punta a punta contra AWS simulado (moto): respaldo y restauración en us-west-2 sin perder tipos, con el usuario y su grupo.
+- **Corrección para la defensa:** el buffer del ESP32 del **diseño** es de ~1.500 lecturas (≈2 h, `modo-offline.md`). El de **Wokwi** es de 50 (≈4 min), por la memoria del simulador.
