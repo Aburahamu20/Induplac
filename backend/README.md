@@ -126,6 +126,55 @@ y reiniciar `npm run dev`.
 
 Cada vez que cambie el dashboard: `npm run build` y volver a subir `index.html` y `assets`.
 
+### 8. Avisos al celular (tareas 60 y 61)
+
+Cuando se crea una **alerta nueva**, o una **sede deja de enviar datos** (y cuando vuelve), llega una notificación al celular de quien activó los avisos en la app (Más → 🔔 Activar avisos). Cada persona recibe solo los avisos de sus sedes.
+
+```
+Alerta nueva ── induplac-api ──(invoca, sin esperar)──► induplac-avisos ──Web Push──► celulares
+EventBridge (cada 5 min) ───────────────────────────► induplac-avisos (¿sede caída o de vuelta?)
+App: POST /api/avisos (suscribirse) · POST /api/avisos/cancelar
+```
+
+**Puesta en marcha (una vez por lab, en `us-east-1`):**
+1. **Llaves VAPID** (en el PC, una vez): `npx web-push generate-vapid-keys`. La **pública** va en la variable del repo `VITE_VAPID_PUBLICA` (Settings → Secrets and variables → Actions → **Variables**). La **privada** va solo en la Lambda: nunca en el repo ni en el chat.
+2. **Tabla** `induplac-avisos`: partition key `id` (String), on-demand. Guarda los celulares suscritos (`sub#…`) y el último estado de cada sede (`estado#local1`).
+3. **Lambda** `induplac-avisos`: Node.js 22.x, rol **LabRole**, *Configuration → General*: timeout **30 s**. Variables de entorno: `VAPID_PUBLICA`, `VAPID_PRIVADA`, `VAPID_CONTACTO` (ej. `mailto:correo@duocuc.cl`). Opcionales: `TABLA_AVISOS`, `TABLA_INTERVALOS`, `MINUTOS_DESCONECTADO` (30). El código lo sube el deploy (`que = lambdas` o `todo`).
+4. **Lambda `induplac-api`**: agregar la variable `AVISOS_FUNCION = induplac-avisos`. Sin ella, la API funciona igual, pero no avisa.
+5. **EventBridge** → Rules → Create rule: *Schedule*, `rate(5 minutes)`, target la Lambda `induplac-avisos`.
+6. **Deploy** con `que = todo`, para que el dashboard incluya la llave pública y las Lambdas su código nuevo.
+
+**Probar:** en la consola de `induplac-avisos` → *Test*, con el evento `{"tipo": "prueba", "local_id": "local1"}`: manda un aviso de prueba a quienes ven Planta. Con `{"tipo": "revisar"}` revisa las sedes en el momento.
+
+**iPhone:** los avisos solo funcionan con la app instalada en la pantalla de inicio (iOS 16.4 o más). La Lambda siempre manda un aviso visible, porque iOS no acepta avisos silenciosos.
+
+### 9. Respaldo diario a otra región (tarea 65)
+
+Si se borra la nube (la cuenta, la región o el Learner Lab), se reconstruye desde una copia diaria guardada en **us-west-2**, la otra región que permite el lab. Es la estrategia **"respaldo y restauración"** de AWS: no se duplica toda la nube (caro), solo se guardan los datos en otra región.
+
+```
+EventBridge (1 vez al día) ──► induplac-respaldo ──► S3 en us-west-2: respaldos/AAAA-MM-DD/
+                                  · cada tabla DynamoDB (.jsonl.gz) + cómo crearla de nuevo
+                                  · usuarios de Cognito (sin contraseñas: Cognito no las entrega)
+                                  · activa PITR en las tablas que no lo tengan
+restaurar_respaldo.py (PC) ◄── lee el respaldo, crea las tablas, carga los datos y mide el tiempo
+```
+
+**Puesta en marcha (una vez por lab):**
+1. **S3 → Create bucket** en la región **us-west-2 (Oregon)**. Nombre único, ej. `induplac-respaldo-<iniciales><números>`. Dejar *Block all public access* activado. *Management → Lifecycle rule*: expirar objetos del prefijo `respaldos/` a los **30 días**.
+2. **Lambda → Create function** (en **us-east-1**): `induplac-respaldo`, **Python 3.12**, rol **LabRole**. Pegar el contenido de `backend/lambda_respaldo/lambda_function.py` y **Deploy** (después lo actualiza el deploy con `que = lambdas` o `todo`). *Configuration → General*: timeout **5 min**, memoria **512 MB**.
+3. Variables de entorno: `BUCKET_RESPALDO` = el bucket del paso 1, `REGION_RESPALDO` = `us-west-2`, `USER_POOL_ID` = el mismo de `induplac-api` (para respaldar usuarios).
+4. **Test** con el evento `{}`: debe responder con los registros de cada tabla, y en el bucket aparece `respaldos/<fecha>/` con un `manifiesto.json`. Si en `pitr` dice "activado ahora", la tabla quedó con PITR.
+5. **EventBridge → Rules → Create rule → Schedule**: `cron(0 7 * * ? *)` (07:00 UTC = 04:00 en Chile en verano), target `induplac-respaldo`.
+
+**Simulacro (para medir cuánto tarda en volver):** desde el PC, con las credenciales del lab y `pip install boto3`, en `backend/scripts`:
+```powershell
+python restaurar_respaldo.py --bucket NOMBRE --region-destino us-west-2 --revisar
+python restaurar_respaldo.py --bucket NOMBRE --region-destino us-west-2 --sufijo simulacro
+```
+El primero solo muestra qué hay. El segundo crea las tablas `…-simulacro` en us-west-2, sin tocar las reales, carga los datos y muestra cuánto tardó. Anotar ese tiempo para la defensa. Al terminar, **borrar las tablas `-simulacro`** de us-west-2.
+
+**Recuperación real:** crear la infraestructura de nuevo (pasos 1 a 8 de esta guía) y correr `restaurar_respaldo.py --region-destino us-east-1 --pool <nuevo user pool>`. Con `--pool`, los usuarios se recrean con sus grupos y sede, y una clave temporal que cada uno cambia en su primer login.
 ## Costos y cuidado del crédito
 - DynamoDB on-demand, Lambda y HTTP API: centavos para la demo.
 - Las credenciales del Learner Lab vencen (~4 h) y el lab se detiene solo; las tablas, la Lambda y la API **quedan**, solo hay que volver a hacer *Start Lab*.

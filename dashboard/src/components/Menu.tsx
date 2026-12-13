@@ -10,6 +10,7 @@ import { useSesion } from '../auth/sesion'
 import { ActivarMfa } from './ActivarMfa'
 import type { Aviso } from './estadoEnlace'
 import { conApp, esApp } from '../instalar'
+import { BotonAvisos } from './BotonAvisos'
 import { ENTRADAS, estadoCorto, ICONOS, nombreEntrada, SEDE, type Entrada, type Pantalla } from './pantallas'
 
 const PUNTO = { ok: 'bg-ok', aviso: 'bg-aviso' }
@@ -113,6 +114,13 @@ export function Menu({
             )
           })}
         </nav>
+
+        <BotonAvisos
+          irAInstalar={() => {
+            cerrar()
+            location.hash = 'instalar'
+          }}
+        />
 
         {conApp && !esApp() && (
           <button

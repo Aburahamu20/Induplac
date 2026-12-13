@@ -151,6 +151,8 @@ El sistema tiene tres estados:
 
 **¿Y si se borra la nube?** Cada Edge le puede **devolver toda su historia** a la nube restaurada con un comando (`recuperar.py reenviar`), porque nunca borra sus intervalos.
 
+**¿Y si se borra AWS entero?** (la cuenta, la región o el Learner Lab al terminar el ramo). La planta sigue igual que en OFFLINE, y la nube se reconstruye desde un **respaldo diario en otra región** (us-west-2). Una Lambda (`induplac-respaldo`) copia todos los días las tablas y los usuarios a un bucket S3 allá. Si se borra todo, un script (`restaurar_respaldo.py`) crea las tablas de nuevo, carga los datos y recrea los usuarios con una clave temporal. **Para qué sirve:** no perder la historia ni la auditoría, sin pagar una segunda nube completa. Es la versión barata de "tenerlo duplicado en otra región": se duplican los **datos**, no los servidores.
+
 **¿Cómo se ve el dashboard sin internet?** Los operarios abren el dashboard **directamente desde el Edge** dentro de la red de la planta (por ejemplo, `http://<ip-del-edge>:8080`), con un **login de planta** que funciona sin internet. No necesita salir a internet.
 
 ---
@@ -327,7 +329,15 @@ Es **el mismo dashboard en dos lugares**: **en la nube** (para todos, con login 
 
 **iPhone:** la app respeta los bordes de la pantalla (la "isla" de arriba y la barrita de abajo), así que la barra de pestañas no queda tapada. Apple no deja instalar con un botón: por eso en iPhone son 4 pasos.
 
-**En qué va:** ✅ se instala (tarea 58) · ✅ pantallas pensadas para el celular (tarea 59) · ✅ link para instalar con QR (tarea 62) · ⏳ **avisos en el celular cuando salta una alerta** (tarea 60) y **cuando una sede se queda sin conexión** (tarea 61), con Felipe.
+**Avisos en el celular (tareas 60 y 61):** en **Más → 🔔 Activar avisos**. Después de aceptar el permiso, te llega una notificación cuando:
+- hay una **alerta crítica nueva** en tus sedes (ej. "🔴 Alerta crítica · Planta — Índice UV: 9,5 UVI"), o
+- una sede **deja de enviar datos** por más de 30 min ("📡 Oficinas sin conexión"), y otra cuando **vuelve**.
+
+Al tocarla, se abre la app en Alertas o en Estado de las sedes. **Para qué sirve:** el jefe se entera aunque no tenga la app abierta. Y responde a "¿qué pasa si se cae?": la sede sigue funcionando con el Edge, y la nube avisa que no le llegan datos. En iPhone solo funciona con la app instalada.
+
+**Cómo funciona por dentro:** el celular le da a la API una "dirección" para avisarle (la suscripción), que se guarda en DynamoDB con tus sedes. Cuando la Lambda guarda una alerta nueva, llama a otra Lambda (`induplac-avisos`), que manda el aviso por **Web Push**, el estándar de los navegadores. EventBridge la despierta cada 5 min para revisar si alguna sede se cayó o volvió.
+
+**En qué va:** ✅ se instala (tarea 58) · ✅ pantallas pensadas para el celular (tarea 59) · ✅ link para instalar con QR (tarea 62) · ✅ avisos de alertas y de sede sin conexión (tareas 60 y 61).
 
 ---
 
@@ -555,6 +565,9 @@ Otras cosas que se pueden mostrar:
 
 **¿Y si se cae la Raspberry Pi?**
 > El ESP32 guarda unas 1.500 lecturas en memoria (cerca de 2 horas) y las reenvía cuando la Pi vuelve. Si la Pi se rompe del todo, se cambia por la de repuesto (ya preparada con Ansible) y al prenderla se restaura sola: baja de la nube sus últimas 4 semanas, sus alertas y sus contadores. La nube y el Edge se respaldan mutuamente.
+
+**¿Qué pasa si se borra AWS? ¿Por qué no lo tienen duplicado en otra región?**
+> La planta no se detiene: el Edge sigue operando y guarda todo. Para la nube elegimos la estrategia "respaldo y restauración" de AWS: todos los días copiamos las tablas y los usuarios a otra región (us-west-2) y, si se borra la nube, un script la vuelve a cargar. Duplicar toda la nube en otra región ("activo-activo") es lo más caro, y solo se justifica si la nube no puede caerse ni minutos. Aquí no hace falta, porque el Edge ya mantiene la operación de la planta. Lo probamos con un simulacro y medimos cuánto tarda en volver.
 
 **¿Esto depende de un computador de ustedes?**
 > No. Cada sede tiene su propio Edge en una máquina virtual de AWS (EC2) que simula la Raspberry Pi. Se instala con Ansible igual en las dos y corre como servicio: arranca solo y se reinicia si falla. Si una sede se cae, la otra sigue funcionando. Lo único que corre en el navegador es Wokwi, que simula los sensores.

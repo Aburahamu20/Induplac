@@ -39,6 +39,8 @@ export default defineConfig(({ mode }) => ({
         // para no mostrar datos viejos ni guardar sesiones en el celular.
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         navigateFallback: 'index.html',
+        // Avisos al celular (tareas 60 y 61): recibe y muestra las notificaciones
+        importScripts: ['avisos-sw.js'],
         runtimeCaching: [],
       },
     }),
