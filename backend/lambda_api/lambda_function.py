@@ -115,7 +115,7 @@ _cliente_lambda = None
 def avisar(alerta):
     """Pide mandar al celular una alerta recién creada (tarea 60). Nunca frena la ingesta."""
     global _cliente_lambda
-    if not avisos.FUNCION_AVISOS:
+    if not avisos.FUNCION_AVISOS or not avisos.es_reciente(alerta.get("inicio_intervalo")):
         return
     if _cliente_lambda is None:
         _cliente_lambda = boto3.client("lambda")

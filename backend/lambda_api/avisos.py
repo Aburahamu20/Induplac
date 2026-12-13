@@ -10,7 +10,7 @@
 import hashlib
 import json
 import os
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 FUNCION_AVISOS = os.environ.get("AVISOS_FUNCION", "")  # vacío = avisos apagados
 
@@ -48,6 +48,21 @@ def item_suscripcion(sub, quien, ahora=None):
 def es_nueva(respuesta_update):
     """update_item con ReturnValues=UPDATED_OLD: sin atributos viejos = la alerta no existía."""
     return not (respuesta_update or {}).get("Attributes")
+
+
+HORAS_RECIENTE = 2  # alertas más viejas (Edge que vuelve tras un corte largo, reenvío de historia) no avisan
+
+
+def es_reciente(inicio_intervalo, ahora=None, horas=HORAS_RECIENTE):
+    """Solo se avisa al celular de alertas de las últimas horas: si un Edge sube días atrasados
+    (o reenvía su historia a una nube restaurada), no llega una lluvia de avisos viejos."""
+    try:
+        t = datetime.fromisoformat(str(inicio_intervalo).replace("Z", "+00:00"))
+    except ValueError:
+        return False
+    if t.tzinfo is None:
+        t = t.replace(tzinfo=timezone.utc)
+    return (ahora or datetime.now(timezone.utc)) - t <= timedelta(hours=horas)
 
 
 def pedir_envio(cliente_lambda, alerta):

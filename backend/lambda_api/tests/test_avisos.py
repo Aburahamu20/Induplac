@@ -48,6 +48,13 @@ class PruebasAvisos(unittest.TestCase):
         self.assertTrue(A.es_nueva(None))
         self.assertFalse(A.es_nueva({"Attributes": {"estado": "activa"}}))
 
+    def test_solo_avisa_alertas_recientes(self):
+        from datetime import datetime, timezone
+        ahora = datetime(2026, 12, 12, 23, 0, tzinfo=timezone.utc)
+        self.assertTrue(A.es_reciente("2026-12-12T22:00:00Z", ahora))
+        self.assertFalse(A.es_reciente("2026-12-10T22:00:00Z", ahora))  # corte largo o reenvío de historia
+        self.assertFalse(A.es_reciente(None, ahora))
+
     def test_envio_asincrono_y_nunca_falla(self):
         A.FUNCION_AVISOS = "induplac-avisos"
         c = ClienteFalso()

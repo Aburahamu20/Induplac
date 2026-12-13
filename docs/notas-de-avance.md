@@ -1405,3 +1405,4 @@ Abraham y Felipe (con Claude). Rama `feature/tarea-60-61-avisos`, [PR #105](http
 - **Seguridad:** cada uno recibe solo sus sedes. Las suscripciones vencidas (404/410) se borran solas. El deploy se salta la Lambda si no existe en el lab. CI con pruebas y `npm audit` de la Lambda nueva.
 - **Probado:** 6 pruebas Python y 6 Node. En Chromium: permiso, conversión de la llave (65 bytes), envío de la suscripción a la API, y un aviso entregado al *service worker* que se muestra y abre `#alertas`. La suscripción real con el servicio de Google/Apple solo se puede probar en un celular, después del deploy.
 - **Puesta en marcha:** `backend/README.md` §8 (tabla, Lambda, variables, regla de EventBridge, deploy y evento de prueba).
+- **Ajuste (12/12):** solo se avisa al celular de alertas de las **últimas 2 horas**. Si un Edge vuelve de un corte largo o reenvía su historia a una nube restaurada (tarea 66), no llega una lluvia de avisos viejos.
