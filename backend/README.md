@@ -125,6 +125,34 @@ y reiniciar `npm run dev`.
 
 Cada vez que cambie el dashboard: `npm run build` y volver a subir `index.html` y `assets`.
 
+### 9. Respaldo diario a otra región (tarea 65)
+
+Si se borra la nube (la cuenta, la región o el Learner Lab), se reconstruye desde una copia diaria guardada en **us-west-2**, la otra región que permite el lab. Es la estrategia **"respaldo y restauración"** de AWS: no se duplica toda la nube (caro), solo se guardan los datos en otra región.
+
+```
+EventBridge (1 vez al día) ──► induplac-respaldo ──► S3 en us-west-2: respaldos/AAAA-MM-DD/
+                                  · cada tabla DynamoDB (.jsonl.gz) + cómo crearla de nuevo
+                                  · usuarios de Cognito (sin contraseñas: Cognito no las entrega)
+                                  · activa PITR en las tablas que no lo tengan
+restaurar_respaldo.py (PC) ◄── lee el respaldo, crea las tablas, carga los datos y mide el tiempo
+```
+
+**Puesta en marcha (una vez por lab):**
+1. **S3 → Create bucket** en la región **us-west-2 (Oregon)**. Nombre único, ej. `induplac-respaldo-<iniciales><números>`. Dejar *Block all public access* activado. *Management → Lifecycle rule*: expirar objetos del prefijo `respaldos/` a los **30 días**.
+2. **Lambda → Create function** (en **us-east-1**): `induplac-respaldo`, **Python 3.12**, rol **LabRole**. Pegar el contenido de `backend/lambda_respaldo/lambda_function.py` y **Deploy** (después lo actualiza el deploy con `que = lambdas` o `todo`). *Configuration → General*: timeout **5 min**, memoria **512 MB**.
+3. Variables de entorno: `BUCKET_RESPALDO` = el bucket del paso 1, `REGION_RESPALDO` = `us-west-2`, `USER_POOL_ID` = el mismo de `induplac-api` (para respaldar usuarios).
+4. **Test** con el evento `{}`: debe responder con los registros de cada tabla, y en el bucket aparece `respaldos/<fecha>/` con un `manifiesto.json`. Si en `pitr` dice "activado ahora", la tabla quedó con PITR.
+5. **EventBridge → Rules → Create rule → Schedule**: `cron(0 7 * * ? *)` (07:00 UTC = 04:00 en Chile en verano), target `induplac-respaldo`.
+
+**Simulacro (para medir cuánto tarda en volver):** desde el PC, con las credenciales del lab y `pip install boto3`, en `backend/scripts`:
+```powershell
+python restaurar_respaldo.py --bucket NOMBRE --region-destino us-west-2 --revisar
+python restaurar_respaldo.py --bucket NOMBRE --region-destino us-west-2 --sufijo simulacro
+```
+El primero solo muestra qué hay. El segundo crea las tablas `…-simulacro` en us-west-2, sin tocar las reales, carga los datos y muestra cuánto tardó. Anotar ese tiempo para la defensa. Al terminar, **borrar las tablas `-simulacro`** de us-west-2.
+
+**Recuperación real:** crear la infraestructura de nuevo (pasos 1 a 8 de esta guía) y correr `restaurar_respaldo.py --region-destino us-east-1 --pool <nuevo user pool>`. Con `--pool`, los usuarios se recrean con sus grupos y sede, y una clave temporal que cada uno cambia en su primer login.
+
 ## Costos y cuidado del crédito
 - DynamoDB on-demand, Lambda y HTTP API: centavos para la demo.
 - Las credenciales del Learner Lab vencen (~4 h) y el lab se detiene solo; las tablas, la Lambda y la API **quedan**, solo hay que volver a hacer *Start Lab*.
