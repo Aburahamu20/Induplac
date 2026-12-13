@@ -58,6 +58,8 @@ Cabecera obligatoria: `x-induplac-key: <CLAVE_INGESTA>`. Lote de hasta 50 regist
 
 ## Puesta en marcha en el Learner Lab (paso a paso)
 
+> **Desde el 12/12 (tarea 68), todo esto se hace con un comando:** `bash infra/desplegar.sh` en AWS CloudShell. Ver [`infra/README.md`](../infra/README.md). Los pasos de abajo quedan para entender cada pieza o arreglar una sola a mano.
+
 Todo en la cuenta de **una** persona, región **us-east-1**.
 
 ### 1. Tablas DynamoDB (Capacity mode: On-demand)
@@ -174,7 +176,7 @@ python restaurar_respaldo.py --bucket NOMBRE --region-destino us-west-2 --sufijo
 ```
 El primero solo muestra qué hay. El segundo crea las tablas `…-simulacro` en us-west-2, sin tocar las reales, carga los datos y muestra cuánto tardó. Anotar ese tiempo para la defensa. Al terminar, **borrar las tablas `-simulacro`** de us-west-2.
 
-**Recuperación real:** crear la infraestructura de nuevo (pasos 1 a 8 de esta guía) y correr `restaurar_respaldo.py --region-destino us-east-1 --pool <nuevo user pool>`. Con `--pool`, los usuarios se recrean con sus grupos y sede, y una clave temporal que cada uno cambia en su primer login.
+**Recuperación real:** crear la infraestructura de nuevo (`infra/desplegar.sh`, o los pasos 1 a 8 de esta guía) y correr `restaurar_respaldo.py --region-destino us-east-1 --pool <nuevo user pool>`. Con `--pool`, los usuarios se recrean con sus grupos y sede, y una clave temporal que cada uno cambia en su primer login.
 ### 10. Sesión recordada en el celular (tarea 67)
 
 El dashboard usa el **refresh token** de Cognito para que la sesión siga abierta sin pedir la clave cada hora (casilla "Mantener la sesión iniciada"). Revisar en **Cognito → User pool → App clients → (el cliente del dashboard) → Edit**:

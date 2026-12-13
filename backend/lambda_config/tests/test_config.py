@@ -28,12 +28,17 @@ except ImportError:  # pragma: no cover
 
 class BaseFalsa:
     filas = {}
+    ejecutadas = []
 
     def __init__(self, **_):
         self.columns = []
 
     def run(self, sql, **p):
         s = " ".join(sql.split())
+        if not p and (s.startswith("CREATE TABLE") or s.startswith("INSERT INTO")):
+            BaseFalsa.ejecutadas.append(s.split("(")[0].strip())
+            self.columns = []
+            return []
         if s.startswith("SELECT advertencia, alerta FROM umbrales"):
             f = self.filas.get((p["l"], p["v"]))
             self.columns = [{"name": "advertencia"}, {"name": "alerta"}]
@@ -108,6 +113,20 @@ class TestConfig(unittest.TestCase):
         self.assertEqual(self.put("/config/umbrales", "[admin-sede]", "planta")[0], 403)
         c, b = self.put("/config/umbrales", "[admin-general]", "todas")
         self.assertEqual((c, b["copiados"]), (200, ["local1:uv"]))
+
+    def test_inicializar_bd(self):
+        BaseFalsa.ejecutadas = []
+        r = self.C.lambda_handler({"accion": "inicializar_bd"}, None)
+        self.assertTrue(r["ok"])
+        self.assertEqual(len(BaseFalsa.ejecutadas), 8)  # 4 tablas + 4 cargas de datos
+        self.assertEqual(r["umbrales_copiados"], ["local1:uv"])
+        self.assertEqual(self.copias[0]["actualizado_por"], "sistema")
+
+    def test_inicializar_no_se_llama_desde_la_api(self):
+        BaseFalsa.ejecutadas = []
+        r = self.C.lambda_handler({"rawPath": "/config/umbrales", "body": '{"accion": "inicializar_bd"}',
+                                   "requestContext": {"http": {"method": "GET"}}}, None)
+        self.assertEqual((r["statusCode"], BaseFalsa.ejecutadas), (403, []))
 
     def test_options_sin_rds(self):
         r = self.C.lambda_handler({"rawPath": "/config/umbrales", "requestContext": {"http": {"method": "OPTIONS"}}}, None)
