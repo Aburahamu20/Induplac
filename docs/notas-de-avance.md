@@ -1388,3 +1388,21 @@ Abraham (con Claude). Rama `feature/tarea-64-graficos`, [PR #104](https://github
 - **Causa:** el gráfico tomaba las horas de la primera serie (Oficinas) y emparejaba los valores por posición. Si una sede tenía menos intervalos, se cortaba el eje o los valores quedaban en la hora equivocada. Al gráfico de agua le pasaba lo mismo. El área estaba puesta solo para Planta.
 - **Arreglo** (`graficos.tsx`): una función `alinear` junta las horas de todas las sedes y pone cada valor en su hora; donde falta un dato queda un hueco. Las dos sedes llevan área. Si una sede tiene un solo dato, se dibuja el punto.
 - **Ojo para el examen:** en el Learner Lab hay pocos datos (Wokwi partió ~19:00), por eso el gráfico de 8 horas se ve corto y las tarjetas dicen "Sin promedio histórico aún". Se arregla cargando historia con `backend/scripts/simular_edge.py`, quedó para el 12/12 con Felipe.
+
+## 2026-12-12 — Avisos al celular: alertas y sedes sin conexión (tareas 60 y 61)
+
+Abraham y Felipe (con Claude). Rama `feature/tarea-60-61-avisos`, [PR #105](https://github.com/Aburahamu20/Induplac/pull/105).
+
+- **Pedido de Abraham:** que las alertas lleguen como notificación al celular, y que avise si una sede se queda sin conexión.
+- **Diseño:**
+  - La Lambda `induplac-api` (Python) guarda las suscripciones (`POST /api/avisos`, tabla `induplac-avisos`, con las sedes del token) y, cuando guarda una alerta **nueva** (`ReturnValues=UPDATED_OLD`), invoca sin esperar a la Lambda nueva `induplac-avisos`.
+  - `induplac-avisos` es Node.js 22, porque la librería `web-push` es JavaScript puro. En Python habría que compilar `cryptography` para Lambda.
+  - EventBridge cada 5 min: misma regla que `/api/estado` (30 min sin datos), con el estado guardado para avisar **una vez** al caer y otra al volver.
+- **Decisiones:**
+  - Sin DynamoDB Streams, porque la Lambda ya sabe cuándo crea una alerta.
+  - Cancelar es `POST /api/avisos/cancelar` y no `DELETE`, porque el CORS de la API Gateway solo permite GET/POST.
+  - La llave privada VAPID vive solo en la Lambda. La pública va en la variable del repo `VITE_VAPID_PUBLICA`.
+- **Seguridad:** cada uno recibe solo sus sedes. Las suscripciones vencidas (404/410) se borran solas. El deploy se salta la Lambda si no existe en el lab. CI con pruebas y `npm audit` de la Lambda nueva.
+- **Probado:** 6 pruebas Python y 6 Node. En Chromium: permiso, conversión de la llave (65 bytes), envío de la suscripción a la API, y un aviso entregado al *service worker* que se muestra y abre `#alertas`. La suscripción real con el servicio de Google/Apple solo se puede probar en un celular, después del deploy.
+- **Puesta en marcha:** `backend/README.md` §8 (tabla, Lambda, variables, regla de EventBridge, deploy y evento de prueba).
+- **Ajuste (12/12):** solo se avisa al celular de alertas de las **últimas 2 horas**. Si un Edge vuelve de un corte largo o reenvía su historia a una nube restaurada (tarea 66), no llega una lluvia de avisos viejos.

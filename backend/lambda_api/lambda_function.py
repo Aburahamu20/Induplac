@@ -27,6 +27,8 @@ Variables de entorno:
   USER_POOL_ID      user pool de Cognito (por defecto el del lab de Felipe)
   TABLA_UMBRALES    (por defecto induplac-umbrales): copia de los umbrales de RDS
   CLAVE_INGESTA     clave compartida con el Edge (nunca en el repo)
+  TABLA_AVISOS      (por defecto induplac-avisos): celulares suscritos a los avisos (tarea 60)
+  AVISOS_FUNCION    nombre de la Lambda que manda los avisos (induplac-avisos); vacío = sin avisos
 
 Login: API Gateway valida el IdToken de Cognito (authorizer JWT `cognito-jwt` en
 ANY /api/{proxy+}) y entrega los datos del usuario en
@@ -59,6 +61,7 @@ except Exception:  # sin base de zonas horarias: Chile en horario de verano (UTC
 dynamo = boto3.resource("dynamodb")
 T_INT = dynamo.Table(os.environ.get("TABLA_INTERVALOS", "induplac-intervalos"))
 T_ALE = dynamo.Table(os.environ.get("TABLA_ALERTAS", "induplac-alertas"))
+T_AVI = dynamo.Table(os.environ.get("TABLA_AVISOS", "induplac-avisos"))
 CLAVE_INGESTA = os.environ.get("CLAVE_INGESTA", "")
 USER_POOL_ID = os.environ.get("USER_POOL_ID", "us-east-1_BBaCiAwOt")
 _usuarios = None
@@ -103,6 +106,21 @@ CORS = {
 
 
 # ---------------- quién es el usuario (token de Cognito) ----------------
+
+import avisos  # noqa: E402
+
+_cliente_lambda = None
+
+
+def avisar(alerta):
+    """Pide mandar al celular una alerta recién creada (tarea 60). Nunca frena la ingesta."""
+    global _cliente_lambda
+    if not avisos.FUNCION_AVISOS or not avisos.es_reciente(alerta.get("inicio_intervalo")):
+        return
+    if _cliente_lambda is None:
+        _cliente_lambda = boto3.client("lambda")
+    avisos.pedir_envio(_cliente_lambda, alerta)
+
 
 from permisos import (  # noqa: E402
     GRUPOS_TODAS_LAS_SEDES, PUEDEN_RECONOCER, VEN_AUDITORIA, VEN_HISTORICO, perfil, puede_configurar,
@@ -308,7 +326,7 @@ def recibir_auditoria_edge(evento):
 
 def guardar_alerta(local_id, variable, valor, umbral, regla, inicio):
     """Upsert por local + variable + inicio_intervalo: la misma alerta nunca se duplica (ADR-06)."""
-    T_ALE.update_item(
+    r = T_ALE.update_item(
         Key={"local_id": local_id, "id": f"{local_id}:{variable}:{inicio}"},
         # Nombres con # porque varios (variable, estado, valor...) son palabras reservadas de DynamoDB
         UpdateExpression="SET #v=:v, #n=:n, #x=:x, #u=:u, #r=:r, #i=:i, "
@@ -319,7 +337,11 @@ def guardar_alerta(local_id, variable, valor, umbral, regla, inicio):
             ":v": variable, ":n": "critico", ":x": float(valor), ":u": float(umbral), ":r": regla,
             ":i": inicio, ":e": "activa", ":o": "lambda",
         }),
+        ReturnValues="UPDATED_OLD",
     )
+    if avisos.es_nueva(r):  # solo la primera vez: el mismo intervalo no vuelve a avisar
+        avisar({"local_id": local_id, "variable": variable, "valor": float(valor), "umbral": float(umbral),
+                "regla": regla, "inicio_intervalo": inicio})
 
 
 def guardar_alerta_edge(local_id, a):
@@ -336,13 +358,20 @@ def guardar_alerta_edge(local_id, a):
         expr = expr.replace("#e=if_not_exists(#e, :e)", "#e=:e, reconocida_en=:t, reconocida_por=:p, comentario=:c")
         valores[":e"], valores[":t"] = "reconocida", a.get("reconocida_en")
         valores[":p"], valores[":c"] = a.get("reconocida_por"), a.get("comentario")
-    T_ALE.update_item(
+    r = T_ALE.update_item(
         Key={"local_id": local_id, "id": a["id"]},
         UpdateExpression=expr,
         ExpressionAttributeNames={"#v": "variable", "#n": "nivel", "#x": "valor", "#u": "umbral", "#r": "regla",
                                   "#i": "inicio_intervalo", "#e": "estado", "#o": "origen"},
         ExpressionAttributeValues=a_decimal(valores),
+        ReturnValues="UPDATED_OLD",
     )
+    # Alerta del Edge que llega por primera vez a la nube y sigue activa: avisar al celular.
+    # (Si el Edge estuvo sin internet, llega al reconectar: el aviso sale en ese momento.)
+    if avisos.es_nueva(r) and valores[":e"] == "activa":
+        avisar({"local_id": local_id, "variable": a.get("variable"), "valor": float(a.get("valor", 0)),
+                "umbral": float(a.get("umbral", 0)), "regla": a.get("regla", ""),
+                "inicio_intervalo": a.get("inicio_intervalo")})
 
 
 def evaluar_alertas(local_id, r):
@@ -671,6 +700,23 @@ def rutas_usuarios(metodo, partes, evento, quien):
 
 # ---------------- enrutador ----------------
 
+def rutas_avisos(cancelar, evento, quien):
+    """POST /api/avisos: guarda el celular para recibir avisos de sus sedes.
+    POST /api/avisos/cancelar: deja de avisarle a ese celular."""
+    cuerpo = json.loads(evento.get("body") or "{}")
+    if cancelar:
+        endpoint = str(cuerpo.get("endpoint", ""))
+        if not endpoint:
+            return error(400, "DATOS_INVALIDOS", "Falta el endpoint.")
+        T_AVI.delete_item(Key={"id": avisos.id_suscripcion(endpoint)})
+        return respuesta(200, {"ok": True})
+    sub, problema = avisos.validar(cuerpo)
+    if problema:
+        return error(400, "DATOS_INVALIDOS", problema)
+    T_AVI.put_item(Item=avisos.item_suscripcion(sub, quien))
+    return respuesta(201, {"ok": True, "locales": quien["locales"]})
+
+
 def lambda_handler(evento, _contexto):
     metodo = evento.get("requestContext", {}).get("http", {}).get("method", "GET")
     ruta = (evento.get("rawPath") or "/").rstrip("/") or "/"
@@ -713,6 +759,9 @@ def lambda_handler(evento, _contexto):
             return respuesta(200, UMB.lista(quien["locales"]))
         if metodo == "POST" and ruta == "/api/umbrales/simulacion":
             return simular(evento, quien)
+        # POST (no DELETE): el CORS de la API Gateway solo permite GET y POST
+        if metodo == "POST" and ruta in ("/api/avisos", "/api/avisos/cancelar"):
+            return rutas_avisos(ruta.endswith("/cancelar"), evento, quien)
         if partes[:2] == ["api", "usuarios"]:
             return rutas_usuarios(metodo, partes, evento, quien)
         return error(404, "RUTA_NO_EXISTE", f"{metodo} {ruta}")
