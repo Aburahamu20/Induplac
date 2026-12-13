@@ -1389,6 +1389,15 @@ Abraham (con Claude). Rama `feature/tarea-64-graficos`, [PR #104](https://github
 - **Arreglo** (`graficos.tsx`): una función `alinear` junta las horas de todas las sedes y pone cada valor en su hora; donde falta un dato queda un hueco. Las dos sedes llevan área. Si una sede tiene un solo dato, se dibuja el punto.
 - **Ojo para el examen:** en el Learner Lab hay pocos datos (Wokwi partió ~19:00), por eso el gráfico de 8 horas se ve corto y las tarjetas dicen "Sin promedio histórico aún". Se arregla cargando historia con `backend/scripts/simular_edge.py`, quedó para el 12/12 con Felipe.
 
+## 2026-12-12 — Edge y nube se respaldan mutuamente (tarea 66)
+
+Abraham (con Claude). Rama `feature/tarea-66-edge-recuperar`, [PR #107](https://github.com/Aburahamu20/Induplac/pull/107). La prueba en el lab la hace Felipe.
+
+- **Pedido de Abraham:** que todo sea automático, para la defensa de "¿qué pasa si se borra AWS?" y "¿si se rompe el Edge?".
+- **Edge nuevo → se restaura solo:** al arrancar con la base vacía y con enlace, baja de la nube (`GET /edge/historia`, clave de ingesta, de a 7 días) las últimas 4 semanas + 1 día de intervalos y alertas, ya marcados como sincronizados. Con eso vuelve la regla de energía (promedio de 4 semanas) y el dashboard de planta. Las horas hombre continúan desde el último valor de la nube. Si no hay internet, reintenta sin frenar al Edge. Solo hay que cambiar el equipo: el repuesto se deja preparado con Ansible.
+- **Nube restaurada → el Edge le devuelve su historia:** `python recuperar.py reenviar --desde AAAA-MM-DD`. El Edge nunca borra sus intervalos. Se sube como carga histórica (`historico: true`), así la nube no recalcula alertas viejas. Es idempotente.
+- **Probado:** 8 pruebas nuevas del Edge (68 en total) y la ruta de la API contra AWS simulado (moto): 200 intervalos, alerta, 401 sin clave y 400 con más de 8 días.
+- **Para el examen:** el buffer del ESP32 es de ~1.500 lecturas (≈2 h) en el diseño y de 50 (≈4 min) en Wokwi. Eso es lo único que se pierde si el Edge está caído más tiempo.
 ## 2026-12-12 — Respaldo diario de la nube a us-west-2 (tarea 65)
 
 Abraham (con Claude). Rama `feature/tarea-65-respaldo`, [PR #106](https://github.com/Aburahamu20/Induplac/pull/106). La puesta en marcha en AWS y el simulacro los hace Felipe.

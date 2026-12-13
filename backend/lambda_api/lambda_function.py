@@ -274,6 +274,42 @@ def ingesta(evento):
     return respuesta(200, {"recibidos": len(registros), "alertas": alertas})
 
 
+MAX_DIAS_HISTORIA = 8  # por llamada: el Edge pide de a 7 días (respuesta < 1 MB)
+
+
+def ventana_historia(desde, hasta):
+    """Valida el rango que pide el Edge. Devuelve un texto de error o None."""
+    try:
+        d, h = leer_iso(desde), leer_iso(hasta)
+    except (TypeError, ValueError):
+        return "desde y hasta deben ser fechas ISO."
+    if h < d:
+        return "hasta es anterior a desde."
+    if h - d > timedelta(days=MAX_DIAS_HISTORIA):
+        return f"Máximo {MAX_DIAS_HISTORIA} días por llamada."
+    return None
+
+
+def historia_edge(evento):
+    """GET /edge/historia?local_id=&desde=&hasta= (tarea 66): un Edge NUEVO, con la base vacía,
+    recupera desde la nube sus intervalos y alertas para volver a operar con las mismas reglas
+    (promedio de 4 semanas) y sus contadores. Usa la clave del Edge (como /intervalos), no un token."""
+    cab = {k.lower(): v for k, v in (evento.get("headers") or {}).items()}
+    if not CLAVE_INGESTA or cab.get("x-induplac-key") != CLAVE_INGESTA:
+        return error(401, "NO_AUTORIZADO", "Clave de ingesta inválida.")
+    q = evento.get("queryStringParameters") or {}
+    local_id, desde, hasta = q.get("local_id"), q.get("desde"), q.get("hasta")
+    if local_id not in IDS_LOCALES:
+        return error(400, "PARAMETROS", "local_id inválido.")
+    problema = ventana_historia(desde, hasta)
+    if problema:
+        return error(400, "PARAMETROS", problema)
+    filas = [{k: v for k, v in i.items() if k not in ("recibido_en",)} for i in intervalos(local_id, desde, hasta)]
+    alertas = [a for a in T_ALE.query(KeyConditionExpression=Key("local_id").eq(local_id))["Items"]
+               if desde <= str(a.get("inicio_intervalo", "")) <= hasta]
+    return respuesta(200, {"local_id": local_id, "intervalos": filas, "alertas": alertas})
+
+
 MARCA_EDGE = "edge-recibido"  # partición con los ids del Edge ya recibidos (para no duplicar)
 
 
@@ -734,6 +770,8 @@ def lambda_handler(evento, _contexto):
             return respuesta(200, {"ok": True})
         if metodo == "POST" and ruta == "/intervalos":
             return ingesta(evento)
+        if metodo == "GET" and ruta == "/edge/historia":
+            return historia_edge(evento)
         if metodo == "POST" and ruta == "/auditoria/edge":
             return recibir_auditoria_edge(evento)
         # Todo /api/* pasa por el authorizer JWT: sin grupo o sede válidos no se ve nada

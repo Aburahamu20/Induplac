@@ -145,9 +145,11 @@ El sistema tiene tres estados:
 
 **¿Por qué no se duplica nada?** Porque cada resumen tiene una "llave" única: **sede + hora de inicio del intervalo**. Si AWS recibe dos veces el resumen de "Local 1, 10:15", lo reemplaza en vez de contarlo dos veces.
 
-**¿Y si lo que se cae es la Raspberry Pi?** El ESP32 guarda en su memoria unas **1.500 lecturas (~2 horas)** y las reenvía cuando la Pi vuelve.
+**¿Y si lo que se cae es la Raspberry Pi?** El ESP32 guarda en su memoria unas **1.500 lecturas (~2 horas)** y las reenvía cuando la Pi vuelve. En Wokwi son 50 lecturas, ~4 min, por la memoria del simulador.
 
-**¿Y si se borra AWS entero?** (la cuenta, la región o el Learner Lab al terminar el ramo). La planta sigue igual que en OFFLINE, y la nube se reconstruye desde un **respaldo diario en otra región** (us-west-2). Una Lambda (`induplac-respaldo`) copia todos los días las tablas y los usuarios a un bucket S3 allá. Si se borra todo, un script (`restaurar_respaldo.py`) crea las tablas de nuevo, carga los datos y recrea los usuarios con una clave temporal. **Para qué sirve:** no perder la historia ni la auditoría, sin pagar una segunda nube completa. Es la versión barata de "tenerlo duplicado en otra región": se duplican los **datos**, no los servidores.
+**¿Y si la Raspberry se rompe del todo?** La nube ya tiene casi todo, porque el Edge sube cada 30 s, y **avisa al celular** que la sede dejó de enviar datos. Se cambia por la Raspberry de repuesto, ya preparada con Ansible, y al prenderla **se restaura sola**: baja de la nube sus últimas 4 semanas y sus alertas, y las horas hombre siguen desde donde iban. **Para qué sirve:** la regla de energía necesita 4 semanas de historia. Sin esto, un Edge nuevo usaría el umbral fijo durante un mes y los contadores partirían de cero.
+
+**¿Y si se borra AWS entero?** (la cuenta, la región o el Learner Lab al terminar el ramo). La planta sigue igual que en OFFLINE, y la nube se reconstruye desde un **respaldo diario en otra región** (us-west-2). Una Lambda (`induplac-respaldo`) copia todos los días las tablas y los usuarios a un bucket S3 allá. Si se borra todo, un script (`restaurar_respaldo.py`) crea las tablas de nuevo, carga los datos y recrea los usuarios con una clave temporal. **Para qué sirve:** no perder la historia ni la auditoría, sin pagar una segunda nube completa. Es la versión barata de "tenerlo duplicado en otra región": se duplican los **datos**, no los servidores. Además, cada Edge le puede **devolver toda su historia** a la nube restaurada con un comando (`recuperar.py reenviar`), porque nunca borra sus intervalos.
 
 **¿Cómo se ve el dashboard sin internet?** Los operarios abren el dashboard **directamente desde el Edge** dentro de la red de la planta (por ejemplo, `http://<ip-del-edge>:8080`), con un **login de planta** que funciona sin internet. No necesita salir a internet.
 
@@ -560,7 +562,7 @@ Otras cosas que se pueden mostrar:
 > En la práctica, meses o años. Un año completo de resúmenes ocupa unos 21 MB, y la tarjeta de la Pi tiene unos 22 GB libres. El espacio no es el límite.
 
 **¿Y si se cae la Raspberry Pi?**
-> El ESP32 guarda unas 1.500 lecturas en memoria (cerca de 2 horas) y las reenvía cuando la Pi vuelve.
+> El ESP32 guarda unas 1.500 lecturas en memoria (cerca de 2 horas) y las reenvía cuando la Pi vuelve. Si la Pi se rompe del todo, se cambia por la de repuesto (ya preparada con Ansible) y al prenderla se restaura sola: baja de la nube sus últimas 4 semanas, sus alertas y sus contadores. La nube y el Edge se respaldan mutuamente.
 
 **¿Qué pasa si se borra AWS? ¿Por qué no lo tienen duplicado en otra región?**
 > La planta no se detiene: el Edge sigue operando y guarda todo. Para la nube elegimos la estrategia "respaldo y restauración" de AWS: todos los días copiamos las tablas y los usuarios a otra región (us-west-2) y, si se borra la nube, un script la vuelve a cargar. Duplicar toda la nube en otra región ("activo-activo") es lo más caro, y solo se justifica si la nube no puede caerse ni minutos. Aquí no hace falta, porque el Edge ya mantiene la operación de la planta. Lo probamos con un simulacro y medimos cuánto tarda en volver.

@@ -54,6 +54,7 @@ Cabecera obligatoria: `x-induplac-key: <CLAVE_INGESTA>`. Lote de hasta 50 regist
 - `historico: true` guarda sin evaluar alertas (carga inicial de historia).
 - `alertas` (opcional): alertas que generó el Edge, también sin internet. Se guardan con `origen = edge` y el mismo id `local_id:variable:inicio_intervalo`, así no se duplican con las que evalúa la Lambda. Si llegan como `reconocida`, se respeta.
 - Cada intervalo nuevo se evalúa con las reglas de §8.2; las alertas se guardan con la llave `local_id:variable:inicio_intervalo` (ADR-06).
+- **`GET /edge/historia?local_id=&desde=&hasta=`** (tarea 66), con la misma cabecera `x-induplac-key`: devuelve los intervalos y las alertas de la sede en ese rango (máximo 8 días por llamada). La usa un **Edge nuevo** para restaurarse solo desde la nube (`edge/recuperar.py`). Para devolverle la historia a una nube restaurada, el Edge reenvía por `POST /intervalos` con `historico: true`.
 
 ## Puesta en marcha en el Learner Lab (paso a paso)
 
