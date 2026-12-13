@@ -147,6 +147,8 @@ El sistema tiene tres estados:
 
 **¿Y si lo que se cae es la Raspberry Pi?** El ESP32 guarda en su memoria unas **1.500 lecturas (~2 horas)** y las reenvía cuando la Pi vuelve.
 
+**¿Y si se borra AWS entero?** (la cuenta, la región o el Learner Lab al terminar el ramo). La planta sigue igual que en OFFLINE, y la nube se reconstruye desde un **respaldo diario en otra región** (us-west-2). Una Lambda (`induplac-respaldo`) copia todos los días las tablas y los usuarios a un bucket S3 allá. Si se borra todo, un script (`restaurar_respaldo.py`) crea las tablas de nuevo, carga los datos y recrea los usuarios con una clave temporal. **Para qué sirve:** no perder la historia ni la auditoría, sin pagar una segunda nube completa. Es la versión barata de "tenerlo duplicado en otra región": se duplican los **datos**, no los servidores.
+
 **¿Cómo se ve el dashboard sin internet?** Los operarios abren el dashboard **directamente desde el Edge** dentro de la red de la planta (por ejemplo, `http://<ip-del-edge>:8080`), con un **login de planta** que funciona sin internet. No necesita salir a internet.
 
 ---
@@ -559,6 +561,9 @@ Otras cosas que se pueden mostrar:
 
 **¿Y si se cae la Raspberry Pi?**
 > El ESP32 guarda unas 1.500 lecturas en memoria (cerca de 2 horas) y las reenvía cuando la Pi vuelve.
+
+**¿Qué pasa si se borra AWS? ¿Por qué no lo tienen duplicado en otra región?**
+> La planta no se detiene: el Edge sigue operando y guarda todo. Para la nube elegimos la estrategia "respaldo y restauración" de AWS: todos los días copiamos las tablas y los usuarios a otra región (us-west-2) y, si se borra la nube, un script la vuelve a cargar. Duplicar toda la nube en otra región ("activo-activo") es lo más caro, y solo se justifica si la nube no puede caerse ni minutos. Aquí no hace falta, porque el Edge ya mantiene la operación de la planta. Lo probamos con un simulacro y medimos cuánto tarda en volver.
 
 **¿Esto depende de un computador de ustedes?**
 > No. Cada sede tiene su propio Edge en una máquina virtual de AWS (EC2) que simula la Raspberry Pi. Se instala con Ansible igual en las dos y corre como servicio: arranca solo y se reinicia si falla. Si una sede se cae, la otra sigue funcionando. Lo único que corre en el navegador es Wokwi, que simula los sensores.

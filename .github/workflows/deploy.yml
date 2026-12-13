@@ -96,6 +96,16 @@ jobs:
           cd pkg && zip -qr ../induplac-config.zip . && cd ..
           aws lambda update-function-code --function-name induplac-config --zip-file fileb://induplac-config.zip --query LastModified
 
+      - name: Actualizar induplac-respaldo (respaldo diario a us-west-2, tarea 65)
+        if: inputs.que != 'dashboard'
+        run: |
+          # Si la Lambda todavía no se creó en el lab, se salta sin romper el deploy
+          if ! aws lambda get-function --function-name induplac-respaldo >/dev/null 2>&1; then
+            echo "::warning::La Lambda induplac-respaldo no existe en este lab: se salta (ver backend/README.md, respaldo)."
+            exit 0
+          fi
+          cd backend/lambda_respaldo && zip -q ../../induplac-respaldo.zip lambda_function.py && cd ../..
+          aws lambda update-function-code --function-name induplac-respaldo --zip-file fileb://induplac-respaldo.zip --query LastModified
       - uses: actions/setup-node@v4
         if: inputs.que != 'dashboard'
         with:
