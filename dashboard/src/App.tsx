@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { conDemo, fuente, usaSimulacion, type LocalId } from './api'
 import { auth, authSimulada, type Permiso, type Sesion } from './auth'
 import { guardarSesion, sesionGuardada, SesionCtx, useSesion, type ContextoSesion } from './auth/sesion'
@@ -13,6 +13,7 @@ import { conApp } from './instalar'
 import { PanelDemo } from './components/PanelDemo'
 import { avisoEnlace } from './components/estadoEnlace'
 import { usePolling } from './hooks/usePolling'
+import { useSesionRecordada } from './hooks/useSesionRecordada'
 import { VistaHistorico } from './components/Historico'
 import { VistaUmbrales } from './components/Umbrales'
 import { VistaUsuarios } from './components/Usuarios'
@@ -32,6 +33,14 @@ function sesionInicial(): Sesion | null {
 
 export default function App() {
   const [sesion, setSesion] = useState<Sesion | null>(sesionInicial)
+  // Aplica una sesión (nueva o renovada) en todos lados; null = cerrar
+  const aplicar = useCallback((s: Sesion | null) => {
+    fijarToken(s?.token ?? null)
+    guardarSesion(s)
+    setSesion(s)
+  }, [])
+  // Tarea 67: sesión recordada en el celular (se restaura y se renueva sola)
+  const restaurando = useSesionRecordada(sesion, aplicar)
   // #instalar abre la página para instalar la app, con o sin sesión (tarea 62)
   const [enInstalar, setEnInstalar] = useState(() => conApp && location.hash === '#instalar')
   useEffect(() => {
@@ -63,16 +72,19 @@ export default function App() {
     return <Instalar volver={volver} />
   }
 
-  if (!contexto) {
+  if (restaurando) {
     return (
-      <Login
-        alEntrar={(s) => {
-          fijarToken(s.token)
-          guardarSesion(s)
-          setSesion(s)
-        }}
-      />
+      <div className="grid min-h-screen place-items-center text-tinta-2">
+        <p className="flex items-center gap-3">
+          <img src={`${import.meta.env.BASE_URL}logo.png`} alt="" className="h-8 w-auto" />
+          Abriendo tu sesión…
+        </p>
+      </div>
     )
+  }
+
+  if (!contexto) {
+    return <Login alEntrar={aplicar} />
   }
 
   return (

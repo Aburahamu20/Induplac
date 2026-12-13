@@ -175,6 +175,14 @@ python restaurar_respaldo.py --bucket NOMBRE --region-destino us-west-2 --sufijo
 El primero solo muestra qué hay. El segundo crea las tablas `…-simulacro` en us-west-2, sin tocar las reales, carga los datos y muestra cuánto tardó. Anotar ese tiempo para la defensa. Al terminar, **borrar las tablas `-simulacro`** de us-west-2.
 
 **Recuperación real:** crear la infraestructura de nuevo (pasos 1 a 8 de esta guía) y correr `restaurar_respaldo.py --region-destino us-east-1 --pool <nuevo user pool>`. Con `--pool`, los usuarios se recrean con sus grupos y sede, y una clave temporal que cada uno cambia en su primer login.
+### 10. Sesión recordada en el celular (tarea 67)
+
+El dashboard usa el **refresh token** de Cognito para que la sesión siga abierta sin pedir la clave cada hora (casilla "Mantener la sesión iniciada"). Revisar en **Cognito → User pool → App clients → (el cliente del dashboard) → Edit**:
+- **Authentication flows:** que estén marcados `ALLOW_USER_PASSWORD_AUTH` (ya se usa) y `ALLOW_REFRESH_TOKEN_AUTH`.
+- **Refresh token expiration:** **30 días** (es el valor por defecto). El tope de 7 días para admins lo pone el dashboard.
+- **Advanced security / Enable token revocation:** **activado**, para que "Salir" anule el refresh token de ese dispositivo (`RevokeToken`) sin cerrar la sesión en los demás.
+- **Refresh token rotation:** **desactivada**. El dashboard renueva con `REFRESH_TOKEN_AUTH`, que no funciona si la rotación está activa.
+
 ## Costos y cuidado del crédito
 - DynamoDB on-demand, Lambda y HTTP API: centavos para la demo.
 - Las credenciales del Learner Lab vencen (~4 h) y el lab se detiene solo; las tablas, la Lambda y la API **quedan**, solo hay que volver a hacer *Start Lab*.

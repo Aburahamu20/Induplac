@@ -199,6 +199,7 @@ MVP EJECUTABLE (al 2026-11-14):
 ├── [OK, tarea 59] App: barra de pestañas, resumen rápido por sede y tarjetas en 2 columnas en el celular (11/12)
 ├── [OK, tarea 62] App: link para instalar (#instalar, con QR) y ajustes para iPhone (11/12)
 ├── [EN REVISIÓN, tarea 66] Edge ↔ nube se respaldan: un Edge nuevo se restaura solo desde la nube (GET /edge/historia) y el Edge reenvía su historia a una nube restaurada (recuperar.py) (12/12)
+├── [EN REVISIÓN, tarea 67] Sesión recordada en el celular: refresh token de Cognito (30 días, 7 para admins), renovación automática y Salir con RevokeToken (12/12)
 ├── [EN REVISIÓN, tarea 65] Respaldo diario de la nube a us-west-2 (Lambda induplac-respaldo + restaurar_respaldo.py) y PITR en todas las tablas (12/12)
 ├── [PENDIENTE, tareas 60 y 61] App: avisos de alertas y de sede sin conexión en el celular (Web Push)
 ├── [OK, tareas 60 y 61] App: avisos al celular (Web Push) de alertas nuevas y de sede sin conexión/de vuelta: Lambda induplac-avisos + EventBridge cada 5 min (12/12)

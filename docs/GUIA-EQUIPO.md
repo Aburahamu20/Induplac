@@ -314,6 +314,8 @@ Es **el mismo dashboard en dos lugares**: **en la nube** (para todos, con login 
 
 **El ícono:** la planta (naranjo) y las oficinas (azul) unidas por una línea de pulso, que son los datos en vivo. Usa los mismos colores con que el dashboard muestra cada sede. Lo hicimos con Gemini.
 
+**La sesión queda abierta (tarea 67):** en el login hay una casilla **"Mantener la sesión iniciada en este dispositivo"** (viene marcada en el celular). Con ella entras una vez, con tu MFA si tu rol lo pide, y la app sigue abierta hasta **30 días**, o **7 si eres admin**, aunque la cierres o apagues el celular. Por dentro, Cognito entrega un *refresh token* y la app lo usa para pedir sola un token nuevo cada hora. **Salir** cierra la sesión solo en ese dispositivo, y si un admin desactiva tu cuenta, deja de renovarse. En un computador compartido no hay que marcarla.
+
 **Se actualiza sola:** cuando se publica una versión nueva, la app la detecta al abrirla o al volver a ella y se recarga sola. No hay que desinstalar ni hacer nada.
 
 **Qué guarda el celular:** solo los archivos de la app (pantallas, letras, íconos), para que abra rápido. **Los datos y el login no se guardan**: siempre se piden en vivo a AWS, así nadie ve datos viejos ni queda una sesión guardada en el teléfono.
@@ -633,6 +635,9 @@ Otras cosas que se pueden mostrar:
 - **Avisos igual:** las notificaciones funcionan con el estándar Web Push en Android y en iPhone (iOS 16.4 o más, con la app instalada).
 
 **¿Y cuándo sí convendría una app nativa?** Si los operarios necesitaran conectarse por Bluetooth o NFC directo a los sensores, escanear códigos todo el día con la cámara, trabajar mucho rato en segundo plano o usar widgets. Para un panel de monitoreo no hace falta. **Lo que se pierde con la PWA:** en iPhone la instalación no es tan obvia (hay que hacerla desde Safari) y hay pequeñas diferencias entre navegadores.
+
+**¿No es inseguro dejar la sesión abierta en el celular?**
+> Es opcional y con tope: 30 días para operarios y jefes, 7 para admins, que pueden cambiar umbrales y usuarios. Al entrar igual se pide la clave y el MFA. "Salir" anula ese acceso en Cognito (no solo en el celular), y si se pierde un teléfono, el admin desactiva la cuenta y la sesión deja de renovarse. Es el mismo esquema que usan las apps de banco o de correo.
 
 **¿Funciona sin internet?** La app abre igual, pero **los datos vienen de AWS**, así que sin internet no hay datos nuevos. Quien está en la planta sin internet usa el dashboard del Edge, que sí sigue funcionando (sección 5).
 
