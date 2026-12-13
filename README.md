@@ -96,6 +96,8 @@ Wokwi (ESP32) ──MQTTS──► EMQX ──► Edge (Python + SQLite) ──H
 | Broker MQTT | [`docs/broker-mqtt.md`](docs/broker-mqtt.md) |
 | Modo offline y sincronización | [`docs/modo-offline.md`](docs/modo-offline.md) |
 | Ciberseguridad (5 capas) | [`docs/ciberseguridad.md`](docs/ciberseguridad.md) |
+| **Continuidad: ¿qué pasa si Induplac no está? (respaldo, recuperación, caso real del 12/12)** | [`docs/continuidad.md`](docs/continuidad.md) |
+| **La nube con un comando (CloudFormation)** | [`infra/README.md`](infra/README.md) |
 | Redes, VPC y costos | [`infrastructure/README.md`](infrastructure/README.md) |
 | Roles, RACI y Gantt | [`docs/roles-raci-gantt.md`](docs/roles-raci-gantt.md) · [Excel](docs/planificacion/Induplac_Roles_Equipo.xlsx) |
 | Scrum y PMI | [`docs/scrum-pmi.md`](docs/scrum-pmi.md) |
@@ -723,10 +725,13 @@ Induplac/
 │   ├── devops.md              ← pipeline: CI, DevSecOps, quality gate y despliegue
 │   ├── modo-offline.md
 │   ├── ciberseguridad.md
+│   ├── continuidad.md         ← qué pasa si se cae la nube o el Edge (respaldo y recuperación)
 │   └── arquitectura.md
 │
 ├── dashboard/        ← React + TypeScript + Vite + Tailwind
-├── backend/          ← Lambdas (API y configuración), simulador del Edge y script de RDS
+├── backend/          ← Lambdas (API, configuración, avisos y respaldo), simulador del Edge y scripts
+├── infra/            ← CloudFormation: toda la nube con un comando (desplegar.sh)
+├── ansible/          ← configura los Edge de cada sede
 ├── edge/             ← agente Edge en Python (SQLite, 15 min, alertas, sync)
 ├── simulation/       ← ESP32 en Wokwi (wokwi-local1/)
 ├── sensors/
@@ -902,7 +907,7 @@ Detalle en [`CONTRIBUTING.md`](CONTRIBUTING.md). Las IA siguen [`AGENTS.md`](AGE
 
 # ⚠️ 25. Estado actual
 
-> ✅ **MVP funcionando · entregado el 25/11** · Última actualización: 2026-11-17
+> ✅ **MVP entregado el 25/11 · examen final el 16/12** · Última actualización: 2026-12-13
 
 **Funcionando:**
 - Cadena completa: `Wokwi (ESP32) → EMQX → Edge (SQLite, 15 min, alertas offline) → API Gateway → Lambda → DynamoDB → dashboard en S3`.
@@ -912,10 +917,12 @@ Detalle en [`CONTRIBUTING.md`](CONTRIBUTING.md). Las IA siguen [`AGENTS.md`](AGE
 - **Auditoría** en la nube y en el Edge (también sin internet, se sube al reconectar).
 - **CI/CD con DevSecOps:** pruebas, secretos, dependencias, SAST y OWASP ZAP en cada PR; `main` protegida.
 - **Ansible:** el Edge de cada sede se configura con un playbook idempotente, en la versión que se elija (`v0.1` a `v0.7`).
+- **App para el celular (PWA):** se instala desde un link o QR, se actualiza sola, recuerda la sesión (30 días, 7 para admins) y manda **avisos** de alertas nuevas y de sedes sin conexión (tareas 58 a 64 y 67).
+- **Continuidad:** respaldo diario a us-west-2, el Edge se restaura solo desde la nube y le reenvía su historia, y **toda la nube se crea con un comando** (CloudFormation). Ver [`docs/continuidad.md`](docs/continuidad.md) (tareas 65, 66 y 68).
 
-**Dashboard en la nube:** [induplac-dashboard-aslfb.s3.us-east-1.amazonaws.com/index.html](https://induplac-dashboard-aslfb.s3.us-east-1.amazonaws.com/index.html) (login con Cognito y MFA).
+**⚠️ Nube caída desde el 12/12:** el Learner Lab de Felipe se desactivó (presupuesto agotado) y se perdió la nube. Se consultó al profe; si no se recupera, se recrea con [`infra/desplegar.sh`](infra/README.md) y el link del dashboard cambia. Mientras tanto, el link anterior ([induplac-dashboard-aslfb](https://induplac-dashboard-aslfb.s3.us-east-1.amazonaws.com/index.html)) no funciona.
 
-**En curso:** Wokwi para la demo (tarea 23), umbrales en el Edge (tarea 44) y la **entrega del 25/11** (ya presentada): backend, gráfico de control, ensayo y evidencias (tareas 35, 42 y 43, [`docs/pauta-mvp.md`](docs/pauta-mvp.md)). **18/11:** listos los [5 Porqués](docs/mvp/5-porques.md), el [Ishikawa](docs/mvp/ishikawa.md) y la [transferencia tecnológica](docs/mvp/transferencia-tecnologica.md) (tareas 36, 38 y 40, Lisandra). **19/11:** [PRINCE2 aplicado a Induplac](docs/mvp/prince2.md) (tarea 49): el profe pidió enfocarse en PRINCE2, y el documento une las herramientas de calidad en un solo sistema.
+**En curso (examen del 16/12):** recrear la nube y aplicar el respaldo en AWS, hacer el simulacro y anotar los tiempos (Felipe, [`docs/continuidad.md`](docs/continuidad.md)); presentación de 15 minutos y documentación técnica del prototipo. Siguen abiertas: umbrales en el Edge (tarea 44) y auditoría local (tarea 29).
 
 El estado de cada tarea está en [`docs/EN-CURSO.md`](docs/EN-CURSO.md) y el detalle de cada sesión en [`docs/notas-de-avance.md`](docs/notas-de-avance.md). Los datos son ficticios.
 
