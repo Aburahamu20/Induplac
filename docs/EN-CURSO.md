@@ -108,6 +108,7 @@ Pauta del profesor: ver [`docs/pauta-entrega.md`](pauta-entrega.md). Lo marcado 
 | 62 | Link para instalar la app (`#instalar`, con QR), ajustes para iPhone (bordes de pantalla) y arreglos chicos del celular | `dashboard/` | ✅ Listo | Abraham (con Claude) | 2026-12-11 | [PR #102](https://github.com/Aburahamu20/Induplac/pull/102) | El link funciona sin iniciar sesión. |
 | 63 | La app instalada se actualiza sola al publicar una versión nueva (busca al abrirla o al volver a ella y se recarga) | `dashboard/` | 🔵 En revisión | Abraham (con Claude) | 2026-12-11 | [PR #103](https://github.com/Aburahamu20/Induplac/pull/103) | Visto en el Samsung: tras un deploy, la app mostraba la versión anterior hasta abrirla de nuevo. |
 | 64 | Gráficos: las sedes se alinean por hora (el Resumen mostraba un solo punto si una sede tenía menos datos) y Oficinas con área igual que Planta | `dashboard/` | 🔵 En revisión | Abraham (con Claude) | 2026-12-11 | [PR #104](https://github.com/Aburahamu20/Induplac/pull/104) | Visto en el Samsung con datos reales de Wokwi. |
+| 65 | Respaldo diario de la nube a otra región (us-west-2): Lambda `induplac-respaldo` copia las tablas y los usuarios a S3; script para restaurar; PITR en todas las tablas | `backend/` | 🟡 En curso | Abraham (con Claude) | 2026-12-12 | `feature/tarea-65-respaldo` | Para la defensa "¿qué pasa si se borra AWS?". Simulacro con Felipe para medir cuánto tarda en volver. |
 
 ---
 
