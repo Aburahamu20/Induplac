@@ -29,6 +29,6 @@ API Gateway induplac-http
 
 ## Probar
 ```powershell
-curl.exe https://3j82c54obf.execute-api.us-east-1.amazonaws.com/config/umbrales
+curl.exe https://azc7scoj1c.execute-api.us-east-1.amazonaws.com/config/umbrales
 ```
 Responde `{"fuente": "rds", "umbrales": [...]}`. Si RDS está detenido, responde **503** `RDS no disponible`.

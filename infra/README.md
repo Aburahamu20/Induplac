@@ -10,6 +10,11 @@
 | [`respaldo-us-west-2.yaml`](respaldo-us-west-2.yaml) | El bucket del respaldo diario en **us-west-2** (tarea 65) |
 | [`desplegar.sh`](desplegar.sh) | Empaqueta las Lambdas, crea las dos pilas y muestra lo que hay que poner en GitHub |
 | [`crear_usuario.sh`](crear_usuario.sh) | Crea una cuenta del dashboard (Cognito manda la clave temporal por correo) |
+| [`instalar_edges.sh`](instalar_edges.sh) | Instala los 2 Edge con Ansible **desde CloudShell** (sin WSL), con el dashboard de planta |
+| [`simulacro.sh`](simulacro.sh) | Respalda, restaura en tablas de prueba, rompe el Edge de Oficinas y mide los tiempos |
+| [`respaldo_edges.sh`](respaldo_edges.sh) | Respaldo diario de cada Edge a us-west-2. Con `simulacro`, restaura Oficinas y mide |
+| [`otra_region.sh`](otra_region.sh) | La nube completa en us-west-2. Con `activar` pasa los Edge allá y con `volver` regresan |
+| [`kit_recuperacion.sh`](kit_recuperacion.sh) | Un `.zip` con código, Lambdas, datos y guía, para guardar fuera de AWS y GitHub |
 
 ```
 desplegar.sh (CloudShell)
@@ -40,7 +45,7 @@ CON_EDGES=si bash infra/desplegar.sh
 ```
 - Toma **~5 minutos** (con RDS, ~15). Al final dice cuánto tardó: **anótalo**.
 - `CON_EDGES=si` crea también las 2 EC2 que simulan las Raspberry Pi. Sin eso, solo la nube.
-- **RDS** (pantalla Umbrales) se agrega con `CON_RDS=si CON_EDGES=si bash infra/desplegar.sh`. Cobra por hora: prenderlo para la demo y después volver a correr **sin** `CON_RDS=si`, que lo borra (el esquema se recrea solo la próxima vez). Sin RDS, las alertas usan los umbrales por defecto.
+- **RDS** (pantalla Umbrales) se agrega con `CON_RDS=si CON_EDGES=si bash infra/desplegar.sh`. Cobra por hora: prenderlo para la demo y después volver a correr `CON_EDGES=si bash infra/desplegar.sh` (sin `CON_RDS=si`), que lo borra y conserva los Edge (el esquema se recrea solo la próxima vez). Sin RDS, las alertas usan los umbrales por defecto.
 - **Si tienes las llaves de avisos de antes**, ponlas delante para que no cambien: `VAPID_PUBLICA=... VAPID_PRIVADA=... bash infra/desplegar.sh`. Si no, se generan nuevas y cada celular vuelve a tocar "Activar avisos".
 - Se puede correr las veces que se quiera: si nada cambió, no cambia nada.
 
@@ -73,7 +78,14 @@ Cognito manda la clave temporal **al correo**: nadie la ve ni la escribe en el c
 
 En el celular: desinstalar la app vieja, instalar desde el link nuevo, entrar (clave temporal → clave nueva → MFA) y **Más → 🔔 Activar avisos**.
 
-### 6. Los Edge (Ansible, desde WSL)
+### 6. Los Edge
+**Lo más simple, desde CloudShell:** subir `labsuser.pem` (**AWS Details → Download PEM**) con *Actions → Upload file* y correr:
+```bash
+bash infra/instalar_edges.sh
+```
+Pide las 2 claves de EMQX (no se ven). Después, para dejar su respaldo diario: `bash infra/respaldo_edges.sh`.
+
+**A mano, desde WSL:**
 1. Learner Lab → **AWS Details → Download PEM** → `~/.ssh/labsuser.pem` (`chmod 600`).
 2. En [`ansible/inventario.ini`](../ansible/inventario.ini), las IP que mostró el script (no subirlas al repo).
 3. En `ansible/secretos.yml`, `clave_ingesta` = la `CLAVE_INGESTA` del paso 3.
@@ -95,7 +107,7 @@ En el celular: desinstalar la app vieja, instalar desde el link nuevo, entrar (c
 
 El contador del lab **se actualiza cada 8 a 12 horas**: puede marcar menos de lo que de verdad se gastó (así se perdió el lab del 12/12).
 - **End Lab** al terminar cada sesión: apaga las EC2 (las tablas, las Lambdas y la API quedan).
-- **RDS solo para la demo**: correr de nuevo sin `CON_RDS=si` para borrarlo.
+- **RDS solo para la demo**: correr `CON_EDGES=si bash infra/desplegar.sh` para borrarlo sin tocar los Edge.
 - DynamoDB on-demand, Lambda, API HTTP y S3 cuestan centavos con este uso.
 
 ## Qué es distinto respecto a la nube anterior
@@ -108,4 +120,6 @@ El contador del lab **se actualiza cada 8 a 12 horas**: puede marcar menos de lo
 | Grupo `administrador` (viejo) | Existía, por compatibilidad | No se crea: se usa `admin-general` |
 | Protección contra borrado de `induplac-auditoria` | Puesta en la consola | La pone el script después de crear la pila |
 
-**Limitación:** el respaldo en us-west-2 sigue en la **misma cuenta**. En producción iría en otra cuenta de AWS (ver [`docs/continuidad.md`](../docs/continuidad.md)).
+**Si falla us-east-1:** `bash infra/otra_region.sh` crea la nube en us-west-2 y `bash infra/otra_region.sh activar` le pasa los Edge. Para regresar, siempre `bash infra/otra_region.sh volver`.
+
+**Limitación:** el respaldo en us-west-2 sigue en la **misma cuenta**. Para cubrir eso está el kit (`infra/kit_recuperacion.sh`): tiene los correos de los usuarios, así que se guarda en privado. En producción iría en otra cuenta de AWS (ver [`docs/continuidad.md`](../docs/continuidad.md)).

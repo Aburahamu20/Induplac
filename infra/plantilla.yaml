@@ -153,7 +153,6 @@ Resources:
       UserPoolName: induplac-usuarios
       AdminCreateUserConfig:
         AllowAdminCreateUserOnly: true          # sin auto-registro: solo un admin crea cuentas
-        UnusedAccountValidityDays: 7
       AutoVerifiedAttributes: [email]
       UsernameConfiguration: { CaseSensitive: false }
       MfaConfiguration: "OPTIONAL"              # el dashboard lo exige a jefes y admins (ADR de MFA)

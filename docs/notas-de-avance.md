@@ -1459,3 +1459,23 @@ Abraham (con Claude). Rama `feature/tarea-68-cloudformation`, [PR #109](https://
 - [ ] Correr `infra/desplegar.sh` en el lab nuevo, actualizar las variables del repo y anotar el tiempo total en `docs/continuidad.md`.
 - [ ] Regenerar `docs/app/qr-instalar.png` y el link de instalar del README con el bucket nuevo.
 - [ ] Actualizar `aws_api_url` en `ansible/group_vars/edge.yml` con la API nueva.
+
+## 2026-12-15 — La nube recuperada en otra cuenta y la recuperación probada (tarea 69)
+
+Abraham y Felipe (con Claude). Rama `feature/tarea-69-recuperacion-real`.
+
+- **Profe:** no administra ese laboratorio y no puede reactivarlo. Se le pidió más plazo, sin respuesta todavía.
+- **Nube nueva (14/12, 23:35 a 00:09):** en la cuenta de Abraham con `infra/desplegar.sh`. La primera vez falló: Cognito ya no acepta `UnusedAccountValidityDays` (`cfn-lint` no lo detectaba). Sin esa línea, 1 min 53 s. Historia de 29 días cargada con el simulador, porque la original se perdió.
+- **Edges (15/12):** instalados desde CloudShell con `infra/instalar_edges.sh`. Cada uno recuperó solo 2.736 intervalos. Las 2 EC2 tienen Elastic IP: **liberarlas después del examen**, porque cobran aunque estén apagadas.
+- **RDS:** agregado en 10 min 14 s. Umbrales y Auditoría probados.
+- **Avisos:** AWS los envía en el momento. Una alerta tardó unos 3 minutos en llegar al teléfono.
+- **Recuperación:** simulacro, respaldo diario de los Edge, nube completa en us-west-2 (2 min 38 s), Edges cambiados de región y de vuelta, y kit. Tiempos en [`continuidad.md`](continuidad.md).
+- **Correcciones:**
+  - `continuidad.md` decía que los Edge habían salvado los datos. En el prototipo no fue así: estaban en la misma cuenta.
+  - Volver a correr `desplegar.sh` sin `CON_EDGES=si` borraba los 2 Edge. Ahora se conservan, y el script se detiene si una imagen nueva de Ubuntu los fuera a reemplazar.
+  - RDS no usa la zona `use1-az3`, donde Lambda no admite subredes.
+- **Sin probar en AWS real:** la versión del repo de `simulacro.sh` (sus pasos 3 y 4 se corrieron a mano) y las 2 protecciones nuevas de `desplegar.sh`.
+
+### Siguen abiertos
+- [ ] Presentación, documentación técnica, demo grabada y ensayo.
+- [ ] Después del examen: apagar RDS, liberar las Elastic IP y borrar lo de us-west-2 si no se usa.

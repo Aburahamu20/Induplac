@@ -21,7 +21,7 @@ paquetes_base:
 mqtt_host: gb12d98f.ala.us-east-1.emqxsl.com
 mqtt_port: 8883
 mqtt_usuario: "edge-{{ local_id }}"   # cada sede con su usuario del broker: edge-local1 / edge-local2
-aws_api_url: https://3j82c54obf.execute-api.us-east-1.amazonaws.com
+aws_api_url: https://azc7scoj1c.execute-api.us-east-1.amazonaws.com
 api_port: 8080
 
 # Demo: panel 🎬 Demo del dashboard de planta (cortar/restablecer internet, UV alto, sobreconsumo).
