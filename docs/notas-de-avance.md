@@ -1479,3 +1479,14 @@ Abraham y Felipe (con Claude). Rama `feature/tarea-69-recuperacion-real`.
 ### Siguen abiertos
 - [ ] Presentación, documentación técnica, demo grabada y ensayo.
 - [ ] Después del examen: apagar RDS, liberar las Elastic IP y borrar lo de us-west-2 si no se usa.
+
+## 2026-12-15 (noche) — Recuperación sin depender de GitHub (tarea 70)
+
+Abraham (con Claude). [PR #112](https://github.com/Aburahamu20/Induplac/pull/112).
+
+- **Kit completo:** suma las librerías de Python, el dashboard de la nube y el de planta ya compilados, y `RECUPERAR.sh`, que reconstruye todo con un comando. Pesa unos 50 MB. Hay que **volver a generarlo**: el del 15/12 en la tarde no trae esto.
+- **Dashboard sin recompilar:** se compila con marcas y al recuperar se cambian por los valores de la nube nueva (`configurar_dashboard.py`).
+- **Edge desde el kit:** Ansible acepta `codigo_local`, `librerias_local` y `dashboard_local`. Vacíos, instala como siempre.
+- **Otra región con us-east-1 caída:** `otra_region.sh` ya no depende de la principal.
+- **Probado aquí:** armar el kit de verdad; recuperar solo desde el zip contra un AWS simulado (moto) con GitHub, npm y PyPI bloqueados; las tareas de Ansible del kit en un equipo local, dos veces (la segunda no cambió nada); y la otra región con la principal caída.
+- **Falta en AWS real:** todo lo anterior. `RECUPERAR.sh` necesita una cuenta sin la nube de Induplac.

@@ -81,6 +81,7 @@ jobs:
           pip install --quiet cfn-lint==1.63.0
           cfn-lint infra/*.yaml
           for f in infra/*.sh; do bash -n "$f"; done
+          python -m py_compile infra/*.py
 
   secretos:
     name: Sin claves en el repositorio

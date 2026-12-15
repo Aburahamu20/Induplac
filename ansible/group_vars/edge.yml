@@ -31,6 +31,11 @@ edge_demo: false
 # Solo cuando cambia el dashboard: -e edge_dashboard=true
 edge_dashboard: false
 
+# Kit de recuperación (tarea 70): rutas en el equipo de control. Vacías = como siempre (GitHub, PyPI y npm).
+codigo_local: ""                  # .tar.gz con el código
+librerias_local: ""               # carpeta con las librerías de Python
+dashboard_local: ""               # carpeta con el dashboard de planta ya compilado
+
 # Secretos: NUNCA en el repo. Van en ansible/secretos.yml (ignorado por git) o con -e.
 #   clave_ingesta y mqtt_claves (una por sede: local1 → edge-local1, local2 → edge-local2)
 # Sin secretos, el Edge queda instalado pero el servicio detenido.

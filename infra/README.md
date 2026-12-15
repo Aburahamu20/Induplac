@@ -14,7 +14,9 @@
 | [`simulacro.sh`](simulacro.sh) | Respalda, restaura en tablas de prueba, rompe el Edge de Oficinas y mide los tiempos |
 | [`respaldo_edges.sh`](respaldo_edges.sh) | Respaldo diario de cada Edge a us-west-2. Con `simulacro`, restaura Oficinas y mide |
 | [`otra_region.sh`](otra_region.sh) | La nube completa en us-west-2. Con `activar` pasa los Edge allá y con `volver` regresan |
-| [`kit_recuperacion.sh`](kit_recuperacion.sh) | Un `.zip` con código, Lambdas, datos y guía, para guardar fuera de AWS y GitHub |
+| [`kit_recuperacion.sh`](kit_recuperacion.sh) | Un `.zip` con código, Lambdas, librerías, dashboard compilado y datos, para guardar fuera de AWS y GitHub |
+| [`recuperar_desde_kit.sh`](recuperar_desde_kit.sh) | Va en el kit como `RECUPERAR.sh`: reconstruye todo en una cuenta vacía con un comando, sin GitHub, npm ni PyPI |
+| [`configurar_dashboard.py`](configurar_dashboard.py), [`comprobar_datos.py`](comprobar_datos.py) | Los usan los scripts anteriores |
 
 ```
 desplegar.sh (CloudShell)
@@ -121,5 +123,13 @@ El contador del lab **se actualiza cada 8 a 12 horas**: puede marcar menos de lo
 | Protección contra borrado de `induplac-auditoria` | Puesta en la consola | La pone el script después de crear la pila |
 
 **Si falla us-east-1:** `bash infra/otra_region.sh` crea la nube en us-west-2 y `bash infra/otra_region.sh activar` le pasa los Edge. Para regresar, siempre `bash infra/otra_region.sh volver`.
+
+**Si us-east-1 no responde,** el mismo comando se corre desde CloudShell de **us-west-2**, con `~/Induplac` (del repo o del kit) y `~/induplac-secretos.env`. Para probar ese camino: `SIN_PRINCIPAL=si bash infra/otra_region.sh`.
+
+**Recuperar solo con el kit** (cuenta vacía, CloudShell en us-east-1): subir el zip y correr
+```bash
+unzip -q ~/kit-induplac-FECHA.zip -d ~ && bash ~/kit-induplac-FECHA/RECUPERAR.sh
+```
+Se detiene sin cambiar nada si la cuenta ya tiene una nube de Induplac.
 
 **Limitación:** el respaldo en us-west-2 sigue en la **misma cuenta**. Para cubrir eso está el kit (`infra/kit_recuperacion.sh`): tiene los correos de los usuarios, así que se guarda en privado. En producción iría en otra cuenta de AWS (ver [`docs/continuidad.md`](../docs/continuidad.md)).

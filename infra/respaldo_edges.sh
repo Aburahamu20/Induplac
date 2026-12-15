@@ -136,7 +136,7 @@ cat > /tmp/respaldo-edges.yml <<'YML'
   become: true
   tasks:
     - name: Libreria de AWS en el entorno del Edge
-      ansible.builtin.pip: { name: boto3, virtualenv: /opt/induplac/venv }
+      ansible.builtin.pip: { name: boto3, virtualenv: /opt/induplac/venv, extra_args: --find-links /opt/induplac/librerias }
       become_user: induplac
     - name: Programa de respaldo
       ansible.builtin.template: { src: /tmp/respaldo_edge.py, dest: /opt/induplac/respaldo_edge.py, owner: induplac, group: induplac, mode: "0640" }

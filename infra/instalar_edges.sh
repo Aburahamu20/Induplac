@@ -2,6 +2,7 @@
 # Instala los 2 Edge de Induplac en las EC2, desde AWS CloudShell (us-east-1).
 # Antes: subir labsuser.pem a CloudShell (Actions > Upload file).
 # Uso:   bash infra/instalar_edges.sh
+# Sin GitHub: KIT=carpeta-del-kit bash infra/instalar_edges.sh
 # Se puede correr de nuevo: si ya esta todo, no cambia nada. Las claves no se muestran en pantalla.
 set -euo pipefail
 export AWS_DEFAULT_REGION=us-east-1
@@ -60,7 +61,13 @@ umask 022
 paso "3/5 Preparando Ansible"
 if [ ! -x "$VENV/bin/ansible-playbook" ]; then
   python3 -m venv "$VENV"
-  "$VENV/bin/pip" install --quiet --no-cache-dir ansible-core boto3
+  { [ -n "${KIT:-}" ] && "$VENV/bin/pip" install --quiet --no-index --find-links "$KIT/librerias/control" ansible-core boto3; } \
+    || "$VENV/bin/pip" install --quiet --no-cache-dir ansible-core boto3
+fi
+DEL_KIT=()
+if [ -n "${KIT:-}" ]; then
+  KIT=$(cd "$KIT" && pwd)
+  DEL_KIT=(-e "codigo_local=$KIT/codigo/induplac-codigo.tar.gz" -e "librerias_local=$KIT/librerias/edge" -e "dashboard_local=$KIT/dashboard/planta")
 fi
 export PATH="$VENV/bin:$PATH" npm_config_cache=/tmp/npm-cache
 API=$(aws cloudformation describe-stacks --stack-name induplac \
@@ -74,7 +81,7 @@ ansible edge -i "$INV" -m ansible.builtin.wait_for_connection -a "timeout=240" >
 
 paso "4/5 Instalando los Edge (varios minutos; incluye compilar el dashboard de planta)"
 ansible-playbook -i "$INV" edge-baseline.yml -e "@$CLAVES" -e "aws_api_url=$API" \
-  -e edge_dashboard=true -e edge_demo=true
+  -e edge_dashboard=true -e edge_demo=true ${DEL_KIT[@]+"${DEL_KIT[@]}"}
 rm -rf "$REPO/dashboard/node_modules"   # CloudShell solo tiene 1 GB
 
 paso "5/5 Comprobando"
