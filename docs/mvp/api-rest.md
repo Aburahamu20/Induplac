@@ -94,7 +94,7 @@ La Lambda responde `{"recibidos": 1, "alertas": 0}`. Si se manda **dos veces**, 
 ### 4.0 Preparar (una vez por sesión)
 
 ```bash
-API=https://3j82c54obf.execute-api.us-east-1.amazonaws.com
+API=https://azc7scoj1c.execute-api.us-east-1.amazonaws.com
 read -s -p "Clave del Edge (CLAVE_INGESTA de edge/.env): " CLAVE; echo
 ```
 

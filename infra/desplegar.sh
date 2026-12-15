@@ -7,7 +7,8 @@
 #
 # Opciones (variables de entorno antes del comando):
 #   CON_RDS=si        crea también RDS + induplac-config (cobra por hora: apagarlo después)
-#   CON_EDGES=si      crea las 2 EC2 que simulan las Raspberry Pi (luego se configuran con Ansible)
+#   CON_EDGES=si      crea las 2 EC2 que simulan las Raspberry Pi (luego: infra/instalar_edges.sh).
+#                     Si ya existen se conservan; para borrarlas hay que pedirlo: CON_EDGES=no
 #   IP_SSH=1.2.3.4/32 desde dónde se permite SSH a los Edge (por defecto 0.0.0.0/0)
 #   SIN_RESPALDO=si   no crea el bucket de respaldo en us-west-2
 #   VAPID_PUBLICA=... VAPID_PRIVADA=...   reusar las llaves de avisos de antes (si se tienen)
@@ -35,6 +36,21 @@ command -v npm >/dev/null || falla "Falta Node.js/npm (CloudShell lo trae)."
 CUENTA=$(aws sts get-caller-identity --query Account --output text) || falla "Sin credenciales: abre CloudShell desde la consola del lab."
 VERSION=$(git -C "$RAIZ" rev-parse --short HEAD 2>/dev/null || date +%Y%m%d%H%M%S)
 echo "Cuenta $CUENTA · región $REGION · versión del código $VERSION"
+
+# Si la pila ya tiene los Edge, se conservan aunque se olvide CON_EDGES=si (al apagar RDS se borraban)
+TENIA=$(aws cloudformation describe-stacks --region "$REGION" --stack-name "$PILA" \
+  --query "Stacks[0].Parameters[?ParameterKey=='ConEdges'].ParameterValue" --output text 2>/dev/null || true)
+if [ "$TENIA" = "si" ] && [ -z "${CON_EDGES:-}" ]; then
+  CON_EDGES=si; echo "Los 2 Edge ya existen: se conservan (para borrarlos: CON_EDGES=no)."
+fi
+# Si Ubuntu publico una imagen nueva, CloudFormation reemplazaria las EC2 (y se perderia su base)
+if [ "$TENIA" = "si" ] && [ "${CON_EDGES:-}" = "si" ] && [ "${REEMPLAZAR_EDGES:-no}" != "si" ]; then
+  NUEVA=$(aws ssm get-parameter --region "$REGION" --query Parameter.Value --output text \
+    --name /aws/service/canonical/ubuntu/server/24.04/stable/current/amd64/hvm/ebs-gp3/ami-id)
+  ACTUAL=$(aws ec2 describe-instances --region "$REGION" --filters Name=tag:Name,Values=edge-planta \
+    Name=instance-state-name,Values=pending,running,stopping,stopped --query 'Reservations[0].Instances[0].ImageId' --output text)
+  [ "$ACTUAL" = "None" ] || [ "$ACTUAL" = "$NUEVA" ] || falla "Hay una imagen nueva de Ubuntu: seguir reemplazaria los 2 Edge. Respaldalos (infra/respaldo_edges.sh) y usa REEMPLAZAR_EDGES=si."
+fi
 
 # ---------------------------------------------------------------- 1. Secretos
 paso "1/7 Secretos (se guardan en $SECRETOS, no se muestran)"
@@ -101,7 +117,7 @@ if [ "${CON_RDS:-no}" = "si" ]; then
   VPC=$(aws ec2 describe-vpcs --region "$REGION" --filters Name=isDefault,Values=true --query "Vpcs[0].VpcId" --output text)
   [ "$VPC" != "None" ] || falla "No hay VPC por defecto en $REGION."
   SUBREDES=$(aws ec2 describe-subnets --region "$REGION" --filters Name=vpc-id,Values="$VPC" Name=default-for-az,Values=true \
-    --query "Subnets[].SubnetId" --output text | tr '\t' ',')
+    --query "Subnets[?AvailabilityZoneId!='use1-az3'].SubnetId" --output text | tr '\t' ',')
   RUTAS=$(aws ec2 describe-route-tables --region "$REGION" --filters Name=vpc-id,Values="$VPC" Name=association.main,Values=true \
     --query "RouteTables[0].RouteTableId" --output text)
   echo "VPC $VPC · subredes $SUBREDES · rutas $RUTAS"

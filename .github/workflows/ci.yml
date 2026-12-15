@@ -80,8 +80,7 @@ jobs:
         run: |
           pip install --quiet cfn-lint==1.63.0
           cfn-lint infra/*.yaml
-          bash -n infra/desplegar.sh
-          bash -n infra/crear_usuario.sh
+          for f in infra/*.sh; do bash -n "$f"; done
 
   secretos:
     name: Sin claves en el repositorio
