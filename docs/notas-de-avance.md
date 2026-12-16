@@ -1504,3 +1504,11 @@ Abraham (con Claude). Rama `docs/tablero-al-dia`.
   - 70: el código está en `main`; falta probarlo en AWS real.
 - **CI de `main` en rojo tras el PR #112:** falló `test_login_completo_con_registro_de_mfa_y_codigo`. No es un error del login: la prueba reutiliza un código MFA y espera un 401, pero el período de 30 segundos cambió justo entre los dos pasos y el código enviado era nuevo. Se reprodujo controlando el reloj. Al repetir el control, quedó 6 de 6 en verde.
 - **Pendiente (después del examen):** fijar el reloj en esa prueba para que no vuelva a fallar.
+
+## 2026-12-16 (tarde) — Cierre de las tareas 18 y 29
+
+Abraham (con Claude). Rama `docs/cierre-tareas-18-29`.
+
+- **Decidido (Abraham):** se cierran la 18 (guion y ensayo) y la 29 (auditoría local del Edge), porque lo que faltaba no es prioritario.
+- **Queda dicho:** no hay registro de un ensayo completo ni de la prueba de punta a punta de la 29. Su código está en `main` y tiene pruebas automáticas.
+- **Siguen abiertas:** 43, 44 y 70.

@@ -926,7 +926,7 @@ Detalle en [`CONTRIBUTING.md`](CONTRIBUTING.md). Las IA siguen [`AGENTS.md`](AGE
 
 **⏳ Recuperación sin GitHub (tarea 70):** el kit reconstruye todo con un comando, sin GitHub, npm ni PyPI. Probado con AWS simulado; falta en AWS real.
 
-**En curso (examen del 16/12):** presentación de 15 minutos, documentación técnica y ensayo. Siguen abiertas: umbrales en el Edge (tarea 44) y auditoría local (tarea 29).
+**En curso (examen del 16/12):** presentación de 15 minutos, documentación técnica y ensayo. Siguen abiertas: umbrales en el Edge (tarea 44), evidencias (tarea 43) y la prueba del kit en AWS real (tarea 70).
 
 El estado de cada tarea está en [`docs/EN-CURSO.md`](docs/EN-CURSO.md) y el detalle de cada sesión en [`docs/notas-de-avance.md`](docs/notas-de-avance.md). Los datos son ficticios.
 
