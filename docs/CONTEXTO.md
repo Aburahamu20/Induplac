@@ -204,8 +204,8 @@ MVP EJECUTABLE (al 2026-11-14):
 ├── [OK, tarea 68] CloudFormation en 'infra/': toda la nube se recrea con un comando (12/12, tras perder el lab de Felipe)
 ├── [OK, tareas 60 y 61] App: avisos al celular (Web Push) de alertas nuevas y de sede sin conexión/de vuelta: Lambda induplac-avisos + EventBridge cada 5 min (12/12)
 ├── [EN CURSO, tarea 44] El Edge descarga los umbrales de la nube al sincronizar
-├── [EN CURSO, tarea 29] Auditoría local en SQLite que se sube al reconectar
-├── [LISTO, tarea 23] Wokwi de Oficinas (Sebastián)
+├── [OK, tarea 29] Auditoría local en SQLite que se sube al reconectar (con pruebas automáticas; sin prueba de punta a punta registrada)
+├── [OK, tarea 23] Wokwi de Oficinas (Sebastián)
 └── [DISEÑO] VPN Site-to-Site + API Gateway privada, VLANs y RTC (documentados, no se demuestran)
 ```
 
