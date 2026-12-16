@@ -1512,3 +1512,12 @@ Abraham (con Claude). Rama `docs/cierre-tareas-18-29`.
 - **Decidido (Abraham):** se cierran la 18 (guion y ensayo) y la 29 (auditoría local del Edge), porque lo que faltaba no es prioritario.
 - **Queda dicho:** no hay registro de un ensayo completo ni de la prueba de punta a punta de la 29. Su código está en `main` y tiene pruebas automáticas.
 - **Siguen abiertas:** 43, 44 y 70.
+
+## 2026-12-16 (tarde) — Vite 8.3.8 por una vulnerabilidad nueva
+
+Abraham (con Claude). En el mismo [PR #114](https://github.com/Aburahamu20/Induplac/pull/114).
+
+- **Qué pasó:** el control de dependencias bloqueó el PR por `GHSA-p4f5-76q4-ffq7` (crítica): permite ejecutar código si el **servidor de desarrollo** de Vite queda expuesto a la red.
+- **No afectó al dashboard publicado**, que son archivos ya compilados.
+- **Hecho:** Vite pasó de 8.3.4 a 8.3.8, dentro de la misma 8.3. El lint y la compilación de los dos dashboards (nube y planta) pasan.
+- **Para el equipo:** correr `npm install` en `dashboard/` después de actualizar. No hace falta volver a desplegar.
