@@ -1490,3 +1490,17 @@ Abraham (con Claude). [PR #112](https://github.com/Aburahamu20/Induplac/pull/112
 - **Otra región con us-east-1 caída:** `otra_region.sh` ya no depende de la principal.
 - **Probado aquí:** armar el kit de verdad; recuperar solo desde el zip contra un AWS simulado (moto) con GitHub, npm y PyPI bloqueados; las tareas de Ansible del kit en un equipo local, dos veces (la segunda no cambió nada); y la otra región con la principal caída.
 - **Falta en AWS real:** todo lo anterior. `RECUPERAR.sh` necesita una cuenta sin la nube de Induplac.
+
+## 2026-12-16 — Tablero al día y CI de `main`
+
+Abraham (con Claude). Rama `docs/tablero-al-dia`.
+
+- **Cerradas, porque ya estaban hechas:** tarea 12 (pipeline, PR #21, en `main` desde el 21/10) y tarea 23 (Wokwi de las dos sedes, PR #78, probado el 18/11, el 25/11 y el 15/12).
+- **Siguen abiertas:**
+  - 18: no hay registro de un ensayo completo.
+  - 29: falta la prueba con el Edge corriendo (reconocer una alerta sin conexión, reconectar y verla en la auditoría de la nube).
+  - 43: faltan capturas del dashboard y de Wokwi.
+  - 44: el Edge todavía usa umbrales fijos; no se ha empezado.
+  - 70: el código está en `main`; falta probarlo en AWS real.
+- **CI de `main` en rojo tras el PR #112:** falló `test_login_completo_con_registro_de_mfa_y_codigo`. No es un error del login: la prueba reutiliza un código MFA y espera un 401, pero el período de 30 segundos cambió justo entre los dos pasos y el código enviado era nuevo. Se reprodujo controlando el reloj. Al repetir el control, quedó 6 de 6 en verde.
+- **Pendiente (después del examen):** fijar el reloj en esa prueba para que no vuelva a fallar.
