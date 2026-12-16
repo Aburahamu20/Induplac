@@ -576,7 +576,7 @@ Otras cosas que se pueden mostrar:
 > Lo simulamos el 15/12. Levantamos la nube completa en us-west-2 en 2 min 38 s, con datos, usuarios y dashboard, y los 2 Edge se cambiaron en 5 s. Después volvimos y reenviaron lo que faltaba. No es automático: alguien corre los comandos. Cada usuario crea una clave nueva, porque Cognito no entrega las contraseñas.
 
 **¿Y si no tienen GitHub?**
-> En una empresa, el repositorio sería de Induplac. Además hay un **kit de recuperación** (`infra/kit_recuperacion.sh`): código, Lambdas, datos y una guía en un solo archivo, para guardarlo fuera de AWS y de GitHub. No lleva claves. Todavía necesita internet para bajar librerías públicas, y Ansible instala los Edge desde un repositorio.
+> El sistema no necesita GitHub para funcionar. Para recuperarlo hay un **kit** (`infra/kit_recuperacion.sh`): código, Lambdas, librerías, dashboard compilado y datos en un solo archivo, sin claves, para guardarlo fuera de AWS y de GitHub. Con `RECUPERAR.sh` se reconstruye todo con un comando en una cuenta vacía, y los Edge también se instalan desde el kit. En una empresa, el repositorio sería de Induplac y el kit, su plan B. **Ojo:** esta versión está probada con AWS simulado; falta en AWS real (tarea 70).
 
 **¿Esto depende de un computador de ustedes?**
 > No. Cada sede tiene su propio Edge en una máquina virtual de AWS (EC2) que simula la Raspberry Pi. Se instala con Ansible igual en las dos y corre como servicio: arranca solo y se reinicia si falla. Si una sede se cae, la otra sigue funcionando. Lo único que corre en el navegador es Wokwi, que simula los sensores.

@@ -924,6 +924,8 @@ Detalle en [`CONTRIBUTING.md`](CONTRIBUTING.md). Las IA siguen [`AGENTS.md`](AGE
 
 **✅ Recuperación probada (15/12, tarea 69):** de cuenta vacía a dashboard con datos en 30 a 35 min; nube completa en us-west-2 en 2 min 38 s; un Edge recupera su historia en 4 s. Tiempos y límites en [`docs/continuidad.md`](docs/continuidad.md).
 
+**⏳ Recuperación sin GitHub (tarea 70):** el kit reconstruye todo con un comando, sin GitHub, npm ni PyPI. Probado con AWS simulado; falta en AWS real.
+
 **En curso (examen del 16/12):** presentación de 15 minutos, documentación técnica y ensayo. Siguen abiertas: umbrales en el Edge (tarea 44) y auditoría local (tarea 29).
 
 El estado de cada tarea está en [`docs/EN-CURSO.md`](docs/EN-CURSO.md) y el detalle de cada sesión en [`docs/notas-de-avance.md`](docs/notas-de-avance.md). Los datos son ficticios.

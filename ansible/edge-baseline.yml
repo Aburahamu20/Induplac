@@ -59,12 +59,42 @@
       become_user: "{{ usuario_edge }}"
       register: codigo
       notify: Reiniciar Edge
+      when: codigo_local | length == 0
+
+    - name: 5b. Código del Edge desde el kit de recuperación (sin GitHub)
+      ansible.builtin.file:
+        path: "{{ repo_dir }}"
+        state: directory
+        owner: "{{ usuario_edge }}"
+        group: "{{ usuario_edge }}"
+        mode: "0755"
+      when: codigo_local | length > 0
+
+    - name: 5c. Código del kit copiado al Edge
+      ansible.builtin.unarchive:
+        src: "{{ codigo_local }}"
+        dest: "{{ repo_dir }}"
+        owner: "{{ usuario_edge }}"
+        group: "{{ usuario_edge }}"
+        extra_opts: [--strip-components=1]
+      notify: Reiniciar Edge
+      when: codigo_local | length > 0
+
+    - name: 5d. Librerías de Python del kit copiadas al Edge (sin PyPI)
+      ansible.builtin.copy:
+        src: "{{ librerias_local }}/"
+        dest: "{{ base_dir }}/librerias/"
+        owner: "{{ usuario_edge }}"
+        group: "{{ usuario_edge }}"
+        mode: u=rwX,g=rX,o=rX
+      when: librerias_local | length > 0
 
     - name: 6. Entorno de Python con las dependencias del Edge
       ansible.builtin.pip:
         requirements: "{{ edge_dir }}/requirements.txt"
         virtualenv: "{{ venv_dir }}"
         virtualenv_command: python3 -m venv
+        extra_args: "{{ ('--no-index --find-links ' ~ base_dir ~ '/librerias') if librerias_local | length > 0 else omit }}"
       become_user: "{{ usuario_edge }}"
       notify: Reiniciar Edge
 
@@ -103,12 +133,12 @@
       run_once: true
       become: false
       changed_when: false
-      when: edge_dashboard | bool
+      when: edge_dashboard | bool and dashboard_local | length == 0
       tags: dashboard
 
     - name: 9c. Dashboard de planta copiado al Edge
       ansible.builtin.copy:
-        src: "{{ playbook_dir }}/../dashboard/dist-planta/"
+        src: "{{ dashboard_local if dashboard_local | length > 0 else playbook_dir ~ '/../dashboard/dist-planta' }}/"
         dest: "{{ repo_dir }}/dashboard/dist-planta/"
         owner: "{{ usuario_edge }}"
         group: "{{ usuario_edge }}"
@@ -120,7 +150,7 @@
       ansible.builtin.debug:
         msg: >-
           {{ inventory_hostname }} (sede {{ sede }}, {{ local_id }}):
-          versión {{ codigo.after[:7] }},
+          versión {{ codigo.after[:7] if codigo_local | length == 0 else 'del kit' }},
           servicio {{ 'corriendo' if servicio_activo | bool else 'instalado y detenido (faltan claves)' }}{{ ', panel Demo ON' if edge_demo | bool else '' }}.
 
   handlers:

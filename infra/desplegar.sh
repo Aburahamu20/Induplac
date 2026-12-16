@@ -11,6 +11,7 @@
 #                     Si ya existen se conservan; para borrarlas hay que pedirlo: CON_EDGES=no
 #   IP_SSH=1.2.3.4/32 desde dónde se permite SSH a los Edge (por defecto 0.0.0.0/0)
 #   SIN_RESPALDO=si   no crea el bucket de respaldo en us-west-2
+#   PAQUETES=carpeta  usa las Lambdas ya empaquetadas del kit, sin npm ni PyPI (lo usa RECUPERAR.sh)
 #   VAPID_PUBLICA=... VAPID_PRIVADA=...   reusar las llaves de avisos de antes (si se tienen)
 #
 # Los secretos (clave del Edge, llaves VAPID, clave de RDS) se generan solos la primera vez y se
@@ -32,9 +33,9 @@ paso() { printf '\n\033[1;36m▶ %s\033[0m\n' "$*"; }
 falla() { printf '\n\033[1;31m✖ %s\033[0m\n' "$*" >&2; exit 1; }
 
 command -v aws >/dev/null || falla "Falta la AWS CLI (¿estás en CloudShell?)."
-command -v npm >/dev/null || falla "Falta Node.js/npm (CloudShell lo trae)."
+[ -n "${PAQUETES:-}" ] || command -v npm >/dev/null || falla "Falta Node.js/npm (CloudShell lo trae)."
 CUENTA=$(aws sts get-caller-identity --query Account --output text) || falla "Sin credenciales: abre CloudShell desde la consola del lab."
-VERSION=$(git -C "$RAIZ" rev-parse --short HEAD 2>/dev/null || date +%Y%m%d%H%M%S)
+VERSION=${VERSION_CODIGO:-$(git -C "$RAIZ" rev-parse --short HEAD 2>/dev/null || date +%Y%m%d%H%M%S)}
 echo "Cuenta $CUENTA · región $REGION · versión del código $VERSION"
 
 # Si la pila ya tiene los Edge, se conservan aunque se olvide CON_EDGES=si (al apagar RDS se borraban)
@@ -60,7 +61,12 @@ CLAVE_INGESTA=${CLAVE_INGESTA:-$(openssl rand -hex 32)}
 CLAVE_BD=${CLAVE_BD:-$(openssl rand -hex 20)}
 if [ -z "${VAPID_PUBLICA:-}" ] || [ -z "${VAPID_PRIVADA:-}" ]; then
   echo "Generando llaves VAPID nuevas para los avisos..."
-  LLAVES=$(cd "$TRABAJO" && npx --yes web-push@4.0.0 generate-vapid-keys --json)
+  if [ -n "${PAQUETES:-}" ]; then  # la librería ya viene dentro de la Lambda de avisos
+    unzip -q "$PAQUETES/induplac-avisos.zip" 'node_modules/*' -d "$TRABAJO/llaves"
+    LLAVES=$(cd "$TRABAJO/llaves" && node -e 'console.log(JSON.stringify(require("web-push").generateVAPIDKeys()))')
+  else
+    LLAVES=$(cd "$TRABAJO" && npx --yes web-push@4.0.0 generate-vapid-keys --json)
+  fi
   VAPID_PUBLICA=$(echo "$LLAVES" | python3 -c 'import json,sys; print(json.load(sys.stdin)["publicKey"])')
   VAPID_PRIVADA=$(echo "$LLAVES" | python3 -c 'import json,sys; print(json.load(sys.stdin)["privateKey"])')
 fi
@@ -76,6 +82,12 @@ umask 022
 
 # ---------------------------------------------------------------- 2. Paquetes de las Lambdas
 paso "2/7 Empaquetando las Lambdas"
+if [ -n "${PAQUETES:-}" ]; then
+for f in api avisos respaldo config; do
+  cp "$PAQUETES/induplac-$f.zip" "$TRABAJO/" || falla "Falta induplac-$f.zip en $PAQUETES."
+done
+echo "Usando las Lambdas ya empaquetadas del kit."
+else
 B="$RAIZ/backend"
 (cd "$B/lambda_api" && zip -q "$TRABAJO/induplac-api.zip" lambda_function.py auditoria.py usuarios.py umbrales.py permisos.py avisos.py)
 (cd "$B/lambda_respaldo" && zip -q "$TRABAJO/induplac-respaldo.zip" lambda_function.py)
@@ -86,6 +98,7 @@ cp "$B/lambda_config/lambda_function.py" "$B/lambda_config/esquema.py" "$TRABAJO
 cp "$B/lambda_api/auditoria.py" "$B/lambda_api/permisos.py" "$B/lambda_api/umbrales.py" "$TRABAJO/config/"
 curl -sSfo "$TRABAJO/config/global-bundle.pem" https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem
 (cd "$TRABAJO/config" && zip -qr "$TRABAJO/induplac-config.zip" .)
+fi
 
 CODIGO="induplac-codigo-$CUENTA"
 if ! aws s3api head-bucket --bucket "$CODIGO" 2>/dev/null; then

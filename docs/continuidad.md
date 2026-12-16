@@ -62,7 +62,7 @@ El sábado 12/12 a las 22:44 el Learner Lab de Felipe **se desactivó**: se acab
 | El Edge nuevo **se restaura solo** | Cambiar una Raspberry = enchufar el repuesto | Tarea 66, `edge/README.md` |
 | **Respaldo diario de cada Edge** a us-west-2 | Recupera también los usuarios de planta, las lecturas de 5 s y la auditoría local | Tarea 69, `infra/respaldo_edges.sh` |
 | **Nube completa en la otra región** | Si falla us-east-1, se levanta us-west-2 y los Edge se cambian | Tarea 69, `infra/otra_region.sh` |
-| **Kit de recuperación** | Código, Lambdas, datos y guía fuera de AWS y GitHub, sin claves | Tarea 69, `infra/kit_recuperacion.sh` |
+| **Kit de recuperación** | Código, Lambdas, librerías, dashboard compilado y datos, fuera de AWS y GitHub, sin claves. `RECUPERAR.sh` reconstruye todo con un comando | Tareas 69 y 70, `infra/kit_recuperacion.sh` |
 | Ansible | Deja un Edge nuevo igual a los demás con un comando | `ansible/` |
 | **CloudFormation** (`infra/`) | Recrea toda la nube con un comando, en cualquier cuenta | Tarea 68, `infra/README.md` |
 
@@ -93,6 +93,24 @@ El sábado 12/12 a las 22:44 el Learner Lab de Felipe **se desactivó**: se acab
 **Qué no incluyen:** los 2 min 38 s no cuentan la preparación (respaldo y copia del código) ni RDS. Los 4 s no cuentan cambiar una Raspberry.
 
 **Para repetirlo** (CloudShell, desde la raíz del repo; detalle en [`infra/README.md`](../infra/README.md)): `infra/simulacro.sh`, `infra/respaldo_edges.sh simulacro` e `infra/otra_region.sh`.
+
+## ¿Dependemos de GitHub? (tarea 70)
+
+Para **funcionar**, no. Para **recuperarse**, tampoco, si se usa el kit:
+
+| Paso | Con el repositorio | Con el kit |
+|---|---|---|
+| Código | GitHub | Va dentro |
+| Lambdas | npm y PyPI | Ya empaquetadas |
+| Dashboard | GitHub Actions o npm | Ya compilado: solo se le ponen los valores de la nube nueva |
+| Datos y usuarios | `restaurar_respaldo.py` | Los carga `RECUPERAR.sh` |
+| Edge nuevo | Ansible baja el repo y usa PyPI | `KIT=carpeta bash infra/instalar_edges.sh` |
+
+Sigue necesitando AWS, el broker EMQX y, para un Edge nuevo, los paquetes de Ubuntu. En una empresa, el repositorio sería de Induplac y el kit, su plan B.
+
+**Si us-east-1 cae de verdad:** `infra/otra_region.sh` usa el último respaldo y el código que ya están en us-west-2. Antes se detenía en el primer paso, porque le pedía un respaldo a la región caída.
+
+**Estado:** probado con AWS simulado, bloqueando GitHub, npm y PyPI. ⏳ Falta probarlo en AWS real: el kit, en una cuenta sin la nube de Induplac, y la otra región, con `SIN_PRINCIPAL=si`.
 
 ## Lo que reconocemos (y cómo lo cubriríamos)
 
