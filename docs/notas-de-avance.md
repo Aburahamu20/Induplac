@@ -1524,7 +1524,7 @@ Abraham (con Claude). En el mismo [PR #114](https://github.com/Aburahamu20/Indup
 
 ## 2026-12-18 — Cierre del proyecto (tarea 71)
 
-Abraham (con Claude). Rama `docs/cierre-proyecto`.
+Abraham (con Claude). Rama `docs/cierre-proyecto`, [PR #115](https://github.com/Aburahamu20/Induplac/pull/115).
 
 - **Examen final (16/12):** presentación de 15 minutos (18 láminas en Canva), documentación técnica de 9 páginas y demo en vivo. **Nota 7,0.**
 - **AWS apagado.** Para volver a levantar el prototipo: `infra/desplegar.sh` (`infra/README.md`).
