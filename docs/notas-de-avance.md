@@ -1521,3 +1521,12 @@ Abraham (con Claude). En el mismo [PR #114](https://github.com/Aburahamu20/Indup
 - **No afectó al dashboard publicado**, que son archivos ya compilados.
 - **Hecho:** Vite pasó de 8.3.4 a 8.3.8, dentro de la misma 8.3. El lint y la compilación de los dos dashboards (nube y planta) pasan.
 - **Para el equipo:** correr `npm install` en `dashboard/` después de actualizar. No hace falta volver a desplegar.
+
+## 2026-12-18 — Cierre del proyecto (tarea 71)
+
+Abraham (con Claude). Rama `docs/cierre-proyecto`.
+
+- **Examen final (16/12):** presentación de 15 minutos (18 láminas en Canva), documentación técnica de 9 páginas y demo en vivo. **Nota 7,0.**
+- **AWS apagado.** Para volver a levantar el prototipo: `infra/desplegar.sh` (`infra/README.md`).
+- **README:** el estado pasa a "proyecto terminado" y lo que seguía abierto queda como **mejoras futuras**: umbrales en el Edge (tarea 44), evidencias (tarea 43), kit sin GitHub en AWS real (tarea 70, pausada) y el reloj de la prueba de MFA.
+- Gracias al equipo: Bárbara, Felipe, Seba y Lisandra.
