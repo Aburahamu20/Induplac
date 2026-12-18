@@ -24,7 +24,7 @@
 >
 > 📌 La versión vigente de las decisiones está en **[docs/CONTEXTO.md](docs/CONTEXTO.md)**. Si algo de este README no coincide, manda CONTEXTO.
 >
-> 🎓 **Entrega del MVP presentada el 25/11/2026.** Pauta, criterios y quién hizo qué en **[docs/pauta-mvp.md](docs/pauta-mvp.md)**. Siguiente: **examen el 16/12/2026**.
+> 🎓 **Entrega del MVP presentada el 25/11/2026.** Pauta, criterios y quién hizo qué en **[docs/pauta-mvp.md](docs/pauta-mvp.md)**. **Examen final presentado el 16/12/2026: nota 7,0.** Proyecto terminado (ver §25).
 >
 > 🚧 **¿Vas a trabajar en algo?** Revisa y reserva la tarea en **[docs/EN-CURSO.md](docs/EN-CURSO.md)** antes de empezar, para no rehacer trabajo de otro. `main` está protegida: todo entra por rama + Pull Request con el CI en verde. Las IA deben seguir **[AGENTS.md](AGENTS.md)**.
 
@@ -39,7 +39,7 @@
 | **Sección** | 002V |
 | **Docente** | Marco Antonio Perelli |
 | **Institución** | Duoc UC |
-| **Fase** | MVP funcionando · entregado el 25/11/2026 · examen el 16/12 |
+| **Fase** | ✅ Terminado · MVP entregado el 25/11/2026 · examen final el 16/12/2026 (nota 7,0) |
 | **Contexto** | Empresa real |
 | **Datos utilizados** | Ficticios |
 | **Arquitectura** | IoT + Edge + Cloud |
@@ -905,9 +905,9 @@ Detalle en [`CONTRIBUTING.md`](CONTRIBUTING.md). Las IA siguen [`AGENTS.md`](AGE
 
 ---
 
-# ⚠️ 25. Estado actual
+# ✅ 25. Estado actual: proyecto terminado
 
-> ✅ **MVP entregado el 25/11 · examen final el 16/12** · Última actualización: 2026-12-15
+> 🎓 **Examen final presentado el 16/12/2026 · nota 7,0** · MVP entregado el 25/11 · Última actualización: 2026-12-18
 
 **Funcionando:**
 - Cadena completa: `Wokwi (ESP32) → EMQX → Edge (SQLite, 15 min, alertas offline) → API Gateway → Lambda → DynamoDB → dashboard en S3`.
@@ -920,13 +920,20 @@ Detalle en [`CONTRIBUTING.md`](CONTRIBUTING.md). Las IA siguen [`AGENTS.md`](AGE
 - **App para el celular (PWA):** se instala desde un link o QR, se actualiza sola, recuerda la sesión (30 días, 7 para admins) y manda **avisos** de alertas nuevas y de sedes sin conexión (tareas 58 a 64 y 67).
 - **Continuidad:** respaldo diario a us-west-2, el Edge se restaura solo desde la nube y le reenvía su historia, y **toda la nube se crea con un comando** (CloudFormation), también en otra región. Cada Edge tiene su respaldo diario y hay un kit para recuperar sin GitHub. Ver [`docs/continuidad.md`](docs/continuidad.md) (tareas 65, 66, 68 y 69).
 
-**✅ Nube recuperada (15/12):** el 12/12 se desactivó el Learner Lab de Felipe y se perdió la nube. Se reconstruyó **en otra cuenta real de AWS** (la de Abraham) con [`infra/desplegar.sh`](infra/README.md). El link cambió: [dashboard](https://induplac-dashboard-385069870090.s3.us-east-1.amazonaws.com/index.html). La historia original se perdió: la actual se cargó con el simulador.
+**✅ Nube recuperada (15/12):** el 12/12 se desactivó el Learner Lab de Felipe y se perdió la nube. Se reconstruyó **en otra cuenta real de AWS** (la de Abraham) con [`infra/desplegar.sh`](infra/README.md). El link cambió: [dashboard](https://induplac-dashboard-385069870090.s3.us-east-1.amazonaws.com/index.html) (**sin servicio desde el 18/12**: AWS quedó apagado al terminar el ramo). La historia original se perdió: la actual se cargó con el simulador.
 
 **✅ Recuperación probada (15/12, tarea 69):** de cuenta vacía a dashboard con datos en 30 a 35 min; nube completa en us-west-2 en 2 min 38 s; un Edge recupera su historia en 4 s. Tiempos y límites en [`docs/continuidad.md`](docs/continuidad.md).
 
 **⏳ Recuperación sin GitHub (tarea 70):** el kit reconstruye todo con un comando, sin GitHub, npm ni PyPI. Probado con AWS simulado; falta en AWS real.
 
-**En curso (examen del 16/12):** presentación de 15 minutos, documentación técnica y ensayo. Siguen abiertas: umbrales en el Edge (tarea 44), evidencias (tarea 43) y la prueba del kit en AWS real (tarea 70).
+**Cierre (18/12):** el prototipo se presentó en el examen final con una presentación de 15 minutos, documentación técnica y demo en vivo, y obtuvo **nota 7,0**. AWS quedó apagado. Para volver a levantarlo: [`infra/README.md`](infra/README.md) (`infra/desplegar.sh`).
+
+**Mejoras futuras (no se harán en el ramo):**
+- Umbrales en el Edge: hoy el Edge usa límites fijos; si se cambian en el dashboard, solo cambian en la nube (tarea 44).
+- Capturas que faltan en las evidencias (tarea 43).
+- Probar el kit de recuperación sin GitHub en un AWS real (tarea 70).
+- Fijar el reloj en la prueba de MFA, que a veces falla si el código cambia justo a la mitad.
+- Límites que reconocemos: sensores simulados, VPN solo diseñada, respaldo automático en la misma cuenta, dos listas de usuarios (nube y planta) y cambio de región manual.
 
 El estado de cada tarea está en [`docs/EN-CURSO.md`](docs/EN-CURSO.md) y el detalle de cada sesión en [`docs/notas-de-avance.md`](docs/notas-de-avance.md). Los datos son ficticios.
 
